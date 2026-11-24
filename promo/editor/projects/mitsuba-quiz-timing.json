@@ -13,31 +13,27 @@
         "text": "まだ、押さないで。"
       },
       {
-        "start": 2.1,
+        "start": 1.9,
         "text": "ここっ!"
       },
       {
-        "start": 4.9,
-        "text": "わっ、崩れた!"
+        "start": 3.3,
+        "text": "わっ、全部崩れた!"
       },
       {
-        "start": 9.0,
+        "start": 7.13,
         "text": "目印なしでも、分かる?"
       },
       {
-        "start": 12.15,
-        "text": "ここっ!"
+        "start": 11.7,
+        "text": "早かった? ぴったり?"
       },
       {
-        "start": 14.8,
-        "text": "早かった? ぴったり? コメントで教えて。"
-      },
-      {
-        "start": 18.9,
+        "start": 14.9,
         "text": "無料のパリィブレイク。名前で探してね。"
       },
       {
-        "start": 22.6,
+        "start": 22.0,
         "text": "もう一回!"
       }
     ]
@@ -991,15 +987,15 @@
           "src": "../../build/out/quiz/mitsuba-quiz-timing/intro.mp4",
           "start": 0,
           "x": 0,
-          "y": 130,
+          "y": 150,
           "width": 1080,
-          "height": 1310,
-          "volume": 1.0,
+          "height": 1200,
+          "volume": 0.85,
           "crop": {
             "x": 0,
             "y": 0,
             "width": 1080,
-            "height": 1310
+            "height": 1200
           }
         },
         {
@@ -1007,9 +1003,9 @@
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 100,
-          "y": 985,
-          "height": 455,
+          "x": 40,
+          "y": 1120,
+          "height": 750,
           "src": "../../characters/sheets/mitsuba_sheet.png",
           "pose": 2,
           "bob": true,
@@ -1967,15 +1963,15 @@
           "src": "../../build/out/quiz/mitsuba-quiz-timing/parry.mp4",
           "start": 0,
           "x": 0,
-          "y": 130,
+          "y": 150,
           "width": 1080,
-          "height": 1310,
-          "volume": 1.0,
+          "height": 1200,
+          "volume": 0.85,
           "crop": {
             "x": 0,
             "y": 0,
             "width": 1080,
-            "height": 1310
+            "height": 1200
           }
         },
         {
@@ -1983,9 +1979,9 @@
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 100,
-          "y": 985,
-          "height": 455,
+          "x": 40,
+          "y": 1120,
+          "height": 750,
           "src": "../../characters/sheets/mitsuba_sheet.png",
           "pose": 5,
           "bob": true,
@@ -2943,15 +2939,15 @@
           "src": "../../build/out/quiz/mitsuba-quiz-timing/collapse.mp4",
           "start": 0,
           "x": 0,
-          "y": 130,
+          "y": 150,
           "width": 1080,
-          "height": 1310,
-          "volume": 1.0,
+          "height": 1200,
+          "volume": 0.85,
           "crop": {
             "x": 0,
             "y": 0,
             "width": 1080,
-            "height": 1310
+            "height": 1200
           }
         },
         {
@@ -2959,11 +2955,11 @@
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 100,
-          "y": 985,
-          "height": 455,
+          "x": 40,
+          "y": 1120,
+          "height": 750,
           "src": "../../characters/sheets/mitsuba_sheet.png",
-          "pose": 3,
+          "pose": 0,
           "bob": true,
           "bobAmplitude": 4,
           "isolate": true,
@@ -3919,15 +3915,15 @@
           "src": "../../build/out/quiz/mitsuba-quiz-timing/outro.mp4",
           "start": 0,
           "x": 0,
-          "y": 130,
+          "y": 150,
           "width": 1080,
-          "height": 1310,
-          "volume": 1.0,
+          "height": 1200,
+          "volume": 0.85,
           "crop": {
             "x": 0,
             "y": 0,
             "width": 1080,
-            "height": 1310
+            "height": 1200
           }
         },
         {
@@ -3935,9 +3931,9 @@
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 100,
-          "y": 985,
-          "height": 455,
+          "x": 40,
+          "y": 1120,
+          "height": 750,
           "src": "../../characters/sheets/mitsuba_sheet.png",
           "pose": 4,
           "bob": true,
@@ -3950,8 +3946,8 @@
           "type": "text",
           "name": "credit",
           "visible": true,
-          "x": 690,
-          "y": 1400,
+          "x": 640,
+          "y": 1372,
           "text": "AivisSpeech:花音",
           "font": "../../build/fonts/NotoSansCJK-Bold.ttc",
           "fontSize": 26,

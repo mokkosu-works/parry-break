@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """タイミング問題のショート(型を変える実験)の映像を、24 秒ぶん 1 本に合成して、編集ツールの 4 場面に切り分ける。
 
-画面の配分 (design/shorts-modes.md の「画面の配分」):
-    y=130〜330   文字の帯 (問い・案内。3 秒から右に PARRY BREAK のロゴ)
-    y=340〜1024  ゲーム (横幅いっぱい 1000×684)。重ねるのはタップの輪・「右側をタップ」・「自動プレイ映像」だけ
-    y=1030〜1440 キャラ (編集ツールのレイヤー) と吹き出し (今話している台詞)
-ここで作るのは y=130〜1440 の 1080×1310。キャラと声は編集ツールが付ける。
+画面の配分 (design/shorts-modes.md の「画面の配分」。2026-11-24 の e009 で決め直した):
+    y=150〜360   文字の帯 (問い・案内。3 秒から右に PARRY BREAK のロゴ)
+    y=370〜1110  ゲーム (横幅いっぱい 1080×740、盤面の全体。左右は切らない)。重ねるのはタップの輪・「右側をタップ」・「自動プレイ映像」だけ
+    y=1120〜1350 吹き出し (キャラの頭の右、x 390〜880)
+    y=1120〜1870 キャラ (編集ツールのレイヤー、高さ 750)。体は下の説明と重なってよい。パドルにかからないよう、ゲームの下から始める
+ここで作るのは y=150〜1350 の 1080×1200。キャラと声は編集ツールが付ける。
 
     python3 promo/build/make_quiz_clips.py promo/build/quiz/mitsuba-quiz-timing.json
 
@@ -18,14 +19,14 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = pathlib.Path(__file__).resolve().parent.parent  # promo/
 FONT = ROOT / "build/fonts/NotoSansCJK-Black.ttc"
 LOGO = ROOT / "assets/logo/title-logo.png"
-W, H = 1080, 1310            # 合成する絵 (編集ツールでは y=130 に置く)
+W, H = 1080, 1200            # 合成する絵 (編集ツールでは y=150 に置く)
 BG = (0xFD, 0xF3, 0xD3)      # ミツバの地の色
 INK = (0x3A, 0x24, 0x14)     # 文字の色
 ACCENT = (0xD9, 0x48, 0x0F)  # 「ここっ!」など
-BAND = (0, 200)              # 帯 (この絵の中の y)
-GAME = (40, 210, 1000, 684)  # ゲームの x, y, 幅, 高さ
+BAND = (0, 210)              # 帯 (この絵の中の y)
+GAME = (0, 220, 1080, 740)   # ゲームの x, y, 幅, 高さ
 CROP = (440, 40, 1520, 1040)  # 録画 (2400×1080) から切る範囲
-BUBBLE = (330, 930, 430, 230)  # 吹き出しの x, y, 幅, 高さ。キャラの頭の横。右端は y>1220 のボタン列 (x>930) にかからない
+BUBBLE = (390, 970, 490, 230)  # 吹き出しの x, y, 幅, 高さ。キャラの頭の右。右端 880 は右のボタン列 (x>930) にかからない
 SCENES = [("intro", 0, 3), ("parry", 3, 8), ("collapse", 11, 8), ("outro", 19, 5)]
 FPS = 30
 TOTAL = 24.0
@@ -87,7 +88,7 @@ def bubble_png(path, text):
     d.polygon([(10, h * 0.62), (75, h * 0.49), (92, h * 0.64)], fill="white")
     d.ellipse((48, 14, w - 14, h - 14), fill="white")
     # 句読点のあとで 2 行に分ける (長いときだけ)
-    f = font(46)
+    f = font(54)
     lines = [text]
     if d.textlength(text, font=f) > w - 130:
         cut = max((i for i, ch in enumerate(text[:-1]) if ch in "、。? !"), key=lambda i: -abs(i - len(text) / 2), default=len(text) // 2)
@@ -141,7 +142,7 @@ def atempo(speed):
 
 
 def game_track(spec, work):
-    """録画をつないで 1000×684・30fps・48kHz の 24 秒にする。"""
+    """録画をつないで GAME の大きさ・30fps・48kHz の 24 秒にする。"""
     parts = []
     for i, p in enumerate(spec["parts"]):
         src, a, b, speed = ROOT / p["src"], p["from"], p["to"], p.get("speed", 1.0)
@@ -167,6 +168,12 @@ def tap_sound(path):
     run("-f", "lavfi", "-i",
         "aevalsrc='0.55*sin(2*PI*1400*t)*exp(-t*90)+0.35*sin(2*PI*320*t)*exp(-t*60)':s=48000:d=0.08",
         "-ac", "2", path)
+
+
+def shake_expr(spec, base, freq):
+    """崩れる瞬間の短い揺れ。spec["shake"] = [[秒, 長さ], ...]。振れ幅 10px から 0 へ減る。"""
+    terms = [f"between(t,{t0},{t0 + d})*10*(1-(t-{t0})/{d})*sin((t-{t0})*{freq}*6.283)" for t0, d in spec.get("shake", [])]
+    return f"{base}+" + "+".join(terms) if terms else str(base)
 
 
 def build(spec_path):
@@ -217,7 +224,7 @@ def build(spec_path):
         gx, gy, gw, gh = GAME
         inputs = ["-f", "lavfi", "-i", f"color=c=0x{BG[0]:02X}{BG[1]:02X}{BG[2]:02X}:s={W}x{H}:r={FPS}:d={TOTAL}", "-i", game]
         chain = [f"[0:v]drawbox=x={gx - 8}:y={gy - 8}:w={gw + 16}:h={gh + 16}:color=0x1E1B24:t=fill[bg]",
-                 "[bg][1:v]overlay=x=%d:y=%d[v0]" % (gx, gy)]
+                 "[bg][1:v]overlay=x='%s':y='%s':eval=frame[v0]" % (shake_expr(spec, gx, 13), shake_expr(spec, gy, 17))]
         last = "v0"
         for k, (png, x, y, t0, t1, motion) in enumerate(overlays):
             idx = k + 2

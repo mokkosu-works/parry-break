@@ -14,9 +14,9 @@
 === 管理 ===
 管理ID: v019
 YouTube のタグ欄に入れる: v019
-動画ファイル: promo/build/out/mitsuba-quiz-timing-e008.mp4(24 秒)
+動画ファイル: promo/build/out/mitsuba-quiz-timing-e012.mp4(24 秒)
 構成: promo/editor/projects/mitsuba-quiz-timing.json(ミツバと声)。映像は promo/build/make_quiz_clips.py が台本 promo/build/quiz/mitsuba-quiz-timing.json から合成する(帯の文字・ゲーム・タップの輪・吹き出し)
 型を変える実験の 1 本目(案 1「タイミング問題」、出題はミツバ。shorts-modes.md の「型を変える実験」)。
 通常尺は出さない日。YouTube Studio で、このショートの「関連動画」に l001(https://youtu.be/fI4B1TVegc8)を設定する。
-録画は 2026-11-24 の撮影(promo/capture/quiz-session-20261124.md)だけ。1 問目は練習場 LV1 の 25.49 秒の JUST、2 問目は練習場 LV3 の 41.08 秒の JUST(そのままの速さ → 4 分の 1)。ごほうびはエンドレスとデイリー。使った秒は promo/records/footage_used.csv。A 案(15 秒ループ版と比べる 1 本目)。
+録画は 2026-11-24 の撮影(promo/capture/quiz-session-20261124.md)だけ。1 問目はデイリー R18 の 31.79 秒の JUST(そこから一撃でほぼ全部崩れる、本人の案)、2 問目はデイリー R19 の 46.89 秒の JUST(そのままの速さ → 3 分の 1)。使った秒は promo/records/footage_used.csv。A 案(15 秒ループ版と比べる 1 本目)。
 公開日: 未定(本人が決める)。19:30。
