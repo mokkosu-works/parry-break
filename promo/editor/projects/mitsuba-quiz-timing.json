@@ -17,11 +17,11 @@
         "text": "ここっ!"
       },
       {
-        "start": 3.2,
+        "start": 3.25,
         "text": "全部崩れた!"
       },
       {
-        "start": 4.7,
+        "start": 4.65,
         "text": "スローで見ると…"
       },
       {
@@ -29,20 +29,28 @@
         "text": "一気に、崩れてく!"
       },
       {
-        "start": 9.2,
+        "start": 8.75,
         "text": "気持ちいい!"
       },
       {
-        "start": 11.4,
+        "start": 10.15,
+        "text": "まだまだ!"
+      },
+      {
+        "start": 12.1,
         "text": "ここっ!"
       },
       {
-        "start": 12.65,
-        "text": "まだ崩れる!"
+        "start": 13.35,
+        "text": "いっぱい崩れた!"
       },
       {
-        "start": 16.0,
+        "start": 15.1,
         "text": "パリィブレイク、ストアで検索!"
+      },
+      {
+        "start": 19.0,
+        "text": "無料で遊べるよ!"
       },
       {
         "start": 21.75,
@@ -1002,7 +1010,7 @@
           "y": 150,
           "width": 1080,
           "height": 1200,
-          "volume": 0.75,
+          "volume": 0.65,
           "crop": {
             "x": 0,
             "y": 0,
@@ -1978,7 +1986,7 @@
           "y": 150,
           "width": 1080,
           "height": 1200,
-          "volume": 0.75,
+          "volume": 0.65,
           "crop": {
             "x": 0,
             "y": 0,
@@ -2954,7 +2962,7 @@
           "y": 150,
           "width": 1080,
           "height": 1200,
-          "volume": 0.75,
+          "volume": 0.65,
           "crop": {
             "x": 0,
             "y": 0,
@@ -3930,7 +3938,7 @@
           "y": 150,
           "width": 1080,
           "height": 1200,
-          "volume": 0.75,
+          "volume": 0.65,
           "crop": {
             "x": 0,
             "y": 0,
@@ -3958,8 +3966,8 @@
           "type": "text",
           "name": "credit",
           "visible": true,
-          "x": 640,
-          "y": 1372,
+          "x": 600,
+          "y": 1880,
           "text": "AivisSpeech:花音",
           "font": "../../build/fonts/NotoSansCJK-Bold.ttc",
           "fontSize": 26,

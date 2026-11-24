@@ -1,10 +1,11 @@
 録画,開始秒,終了秒,動画,管理ID,使い方
-long-daily-quiz-daily-just-20261124,31.1,31.79,mitsuba-quiz-timing-e015,v019,冒頭。ブロックで跳ね返ったボールがパドルへ落ちる所を約 3 分の 1 の速さで。31.0 までラウンドの帯の名残がある
-long-daily-quiz-daily-just-20261124,31.79,34.45,mitsuba-quiz-timing-e015,v019,31.79 の JUST から、ほぼ全部崩れる (32.46〜33.18 に爆発と COLLAPSE、残り 51 個中 50 個)。34.63 の MISS (フェーズの弾) の手前まで
-long-daily-quiz-daily-just-20261124,31.7,33.3,mitsuba-quiz-timing-e015,v019,同じ場面を半分の速さでもう一度 (JUST と崩れる瞬間)
-long-daily-quiz-daily-just-20261124,19.3,21.4,mitsuba-quiz-timing-e015,v019,ラウンド 17。19.55 の JUST、20.17〜20.64 に COLLAPSE (38 個)。帯 (17.1) が消えたあと
-long-daily-quiz-daily-just-20261124,45.35,48.3,mitsuba-quiz-timing-e015,v019,ラウンド 19。45.83〜46.33 に COLLAPSE ×7、46.89 の JUST、47.81 に COLLAPSE ×11。48.7 の MISS の手前まで
-long-endless-quiz-endless-just-01,72.35,75.4,mitsuba-quiz-timing-e015,v019,エンドレス R5。72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。帯が消えたあと、75.54 のクリアの手前まで
-long-daily-quiz-daily-just-20261124,9.6,13.2,mitsuba-quiz-timing-e015,v019,案内の下のプレイ (前半、ラウンド 16)。帯 (9.2) が消えたあと。14.1 のクリアの手前まで
-long-daily-quiz-daily-just-20261124,21.4,23.87,mitsuba-quiz-timing-e015,v019,案内の下のプレイ (後半)。22.2 に崩れる。23.92 の崩れの手前まで
-long-daily-quiz-daily-just-20261124,30.4,31.1,mitsuba-quiz-timing-e015,v019,冒頭の直前 (冒頭につながる)。ラウンド 18 の帯と、ボールが打ち出される所
+long-daily-quiz-daily-just-20261124,31.1,31.79,mitsuba-quiz-timing-e017,v019,冒頭。ブロックで跳ね返ったボールがパドルへ落ちる所を約 3 分の 1 の速さで。31.0 までラウンドの帯の名残がある
+long-daily-quiz-daily-just-20261124,31.79,34.45,mitsuba-quiz-timing-e017,v019,31.79 の JUST から、ほぼ全部崩れる (32.46〜33.18 に爆発と COLLAPSE、残り 51 個中 50 個)。34.63 の MISS (フェーズの弾) の手前まで
+long-daily-quiz-daily-just-20261124,31.74,33.25,mitsuba-quiz-timing-e017,v019,同じ場面を 0.6 倍の速さでもう一度 (パリィの直前から崩れ終わりまで)
+long-daily-quiz-daily-just-20261124,46.6,48.3,mitsuba-quiz-timing-e017,v019,崩れる場面 1 (小)。ラウンド 19、46.89 の JUST、47.81 に COLLAPSE ×11 (20 個)。48.7 の MISS の手前まで
+long-endless-quiz-endless-just-01,72.35,75.4,mitsuba-quiz-timing-e017,v019,崩れる場面 2 (中)。エンドレス R5、72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。帯が消えたあと、75.54 のクリアの手前まで
+long-daily-quiz-daily-just-20261124,19.3,21.4,mitsuba-quiz-timing-e017,v019,崩れる場面 3 (大)。ラウンド 17、19.55 の JUST、20.17〜20.64 に COLLAPSE (38 個)。帯 (17.1) が消えたあと
+long-daily-quiz-daily-just-20261124,9.6,13.2,mitsuba-quiz-timing-e017,v019,案内の下のプレイ 1 (ラウンド 16)。帯 (9.2) が消えたあと。14.1 のクリアの手前まで
+long-endless-quiz-endless-just-01,62.7,64.63,mitsuba-quiz-timing-e017,v019,案内の下のプレイ 2 (エンドレス R4)。帯 (〜62.6) が消えたあと。63.85 の JUST
+long-daily-quiz-daily-just-20261124,21.4,23.87,mitsuba-quiz-timing-e017,v019,案内の下のプレイ 3。22.2 に崩れる。23.92 の崩れの手前まで
+long-daily-quiz-daily-just-20261124,30.4,31.1,mitsuba-quiz-timing-e017,v019,冒頭の直前 (冒頭につながる)。ラウンド 18 の帯と、ボールが打ち出される所

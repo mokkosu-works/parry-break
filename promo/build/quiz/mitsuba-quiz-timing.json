@@ -18,40 +18,46 @@
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 31.7,
-      "to": 33.3,
-      "speed": 0.5,
-      "why": "同じ場面を半分の速さでもう一度 (JUST と崩れる瞬間)"
+      "from": 31.74,
+      "to": 33.25,
+      "speed": 0.6,
+      "why": "同じ場面を 0.6 倍の速さでもう一度 (パリィの直前から崩れ終わりまで)"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 19.3,
-      "to": 21.4,
-      "why": "ラウンド 17。19.55 の JUST、20.17〜20.64 に COLLAPSE (38 個)。帯 (17.1) が消えたあと"
-    },
-    {
-      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 45.35,
+      "from": 46.6,
       "to": 48.3,
-      "why": "ラウンド 19。45.83〜46.33 に COLLAPSE ×7、46.89 の JUST、47.81 に COLLAPSE ×11。48.7 の MISS の手前まで"
+      "why": "崩れる場面 1 (小)。ラウンド 19、46.89 の JUST、47.81 に COLLAPSE ×11 (20 個)。48.7 の MISS の手前まで"
     },
     {
       "src": "capture/raw/long-endless-quiz-endless-just-01/capture.mp4",
       "from": 72.35,
       "to": 75.4,
-      "why": "エンドレス R5。72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。帯が消えたあと、75.54 のクリアの手前まで"
+      "why": "崩れる場面 2 (中)。エンドレス R5、72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。帯が消えたあと、75.54 のクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 19.3,
+      "to": 21.4,
+      "why": "崩れる場面 3 (大)。ラウンド 17、19.55 の JUST、20.17〜20.64 に COLLAPSE (38 個)。帯 (17.1) が消えたあと"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 9.6,
       "to": 13.2,
-      "why": "案内の下のプレイ (前半、ラウンド 16)。帯 (9.2) が消えたあと。14.1 のクリアの手前まで"
+      "why": "案内の下のプレイ 1 (ラウンド 16)。帯 (9.2) が消えたあと。14.1 のクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-endless-quiz-endless-just-01/capture.mp4",
+      "from": 62.7,
+      "to": 64.63,
+      "why": "案内の下のプレイ 2 (エンドレス R4)。帯 (〜62.6) が消えたあと。63.85 の JUST"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 21.4,
       "to": 23.87,
-      "why": "案内の下のプレイ (後半)。22.2 に崩れる。23.92 の崩れの手前まで"
+      "why": "案内の下のプレイ 3。22.2 に崩れる。23.92 の崩れの手前まで"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
@@ -63,43 +69,36 @@
   ],
   "taps": [
     1.971,
-    4.811,
-    8.081,
-    11.471,
-    13.441
+    4.715,
+    7.438,
+    9.408,
+    12.148
   ],
   "logo_from": 3.0,
   "band": [
     {
       "from": 0,
       "to": 1.971428571428565,
-      "image": "assets/text/shorts-quiz/quiz_timing_q1b.png",
-      "sub": "当たる直前に、右側をタップ",
-      "sub_size": 34
+      "image": "assets/text/shorts-play/mitsuba_headline_3.png"
     },
     {
       "from": 1.971428571428565,
-      "to": 3.3,
+      "to": 4.631428571428569,
       "image": "assets/text/shorts-quiz/quiz_timing_koko.png",
       "max_w": 0.75
     },
     {
-      "from": 3.3,
-      "to": 4.631428571428569,
-      "image": "assets/text/shorts-play/mitsuba_headline_3.png"
-    },
-    {
       "from": 4.631428571428569,
-      "to": 7.831428571428565,
+      "to": 7.148095238095238,
       "image": "assets/text/shorts-quiz/quiz_timing_slow.png"
     },
     {
-      "from": 7.831428571428565,
-      "to": 15.931428571428569,
+      "from": 7.148095238095238,
+      "to": 13.998095238095242,
       "image": "assets/text/shorts-play/mitsuba_headline_3.png"
     },
     {
-      "from": 15.931428571428569,
+      "from": 13.998095238095242,
       "to": 24.0,
       "image": "assets/text/shorts-quiz/quiz_timing_cta.png"
     }
@@ -111,10 +110,10 @@
     ],
     [
       4.631428571428569,
-      7.831428571428565
+      7.148095238095238
     ],
     [
-      22.001428571428573,
+      21.998095238095235,
       24.0
     ]
   ],
@@ -125,21 +124,24 @@
       16
     ],
     [
-      6.151,
+      5.831,
       0.7,
       12
     ],
     [
-      8.701,
-      0.35
+      8.358,
+      0.35,
+      8
     ],
     [
-      12.391,
-      0.35
+      10.118,
+      0.4,
+      10
     ],
     [
-      14.151,
-      0.4
+      12.768,
+      0.5,
+      14
     ]
   ]
 }
