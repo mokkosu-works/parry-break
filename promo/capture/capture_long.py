@@ -67,6 +67,30 @@ def stage_tap(number):
     return str(292 + 277 * (10 - number)), "776"
 
 
+# 練習場の速さ。練習場はいつも LV1 で始まる(選んだ速さは残らない。2026-11-24 に確かめた)。
+# 一時停止の画面の SPEED を押すたびに LV1 → LV3 → FEVER → LV1 と替わる(LV2 は無い)。
+# 位置は 2026-11-24 に moto g66j 5G の 1.6.0 の画面写真(2400×1080)で測った。
+PRACTICE_PAUSE_TAP = (2104, 38)    # 右上の一時停止
+PRACTICE_SPEED_BUTTON = (876, 508)  # 一時停止の画面の SPEED
+PRACTICE_RESUME_TAP = (364, 506)   # 一時停止の画面の RESUME
+PRACTICE_SPEED_PRESSES = {"lv1": 0, "lv3": 1, "fever": 2}
+PRACTICE_SPEEDS = list(PRACTICE_SPEED_PRESSES)
+
+
+def practice_speed_taps(speed):
+    """速さを変えるために押す位置の並び。lv1 は空。"""
+    presses = PRACTICE_SPEED_PRESSES[speed]
+    if presses == 0:
+        return []
+    return [PRACTICE_PAUSE_TAP, *[PRACTICE_SPEED_BUTTON] * presses, PRACTICE_RESUME_TAP]
+
+
+def select_practice_speed(speed):
+    for x, y in practice_speed_taps(speed):
+        adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(1.2)
+
+
 def select_stage(stage, difficulty=None):
     chapter, number = map(int, stage.split("-"))
     adb("shell", "input", "tap", "1720", "506")
@@ -114,7 +138,13 @@ def main():
                    help="撮影先のステージ。stage モードのみ。省略時は1-1。ボスは選べない")
     p.add_argument("--difficulty", choices=list(DIFFICULTY_TAP),
                    help="ステージ選択の右上で難易度を選んでから始める。stage モードのみ。省略時は変えない")
+    p.add_argument("--practice-speed", choices=PRACTICE_SPEEDS,
+                   help="練習場の速さ。始まって数秒後に一時停止して選び直す。practice モードのみ。省略時は LV1 のまま")
+    p.add_argument("--bit-rate", default="16M", choices=["16M", "12M", "8M"],
+                   help="録画のビットレート。ワイヤレスでコマが落ちるときに下げる")
     args = p.parse_args()
+    if args.practice_speed and args.mode != "practice":
+        p.error("--practice-speed は practice モードでだけ指定できます")
     if args.stage and args.mode != "stage":
         p.error("--stage は stage モードでだけ指定できます")
     if args.difficulty and args.mode != "stage":
@@ -133,6 +163,9 @@ def main():
     if args.mode == "stage":
         info["stage"] = args.stage or "1-1"
         info["difficulty"] = args.difficulty or "変えていない(アプリの設定のまま)"
+    if args.mode == "practice":
+        info["practice_speed"] = args.practice_speed or "lv1"
+    info["bit_rate"] = args.bit_rate
     recorder = logger = None
     worker = None
     events = []
@@ -193,7 +226,7 @@ def main():
         info["host_recorder_started_s"] = time.time()
         with (dest / "scrcpy.log").open("w") as recorder_log:
             recorder = subprocess.Popen(["scrcpy", "--no-playback", "--no-control", "--audio-source=playback",
-                                         "--video-bit-rate=16M", "--max-fps=60", f"--record={video}",
+                                         f"--video-bit-rate={args.bit_rate}", "--max-fps=60", f"--record={video}",
                                          "--record-format=mp4"], stdout=recorder_log, stderr=subprocess.STDOUT)
             time.sleep(4)
             if recorder.poll() is not None:
@@ -207,6 +240,11 @@ def main():
                 adb("shell", "input", "tap", "430", "870")
             elif args.mode == "practice":
                 adb("shell", "input", "tap", "470", "976")
+                if args.practice_speed and args.practice_speed != "lv1":
+                    time.sleep(4)  # 始まりの表示が消えてから一時停止する
+                    info["host_practice_speed_tap_before_s"] = time.time()
+                    select_practice_speed(args.practice_speed)
+                    info["host_practice_speed_tap_after_s"] = time.time()
             else:
                 select_stage(args.stage or "1-1", args.difficulty)
             info["host_mode_tap_after_s"] = time.time()

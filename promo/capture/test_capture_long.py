@@ -79,6 +79,30 @@ class CaptureChecks(unittest.TestCase):
         adb.return_value = "mWakefulness=Awake"
         capture_long.check_screen_awake()
 
+    @patch("capture_long.adb")
+    def test_practice_speed_only_for_practice_mode(self, adb):
+        for arguments in [("endless", "test", "30", "--practice-speed", "lv3"),
+                          ("practice", "test", "30", "--practice-speed", "lv9")]:
+            with patch("sys.argv", ["capture_long.py", *arguments]), \
+                    patch("sys.stderr"), self.assertRaises(SystemExit) as error:
+                capture_long.main()
+            self.assertEqual(error.exception.code, 2)
+        adb.assert_not_called()
+
+    def test_practice_lv1_needs_no_taps(self):
+        self.assertEqual(capture_long.practice_speed_taps("lv1"), [])
+
+    @patch("capture_long.time.sleep")
+    @patch("capture_long.adb")
+    def test_practice_fever_presses_speed_twice(self, adb, sleep):
+        capture_long.select_practice_speed("fever")
+        self.assertEqual(adb.call_args_list, [call("shell", "input", "tap", "2104", "38"),
+                                              call("shell", "input", "tap", "876", "508"),
+                                              call("shell", "input", "tap", "876", "508"),
+                                              call("shell", "input", "tap", "364", "506")])
+
+    def test_practice_lv3_presses_speed_once(self):
+        self.assertEqual(capture_long.practice_speed_taps("lv3"), [(2104, 38), (876, 508), (364, 506)])
 
 if __name__ == "__main__":
     unittest.main()
