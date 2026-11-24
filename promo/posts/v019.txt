@@ -14,7 +14,7 @@
 === 管理 ===
 管理ID: v019
 YouTube のタグ欄に入れる: v019
-動画ファイル: promo/build/out/mitsuba-quiz-timing-e007.mp4(24 秒)
+動画ファイル: promo/build/out/mitsuba-quiz-timing-e008.mp4(24 秒)
 構成: promo/editor/projects/mitsuba-quiz-timing.json(ミツバと声)。映像は promo/build/make_quiz_clips.py が台本 promo/build/quiz/mitsuba-quiz-timing.json から合成する(帯の文字・ゲーム・タップの輪・吹き出し)
 型を変える実験の 1 本目(案 1「タイミング問題」、出題はミツバ。shorts-modes.md の「型を変える実験」)。
 通常尺は出さない日。YouTube Studio で、このショートの「関連動画」に l001(https://youtu.be/fI4B1TVegc8)を設定する。

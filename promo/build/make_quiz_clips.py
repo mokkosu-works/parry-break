@@ -25,7 +25,7 @@ ACCENT = (0xD9, 0x48, 0x0F)  # 「ここっ!」など
 BAND = (0, 200)              # 帯 (この絵の中の y)
 GAME = (40, 210, 1000, 684)  # ゲームの x, y, 幅, 高さ
 CROP = (440, 40, 1520, 1040)  # 録画 (2400×1080) から切る範囲
-BUBBLE = (330, 915, 590, 320)  # 吹き出しの x, y, 幅, 高さ。右端は y>1220 のボタン列 (x>930) にかからない
+BUBBLE = (330, 930, 430, 230)  # 吹き出しの x, y, 幅, 高さ。キャラの頭の横。右端は y>1220 のボタン列 (x>930) にかからない
 SCENES = [("intro", 0, 3), ("parry", 3, 8), ("collapse", 11, 8), ("outro", 19, 5)]
 FPS = 30
 TOTAL = 24.0
@@ -52,6 +52,30 @@ def text_png(path, lines, w, h, sizes, colors, align="center"):
     im.save(path)
 
 
+def band_png(path, b, w, h):
+    """帯の 1 枚。"image" があれば、ミツバの飾り文字の画像を枠に収める。"sub" は下に小さくフォントで添える。
+    "image" が無ければ、"lines" をフォントで書く (小さな注記などに使う)。"""
+    if "image" not in b:
+        rows = b["lines"]
+        text_png(path, [r["text"] for r in rows], w, h, [r.get("size", 80) for r in rows],
+                 [ACCENT if r.get("accent") else INK for r in rows])
+        return
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sub_h = 0
+    if b.get("sub"):
+        f = font(b.get("sub_size", 30))
+        d = ImageDraw.Draw(im)
+        box = d.textbbox((0, 0), b["sub"], font=f)
+        sub_h = box[3] - box[1] + 12
+        d.text(((w - (box[2] - box[0])) / 2 - box[0], h - sub_h - box[1]), b["sub"], font=f, fill=INK)
+    art = Image.open(ROOT / b["image"]).convert("RGBA")
+    art = art.crop(art.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
+    k = min(w * b.get("max_w", 0.95) / art.width, (h - sub_h - 8) * b.get("max_h", 1.0) / art.height)
+    art = art.resize((max(1, int(art.width * k)), max(1, int(art.height * k))), Image.LANCZOS)
+    im.alpha_composite(art, ((w - art.width) // 2, (h - sub_h - art.height) // 2))
+    im.save(path)
+
+
 def bubble_png(path, text):
     """吹き出し: 白の楕円に濃い茶の縁、左にしっぽ。文字は 1〜2 行。"""
     w, h = BUBBLE[2], BUBBLE[3]
@@ -63,12 +87,12 @@ def bubble_png(path, text):
     d.polygon([(10, h * 0.62), (75, h * 0.49), (92, h * 0.64)], fill="white")
     d.ellipse((48, 14, w - 14, h - 14), fill="white")
     # 句読点のあとで 2 行に分ける (長いときだけ)
-    f = font(54)
+    f = font(46)
     lines = [text]
-    if d.textlength(text, font=f) > w - 160:
+    if d.textlength(text, font=f) > w - 130:
         cut = max((i for i, ch in enumerate(text[:-1]) if ch in "、。? !"), key=lambda i: -abs(i - len(text) / 2), default=len(text) // 2)
         lines = [text[:cut + 1].strip(), text[cut + 1:].strip()]
-    while max(d.textlength(t, font=f) for t in lines) > w - 150:
+    while max(d.textlength(t, font=f) for t in lines) > w - 120:
         f = font(f.size - 2)
     lh = f.size + 14
     y = (h - lh * len(lines)) // 2 + 4
@@ -163,10 +187,7 @@ def build(spec_path):
         bx, by, bw, bh = 40, BAND[0], 1000, BAND[1] - BAND[0]
         for i, b in enumerate(spec["band"]):
             p = work / f"band{i}.png"
-            rows = b["lines"]
-            text_png(p, [r["text"] for r in rows], bw - (230 if b.get("logo_space", True) else 0), bh,
-                     [r.get("size", 80) for r in rows],
-                     [ACCENT if r.get("accent") else INK for r in rows])
+            band_png(p, b, bw - (230 if b.get("logo_space", True) else 0), bh)
             overlays.append((p, bx, by, b["from"], b["to"], None))
         logo = work / "logo.png"
         Image.open(LOGO).convert("RGBA").resize((220, 110), Image.LANCZOS).save(logo)
@@ -174,6 +195,10 @@ def build(spec_path):
         auto = work / "auto.png"
         label_png(auto, "自動プレイ映像", 22)
         overlays.append((auto, GAME[0] + GAME[2] - Image.open(auto).width - 12, GAME[1] + GAME[3] - 46, 0, TOTAL, None))
+        slow = work / "slow.png"
+        label_png(slow, "スロー", 24)
+        for t0, t1 in spec.get("slow", []):
+            overlays.append((slow, GAME[0] + 12, GAME[1] + GAME[3] - 46, t0, t1, None))
         ring, tap_label = work / "ring.png", work / "tap.png"
         ring_png(ring)
         label_png(tap_label, "右側をタップ", 28)
