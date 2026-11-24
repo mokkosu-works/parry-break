@@ -30,6 +30,7 @@ records/    videos.csv、youtube_uploads.csv
 | `characters/full/` | **使わなくなった**通常尺専用の全身3ポーズ(アカネだけ残す。構成案が使っているため)。今は `characters/sheets/<名前>/` を使う | 入る | 画像生成(`design/codex/longform-full/ref/` に指示文) → `longform/full.py` |
 | `assets/text/shorts-play/` | プレイ紹介の見出し・吹き出し・「ストアで検索」(`<名前>_v05_*.png` など) | 入る | Codex(`design/codex/v05/`) |
 | `assets/text/shorts-modes/` | モード紹介の見出し・吹き出し(`<名前>_mode01_*.png`) | 入る | Codex(`design/codex/mode01/`) |
+| `assets/text/shorts-quiz/` | 型を変える実験のショートで、ゲーム画面に重ねる文字(`quiz_timing_*.png`。白い外縁を足した版) | 入る | Codex(`design/codex/mitsuba-timing-quiz/`) |
 | `assets/text/longform/` | 通常尺の見出し画像。アカネの構成案v01は `akane-{opening,chapter,ending}-v01.png`(本人の確認待ち)。アカネ・シズク・モモカ・ワカナの絵コンテ v01 用は `<名前>-{opening,chNN}-v01.png` と `shizuku-ending-v01.png`(2026-11-18、縁はタグの色。モモカ・ワカナの「ストアで検索」はミツバのものを入れ替えて使う。指示文と切り出しは `design/codex/longform-4chars-headings/`(`run.sh`・`cut.py`))。ミツバは `mitsuba-{opening,ch01〜ch07,ending}-v01.png`(題名・章の札7つ・ストアで検索、縁はタグの濃い茶色。本人の確認待ち、確認画像は `design/checks/mitsuba-headings-v01.jpg`) | 入る | 内蔵画像生成(アカネは `design/codex/longform-scenes/ref/`、ミツバは `design/codex/longform-mitsuba-headings/`(`run.sh`、3行ずつ3枚)に指示文)から切り出し |
 | `assets/tags/` | モードのタグ `<名前>_tag_<stage\|endless\|daily\|practice>.png`(5 人 × 4) | 入る | Codex の 5 枚を土台に色を塗り替え |
 | `assets/bgm/` | 通常尺の BGM `<名前>-<モード>-bgm-v<版>.flac`(音、一覧は `assets/bgm/README.md`) | 入る | 本人が Windows の DAW で作る(`longform/bgm.md`)。DAW のプロジェクトは Windows に残す |
@@ -54,6 +55,7 @@ records/    videos.csv、youtube_uploads.csv
 - 採用版は 2 種類で、どちらも 5 人分ある。
   - **モード紹介** `promo/editor/projects/<名前>-modes.json`: 担当のモードを紹介する (ミツバはゲーム全体の案内)。作り方と決めごとは [design/shorts-modes.md](design/shorts-modes.md)。ミツバは冒頭を作り直した `mitsuba-modes-hook.json` (v014) が現役で、v013 の `mitsuba-modes.json` は `projects/old/`。
   - **基本の型** (2026-11-18〜): ミツバの通常尺 l001 とショート v014 の組を手本にする。ショートは最初の 3 秒に、0 秒目から派手なプレイの場面を大きく映す。くわしくは [design/shorts-modes.md](design/shorts-modes.md) の「基本の型」。
+  - **型を変える実験** `promo/editor/projects/<名前>-quiz-<遊び>.json` (2026-11-24〜): 見ている人が頭の中で 1 回遊べる作り。場面の映像は `promo/build/make_quiz_clips.py` でスローと文字を焼き込んでから使う。決めごとは [design/shorts-modes.md](design/shorts-modes.md) の「型を変える実験」。
   - **プレイ紹介** `promo/editor/projects/<名前>-play.json`: 打ち返し・崩れの楽しさを見せる。作り方と決めごとは [design/shorts-play.md](design/shorts-play.md)。
   - 以前の名前は、モード紹介が mode01、プレイ紹介が v05。途中の版 v01/v02 と、投稿済みのミツバの動画 (`character-promo*`、v009〜v012) は `projects/old/` にあり、編集ツールの一覧には出ない。
 - 見出し・吹き出し・タグの文字は画像 (`promo/assets/`) で、文言を変えるときは Codex で作り直す。モードのタグは `<名前>_tag_<stage|endless|daily|practice>.png` (5 人 × 4 モード)。
