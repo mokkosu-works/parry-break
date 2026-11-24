@@ -1,0 +1,174 @@
+{
+  "name": "mitsuba-quiz-timing",
+  "project": "editor/projects/mitsuba-quiz-timing.json",
+  "note": "実験 1 本目 (A 案)。録画は 2026-11-24 の撮影 (capture/quiz-session-20261124.md) だけを使う。JUST の時刻は events.json の parry の video_s。",
+  "parts": [
+    {
+      "src": "capture/raw/long-practice-quiz-practice-lv1-just-01/capture.mp4",
+      "from": 23.44,
+      "to": 26.44,
+      "why": "1 問目。25.49 の JUST が 2.05 秒に来る"
+    },
+    {
+      "src": "capture/raw/long-endless-quiz-endless-just-01/capture.mp4",
+      "from": 39.75,
+      "to": 41.95,
+      "why": "ごほうび。ラウンドの帯 (始まりから約 4.2 秒出る) が消えた直後から。41.8 に COLLAPSE ×9 (5.05 秒)。直後の集計の画面は入れない"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 8.6,
+      "to": 13.9,
+      "why": "ごほうびの続き。9.2 に FEVER、12.0 に COLLAPSE ×3。14.1 のラウンドクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-practice-quiz-practice-lv3-just-01/capture.mp4",
+      "from": 39.38,
+      "to": 41.33,
+      "why": "2 問目 (LV3、そのままの速さ)。41.08 の JUST が 12.2 秒に来る"
+    },
+    {
+      "src": "capture/raw/long-practice-quiz-practice-lv3-just-01/capture.mp4",
+      "from": 40.45,
+      "to": 41.2,
+      "speed": 0.25,
+      "why": "2 問目を 4 分の 1 の速さで。JUST が 14.97 秒に来る"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 45.75,
+      "to": 48.3,
+      "why": "崩れる (46.2〜46.3、47.8 に COLLAPSE ×7)。帯が消えたあと、48.7 の MISS の手前まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 21.4,
+      "to": 25.4,
+      "why": "案内の下のプレイ (帯が消えたあと。22.2 と 23.9 に崩れる)。26.7 のラウンドクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-practice-quiz-practice-lv1-just-01/capture.mp4",
+      "from": 21.44,
+      "to": 23.44,
+      "why": "冒頭の直前 (冒頭につながる)"
+    }
+  ],
+  "taps": [
+    2.05,
+    12.2,
+    14.97
+  ],
+  "logo_from": 3.0,
+  "band": [
+    {
+      "from": 0,
+      "to": 2.05,
+      "lines": [
+        {
+          "text": "押すなら、いつ?",
+          "size": 84
+        },
+        {
+          "text": "左:ドラッグで移動/右:タップでパリィ",
+          "size": 32
+        }
+      ]
+    },
+    {
+      "from": 2.05,
+      "to": 3.0,
+      "lines": [
+        {
+          "text": "ここっ!",
+          "size": 110,
+          "accent": true
+        }
+      ]
+    },
+    {
+      "from": 3.0,
+      "to": 9.0,
+      "lines": [
+        {
+          "text": "まとめて、崩れる!",
+          "size": 80
+        }
+      ]
+    },
+    {
+      "from": 9.0,
+      "to": 12.2,
+      "lines": [
+        {
+          "text": "目印なしでも、",
+          "size": 64
+        },
+        {
+          "text": "いつ押す?",
+          "size": 84
+        }
+      ]
+    },
+    {
+      "from": 12.2,
+      "to": 12.45,
+      "lines": [
+        {
+          "text": "ここっ!",
+          "size": 110,
+          "accent": true
+        }
+      ]
+    },
+    {
+      "from": 12.45,
+      "to": 14.97,
+      "lines": [
+        {
+          "text": "スローで見ると…",
+          "size": 80
+        }
+      ]
+    },
+    {
+      "from": 14.97,
+      "to": 15.45,
+      "lines": [
+        {
+          "text": "ここっ!",
+          "size": 110,
+          "accent": true
+        }
+      ]
+    },
+    {
+      "from": 15.45,
+      "to": 18.0,
+      "lines": [
+        {
+          "text": "早かった? ぴったり?",
+          "size": 80
+        },
+        {
+          "text": "コメントで教えて",
+          "size": 36
+        }
+      ]
+    },
+    {
+      "from": 18.0,
+      "to": 24.0,
+      "lines": [
+        {
+          "text": "無料|iOS / Android",
+          "size": 60
+        },
+        {
+          "text": "ストアで「PARRY BREAK」を検索",
+          "size": 44,
+          "accent": true
+        }
+      ]
+    }
+  ]
+}

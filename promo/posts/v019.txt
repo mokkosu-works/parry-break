@@ -1,6 +1,6 @@
 === YouTube ===
 [タイトル]
-いつ押す？タイミングを当ててみて【PARRY BREAK】
+押すのは、まだ。あなたならいつ？｜PARRY BREAK
 
 [説明文]
 ボールがパドルに当たる瞬間にタップすると、打ち返してブロックがまとめて崩れるドット絵ブロック崩し。ぴったりなら JUST。あなたは早かった？ぴったり？ 無料。ストアで「PARRY BREAK」を検索。
@@ -14,9 +14,9 @@
 === 管理 ===
 管理ID: v019
 YouTube のタグ欄に入れる: v019
-動画ファイル: promo/build/out/mitsuba-quiz-timing-e002.mp4(24 秒)
-構成: promo/editor/projects/mitsuba-quiz-timing.json。場面の映像は promo/build/make_quiz_clips.py で作る(スローと文字を焼き込む)
+動画ファイル: promo/build/out/mitsuba-quiz-timing-e007.mp4(24 秒)
+構成: promo/editor/projects/mitsuba-quiz-timing.json(ミツバと声)。映像は promo/build/make_quiz_clips.py が台本 promo/build/quiz/mitsuba-quiz-timing.json から合成する(帯の文字・ゲーム・タップの輪・吹き出し)
 型を変える実験の 1 本目(案 1「タイミング問題」、出題はミツバ。shorts-modes.md の「型を変える実験」)。
 通常尺は出さない日。YouTube Studio で、このショートの「関連動画」に l001(https://youtu.be/fI4B1TVegc8)を設定する。
-1 問目: デイリーの録画 long-daily-mitsuba-mode-daily-02 の 24.48 秒の JUST(半分の速さ)。2 問目: エンドレスの録画 long-endless-akane-pilot05-clean の 51.74 秒の JUST(そのままの速さ → 4 分の 1 でもう一度)。終わりは 1 問目の直前の場面で、冒頭につながる。
+録画は 2026-11-24 の撮影(promo/capture/quiz-session-20261124.md)だけ。1 問目は練習場 LV1 の 25.49 秒の JUST、2 問目は練習場 LV3 の 41.08 秒の JUST(そのままの速さ → 4 分の 1)。ごほうびはエンドレスとデイリー。使った秒は promo/records/footage_used.csv。A 案(15 秒ループ版と比べる 1 本目)。
 公開日: 未定(本人が決める)。19:30。

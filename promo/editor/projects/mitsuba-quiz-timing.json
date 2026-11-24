@@ -10,39 +10,35 @@
     "lines": [
       {
         "start": 0.1,
-        "text": "まだ、まだ……"
+        "text": "まだ、押さないで。"
       },
       {
-        "start": 1.75,
+        "start": 1.95,
         "text": "ここっ!"
       },
       {
-        "start": 3.3,
+        "start": 4.9,
         "text": "わっ、崩れた!"
       },
       {
-        "start": 8.4,
-        "text": "次は、速いよ!"
+        "start": 9.0,
+        "text": "目印なしでも、分かる?"
       },
       {
-        "start": 11.25,
+        "start": 12.05,
         "text": "ここっ!"
       },
       {
-        "start": 15.0,
-        "text": "早かった? ぴったり?"
+        "start": 14.8,
+        "text": "早かった? ぴったり? コメントで教えて。"
       },
       {
-        "start": 17.35,
-        "text": "コメントで教えて!"
+        "start": 18.9,
+        "text": "無料のパリィブレイク。名前で探してね。"
       },
       {
-        "start": 19.3,
-        "text": "パリィブレイク。無料だよ!"
-      },
-      {
-        "start": 21.75,
-        "text": "ストアで検索!"
+        "start": 22.6,
+        "text": "もう一回!"
       }
     ]
   },
@@ -52,7 +48,7 @@
       "start": 0,
       "duration": 3,
       "background": {
-        "src": "../../build/out/quiz-timing-01/intro.mp4",
+        "src": "../../build/out/quiz/mitsuba-quiz-timing/intro.mp4",
         "time": 0,
         "color": "#FDF3D3"
       },
@@ -988,67 +984,38 @@
           "fill": "#F2C230"
         },
         {
-          "id": "frame",
-          "name": "frame",
-          "type": "rect",
-          "visible": true,
-          "x": 100,
-          "y": 150,
-          "width": 880,
-          "height": 608,
-          "color": "#1E1B24",
-          "strokeWidth": 4,
-          "shape": "rect",
-          "tail": "left",
-          "radius": 14,
-          "fill": "#1E1B24"
-        },
-        {
           "id": "game",
           "name": "game",
           "type": "video",
           "visible": true,
-          "src": "../../build/out/quiz-timing-01/intro.mp4",
+          "src": "../../build/out/quiz/mitsuba-quiz-timing/intro.mp4",
           "start": 0,
-          "x": 109,
-          "y": 159,
-          "width": 862,
-          "height": 590,
+          "x": 0,
+          "y": 130,
+          "width": 1080,
+          "height": 1310,
+          "volume": 1.0,
           "crop": {
-            "x": 440,
-            "y": 40,
-            "width": 1520,
-            "height": 1040
-          },
-          "volume": 1.6
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 1310
+          }
         },
         {
           "id": "character",
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 90,
-          "y": 790,
-          "height": 640,
+          "x": 100,
+          "y": 985,
+          "height": 455,
           "src": "../../characters/sheets/mitsuba_sheet.png",
           "pose": 2,
           "bob": true,
           "bobAmplitude": 4,
           "isolate": true,
           "talk": true
-        },
-        {
-          "id": "logo",
-          "type": "image",
-          "name": "ロゴ",
-          "visible": true,
-          "x": 500,
-          "y": 900,
-          "width": 400,
-          "height": 200,
-          "src": "../../assets/logo/title-logo.png",
-          "opacity": 1,
-          "resample": "bicubic"
         }
       ]
     },
@@ -1057,7 +1024,7 @@
       "start": 3,
       "duration": 8,
       "background": {
-        "src": "../../build/out/quiz-timing-01/parry.mp4",
+        "src": "../../build/out/quiz/mitsuba-quiz-timing/parry.mp4",
         "time": 0,
         "color": "#FDF3D3"
       },
@@ -1993,67 +1960,38 @@
           "fill": "#F2C230"
         },
         {
-          "id": "frame",
-          "name": "frame",
-          "type": "rect",
-          "visible": true,
-          "x": 100,
-          "y": 150,
-          "width": 880,
-          "height": 608,
-          "color": "#1E1B24",
-          "strokeWidth": 4,
-          "shape": "rect",
-          "tail": "left",
-          "radius": 14,
-          "fill": "#1E1B24"
-        },
-        {
           "id": "game",
           "name": "game",
           "type": "video",
           "visible": true,
-          "src": "../../build/out/quiz-timing-01/parry.mp4",
+          "src": "../../build/out/quiz/mitsuba-quiz-timing/parry.mp4",
           "start": 0,
-          "x": 109,
-          "y": 159,
-          "width": 862,
-          "height": 590,
+          "x": 0,
+          "y": 130,
+          "width": 1080,
+          "height": 1310,
+          "volume": 1.0,
           "crop": {
-            "x": 440,
-            "y": 40,
-            "width": 1520,
-            "height": 1040
-          },
-          "volume": 1.0
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 1310
+          }
         },
         {
           "id": "character",
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 90,
-          "y": 790,
-          "height": 640,
+          "x": 100,
+          "y": 985,
+          "height": 455,
           "src": "../../characters/sheets/mitsuba_sheet.png",
-          "pose": 0,
+          "pose": 5,
           "bob": true,
           "bobAmplitude": 4,
           "isolate": true,
           "talk": true
-        },
-        {
-          "id": "logo",
-          "type": "image",
-          "name": "ロゴ",
-          "visible": true,
-          "x": 500,
-          "y": 900,
-          "width": 400,
-          "height": 200,
-          "src": "../../assets/logo/title-logo.png",
-          "opacity": 1,
-          "resample": "bicubic"
         }
       ]
     },
@@ -2062,7 +2000,7 @@
       "start": 11,
       "duration": 8,
       "background": {
-        "src": "../../build/out/quiz-timing-01/collapse.mp4",
+        "src": "../../build/out/quiz/mitsuba-quiz-timing/collapse.mp4",
         "time": 0,
         "color": "#FDF3D3"
       },
@@ -2998,39 +2936,23 @@
           "fill": "#F2C230"
         },
         {
-          "id": "frame",
-          "name": "frame",
-          "type": "rect",
-          "visible": true,
-          "x": 100,
-          "y": 150,
-          "width": 880,
-          "height": 608,
-          "color": "#1E1B24",
-          "strokeWidth": 4,
-          "shape": "rect",
-          "tail": "left",
-          "radius": 14,
-          "fill": "#1E1B24"
-        },
-        {
           "id": "game",
           "name": "game",
           "type": "video",
           "visible": true,
-          "src": "../../build/out/quiz-timing-01/collapse.mp4",
+          "src": "../../build/out/quiz/mitsuba-quiz-timing/collapse.mp4",
           "start": 0,
-          "x": 109,
-          "y": 159,
-          "width": 862,
-          "height": 590,
+          "x": 0,
+          "y": 130,
+          "width": 1080,
+          "height": 1310,
+          "volume": 1.0,
           "crop": {
-            "x": 440,
-            "y": 40,
-            "width": 1520,
-            "height": 1040
-          },
-          "volume": 1.0
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 1310
+          }
         },
         {
           "id": "character",
@@ -3038,27 +2960,14 @@
           "name": "ミツバ",
           "visible": true,
           "x": 100,
-          "y": 790,
-          "height": 640,
+          "y": 985,
+          "height": 455,
           "src": "../../characters/sheets/mitsuba_sheet.png",
-          "pose": 5,
+          "pose": 3,
           "bob": true,
           "bobAmplitude": 4,
           "isolate": true,
           "talk": true
-        },
-        {
-          "id": "logo",
-          "type": "image",
-          "name": "ロゴ",
-          "visible": true,
-          "x": 500,
-          "y": 900,
-          "width": 400,
-          "height": 200,
-          "src": "../../assets/logo/title-logo.png",
-          "opacity": 1,
-          "resample": "bicubic"
         }
       ]
     },
@@ -3067,7 +2976,7 @@
       "start": 19,
       "duration": 5,
       "background": {
-        "src": "../../build/out/quiz-timing-01/outro.mp4",
+        "src": "../../build/out/quiz/mitsuba-quiz-timing/outro.mp4",
         "time": 0,
         "color": "#FDF3D3"
       },
@@ -4003,48 +3912,32 @@
           "fill": "#F2C230"
         },
         {
-          "id": "frame",
-          "name": "frame",
-          "type": "rect",
-          "visible": true,
-          "x": 100,
-          "y": 150,
-          "width": 880,
-          "height": 608,
-          "color": "#1E1B24",
-          "strokeWidth": 4,
-          "shape": "rect",
-          "tail": "left",
-          "radius": 14,
-          "fill": "#1E1B24"
-        },
-        {
           "id": "game",
           "name": "game",
           "type": "video",
           "visible": true,
-          "src": "../../build/out/quiz-timing-01/outro.mp4",
+          "src": "../../build/out/quiz/mitsuba-quiz-timing/outro.mp4",
           "start": 0,
-          "x": 109,
-          "y": 159,
-          "width": 862,
-          "height": 590,
+          "x": 0,
+          "y": 130,
+          "width": 1080,
+          "height": 1310,
+          "volume": 1.0,
           "crop": {
-            "x": 440,
-            "y": 40,
-            "width": 1520,
-            "height": 1040
-          },
-          "volume": 0.8
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 1310
+          }
         },
         {
           "id": "character",
           "type": "character",
           "name": "ミツバ",
           "visible": true,
-          "x": 90,
-          "y": 790,
-          "height": 640,
+          "x": 100,
+          "y": 985,
+          "height": 455,
           "src": "../../characters/sheets/mitsuba_sheet.png",
           "pose": 4,
           "bob": true,
@@ -4053,64 +3946,12 @@
           "talk": true
         },
         {
-          "id": "logo",
-          "type": "image",
-          "name": "ロゴ",
-          "visible": true,
-          "x": 500,
-          "y": 790,
-          "width": 400,
-          "height": 200,
-          "src": "../../assets/logo/title-logo.png",
-          "opacity": 1,
-          "resample": "bicubic"
-        },
-        {
-          "id": "store-search",
-          "type": "image",
-          "name": "ストアで検索",
-          "visible": true,
-          "x": 525,
-          "y": 1005,
-          "width": 351,
-          "height": 71,
-          "src": "../../assets/text/shorts-play/mitsuba_v05_store_search.png",
-          "opacity": 1,
-          "resample": "lanczos"
-        },
-        {
-          "id": "badge-appstore",
-          "type": "image",
-          "name": "App Store バッジ",
-          "visible": true,
-          "x": 560,
-          "y": 1090,
-          "width": 293,
-          "height": 108,
-          "src": "../../build/assets/badges/appstore.png",
-          "opacity": 1,
-          "resample": "bicubic"
-        },
-        {
-          "id": "badge-googleplay",
-          "type": "image",
-          "name": "Google Play バッジ",
-          "visible": true,
-          "x": 562,
-          "y": 1205,
-          "width": 289,
-          "height": 112,
-          "src": "../../build/assets/badges/googleplay.png",
-          "opacity": 1,
-          "resample": "bicubic"
-        },
-        {
           "id": "credit",
           "type": "text",
           "name": "credit",
           "visible": true,
-          "x": 705,
-          "y": 1335,
+          "x": 690,
+          "y": 1400,
           "text": "AivisSpeech:花音",
           "font": "../../build/fonts/NotoSansCJK-Bold.ttc",
           "fontSize": 26,

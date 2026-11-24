@@ -1,57 +1,107 @@
 #!/usr/bin/env python3
-"""タイミング問題のショート(実験 1 本目)の、場面ごとのゲーム映像を作る。
+"""タイミング問題のショート(型を変える実験)の映像を、24 秒ぶん 1 本に合成して、編集ツールの 4 場面に切り分ける。
 
-編集ツール (promo/editor) は 4 場面 (3・8・8・5 秒) で、1 場面に映像は 1 本、文字は場面の間ずっと出る。
-問題 → 答え → スロー、のように場面の中で中身を変えるため、ゲーム映像はここで先につなぎ、
-スロー・文字の出し入れも焼き込んでおく。編集ツールは、できた映像を「ゲーム映像」のレイヤーで使う。
+画面の配分 (design/shorts-modes.md の「画面の配分」):
+    y=130〜330   文字の帯 (問い・案内。3 秒から右に PARRY BREAK のロゴ)
+    y=340〜1024  ゲーム (横幅いっぱい 1000×684)。重ねるのはタップの輪・「右側をタップ」・「自動プレイ映像」だけ
+    y=1030〜1440 キャラ (編集ツールのレイヤー) と吹き出し (今話している台詞)
+ここで作るのは y=130〜1440 の 1080×1310。キャラと声は編集ツールが付ける。
 
-    python3 promo/build/make_quiz_clips.py            # 全部の場面を作る
-    python3 promo/build/make_quiz_clips.py intro      # 1 場面だけ
+    python3 promo/build/make_quiz_clips.py promo/build/quiz/mitsuba-quiz-timing.json
 
-出力は promo/build/out/quiz-timing-01/<場面>.mp4 (git 外)。録画と同じ 2400×1080・30fps・48kHz。
-文字の座標は録画の画素 (編集ツールの crop の前)。crop は 440,40,1520×1040 にそろえる。
+台本 (JSON) に、つなぐ録画・帯の文字・タップの輪の時刻・台詞を書く。台詞は編集ツールの構成と同じものを使う。
+出力は promo/build/out/quiz/<名前>/{full,intro,parry,collapse,outro}.mp4 (git 外)。
 """
-import pathlib, subprocess, sys
+import json, pathlib, subprocess, sys, tempfile
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent  # promo/
-RAW = ROOT / "capture/raw"
-TEXT = ROOT / "assets/text/shorts-quiz"
-OUT = ROOT / "build/out/quiz-timing-01"
-DAILY = RAW / "long-daily-mitsuba-mode-daily-02/capture.mp4"   # 1 問目とループ (ミツバのデイリー)
-ENDLESS = RAW / "long-endless-akane-pilot05-clean/capture.mp4"  # 2 問目 (エンドレス 5 ラウンド目の頭)
+FONT = ROOT / "build/fonts/NotoSansCJK-Black.ttc"
+LOGO = ROOT / "assets/logo/title-logo.png"
+W, H = 1080, 1310            # 合成する絵 (編集ツールでは y=130 に置く)
+BG = (0xFD, 0xF3, 0xD3)      # ミツバの地の色
+INK = (0x3A, 0x24, 0x14)     # 文字の色
+ACCENT = (0xD9, 0x48, 0x0F)  # 「ここっ!」など
+BAND = (0, 200)              # 帯 (この絵の中の y)
+GAME = (40, 210, 1000, 684)  # ゲームの x, y, 幅, 高さ
+CROP = (440, 40, 1520, 1040)  # 録画 (2400×1080) から切る範囲
+BUBBLE = (330, 915, 590, 320)  # 吹き出しの x, y, 幅, 高さ。右端は y>1220 のボタン列 (x>930) にかからない
+SCENES = [("intro", 0, 3), ("parry", 3, 8), ("collapse", 11, 8), ("outro", 19, 5)]
 FPS = 30
+TOTAL = 24.0
 
-# 場面: (録画, 開始, 終了, 速さ) をつなぐ。JUST の時刻 (録画の秒) は events.json の parry から:
-#   デイリー 24.48 (1 問目)、エンドレス 51.74 (2 問目)
-# 文字: (画像, 出す秒, 消す秒, 中心 x, 中心 y, 幅, ポップ) 秒は場面の先頭から。座標は録画の画素
-CX = 440 + 1520 // 2  # crop の中心
-SCENES = {
-    # 0〜3 秒: 迫るボールを半分の速さで (1.86 秒) → JUST の瞬間に「ここっ!」
-    "intro": {
-        "parts": [(DAILY, 23.55, 24.48, 0.5), (DAILY, 24.48, 25.62, 1.0)],
-        "texts": [("q1", 0.0, 1.86, CX, 470, 1000, False),
-                  ("koko", 1.84, 3.0, CX, 640, 900, True)],
-    },
-    # 3〜11 秒: ごほうび (CHAIN BLAST ×2) → 2 問目の前ふり (エンドレスの 5 ラウンド目が始まる)
-    "parry": {
-        "parts": [(DAILY, 25.62, 30.42, 1.0), (ENDLESS, 48.2, 51.4, 1.0)],
-        "texts": [("q2", 4.8, 8.0, CX, 470, 1100, False),
-                  ("q1", 6.0, 8.0, CX, 680, 900, False)],
-    },
-    # 11〜19 秒: 2 問目の答え (0.34 秒) → 4 分の 1 の速さでもう一度 → 崩れる、と問いかけ
-    "collapse": {
-        "parts": [(ENDLESS, 51.4, 52.0, 1.0), (ENDLESS, 51.1, 51.9, 0.25), (ENDLESS, 51.9, 56.1, 1.0)],
-        "texts": [("koko", 0.32, 0.6, CX, 640, 900, True),
-                  ("slow", 0.6, 3.8, CX, 470, 1000, False),
-                  ("koko", 3.14, 3.8, CX, 640, 900, True),
-                  ("ask", 3.8, 8.0, CX, 560, 900, False)],
-    },
-    # 19〜24 秒: プレイ (JUST → COLLAPSE) に「無料で遊べる!」→ 最後の 1 秒は 1 問目の直前 (冒頭につながる)
-    "outro": {
-        "parts": [(DAILY, 14.6, 18.6, 1.0), (DAILY, 22.55, 23.55, 1.0)],
-        "texts": [("free", 0.0, 4.0, CX, 560, 1000, False)],
-    },
-}
+
+def font(size):
+    return ImageFont.truetype(str(FONT), size)
+
+
+def text_png(path, lines, w, h, sizes, colors, align="center"):
+    """帯の文字。lines は行のリスト、sizes と colors は行ごと。"""
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    fonts = [font(s) for s in sizes]
+    heights = [d.textbbox((0, 0), t, font=f)[3] - d.textbbox((0, 0), t, font=f)[1] for t, f in zip(lines, fonts)]
+    gap = 16
+    y = (h - sum(heights) - gap * (len(lines) - 1)) // 2
+    for t, f, c, hh in zip(lines, fonts, colors, heights):
+        box = d.textbbox((0, 0), t, font=f)
+        tw = box[2] - box[0]
+        x = (w - tw) // 2 if align == "center" else 0
+        d.text((x - box[0], y - box[1]), t, font=f, fill=c)
+        y += hh + gap
+    im.save(path)
+
+
+def bubble_png(path, text):
+    """吹き出し: 白の楕円に濃い茶の縁、左にしっぽ。文字は 1〜2 行。"""
+    w, h = BUBBLE[2], BUBBLE[3]
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    tail = [(0, h * 0.62), (70, h * 0.45), (95, h * 0.68)]
+    d.polygon(tail, fill=INK)
+    d.ellipse((40, 6, w - 6, h - 6), fill=INK)
+    d.polygon([(10, h * 0.62), (75, h * 0.49), (92, h * 0.64)], fill="white")
+    d.ellipse((48, 14, w - 14, h - 14), fill="white")
+    # 句読点のあとで 2 行に分ける (長いときだけ)
+    f = font(54)
+    lines = [text]
+    if d.textlength(text, font=f) > w - 160:
+        cut = max((i for i, ch in enumerate(text[:-1]) if ch in "、。? !"), key=lambda i: -abs(i - len(text) / 2), default=len(text) // 2)
+        lines = [text[:cut + 1].strip(), text[cut + 1:].strip()]
+    while max(d.textlength(t, font=f) for t in lines) > w - 150:
+        f = font(f.size - 2)
+    lh = f.size + 14
+    y = (h - lh * len(lines)) // 2 + 4
+    for t in lines:
+        tw = d.textlength(t, font=f)
+        d.text((48 + (w - 62 - tw) / 2, y), t, font=f, fill=INK)
+        y += lh
+    im.save(path)
+
+
+def ring_png(path):
+    """タップの輪: 白の点と細い円に、細い暗い縁。100px の正方形 (広がる大きさの上限)。"""
+    s = 400  # 大きく描いて縮める
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((4, 4, s - 4, s - 4), outline=(30, 20, 20, 230), width=26)
+    d.ellipse((12, 12, s - 12, s - 12), outline="white", width=12)
+    r = 26
+    d.ellipse((s / 2 - r - 6, s / 2 - r - 6, s / 2 + r + 6, s / 2 + r + 6), fill=(30, 20, 20, 230))
+    d.ellipse((s / 2 - r, s / 2 - r, s / 2 + r, s / 2 + r), fill="white")
+    im.resize((100, 100), Image.LANCZOS).save(path)
+
+
+def label_png(path, text, size=26):
+    f = font(size)
+    tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    box = tmp.textbbox((0, 0), text, font=f)
+    w, h = box[2] - box[0] + 24, box[3] - box[1] + 16
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=8, fill=(20, 14, 18, 190))
+    d.text((12 - box[0], 8 - box[1]), text, font=f, fill="white")
+    im.save(path)
 
 
 def run(*args):
@@ -59,7 +109,6 @@ def run(*args):
 
 
 def atempo(speed):
-    """atempo は 0.5〜2 の範囲なので、0.25 は 0.5 を 2 回にする。"""
     chain, s = [], speed
     while s < 0.5:
         chain.append("atempo=0.5"); s /= 0.5
@@ -67,48 +116,111 @@ def atempo(speed):
     return ",".join(chain)
 
 
-def build(name, spec):
-    OUT.mkdir(parents=True, exist_ok=True)
+def game_track(spec, work):
+    """録画をつないで 1000×684・30fps・48kHz の 24 秒にする。"""
     parts = []
-    for i, (src, a, b, speed) in enumerate(spec["parts"]):
-        p = OUT / f".{name}-{i}.mp4"
-        dur = (b - a) / speed
+    for i, p in enumerate(spec["parts"]):
+        src, a, b, speed = ROOT / p["src"], p["from"], p["to"], p.get("speed", 1.0)
+        out = work / f"part{i}.mp4"
+        x, y, w, h = CROP
         run("-ss", a, "-t", b - a, "-i", src,
-            "-vf", f"setpts=(PTS-STARTPTS)/{speed},fps={FPS}", "-af", f"asetpts=PTS-STARTPTS,{atempo(speed)},aresample=48000",
-            "-t", f"{dur:.3f}", "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-ac", "2", p)
-        parts.append(p)
-    joined = OUT / f".{name}-joined.mp4"
+            "-vf", f"crop={w}:{h}:{x}:{y},scale={GAME[2]}:{GAME[3]}:flags=neighbor,setpts=(PTS-STARTPTS)/{speed},fps={FPS}",
+            "-af", f"asetpts=PTS-STARTPTS,{atempo(speed)},aresample=48000,volume={p.get('volume', 1.0)}",
+            "-t", f"{(b - a) / speed:.3f}", "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "pcm_s16le", "-ac", "2", out.with_suffix(".mkv"))
+        parts.append(out.with_suffix(".mkv"))
     n = len(parts)
-    inputs = [x for p in parts for x in ("-i", p)]
-    run(*inputs, "-filter_complex", "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]",
-        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", joined)
-    texts = spec["texts"]
-    if not texts:
-        joined.rename(OUT / f"{name}.mp4"); return
-    inputs, chain, last = ["-i", joined], [], "0:v"
-    for k, (img, t0, t1, cx, cy, w, pop) in enumerate(texts, 1):
-        inputs += ["-loop", "1", "-i", TEXT / f"quiz_timing_{img}.png"]
-        if pop:  # 出た瞬間に 1.25 倍から 0.12 秒で縮む
-            scale = f"scale=w='{w}*(1+0.25*max(0,1-(t-{t0})/0.12))':h=-1:eval=frame"
-        else:
-            scale = f"scale={w}:-1"
-        chain.append(f"[{k}:v]format=rgba,{scale}[t{k}]")
-        chain.append(f"[{last}][t{k}]overlay=x={cx}-w/2:y={cy}-h/2:eval=frame:shortest=1:enable='between(t,{t0},{t1})'[o{k}]")
-        last = f"o{k}"
-    run(*inputs, "-filter_complex", ";".join(chain), "-map", f"[{last}]", "-map", "0:a",
-        "-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "copy", OUT / f"{name}.mp4")
-    for p in parts + [joined]:
-        p.unlink()
+    out = work / "game.mkv"
+    run(*[x for p in parts for x in ("-i", p)], "-filter_complex",
+        "".join(f"[{i}:v][{i}:a]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]",
+        "-map", "[v]", "-map", "[a]", "-t", TOTAL, "-c:v", "libx264", "-crf", "14", "-preset", "fast",
+        "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", out)
+    return out
 
 
-def main():
-    names = sys.argv[1:] or list(SCENES)
-    for name in names:
-        build(name, SCENES[name])
-        print(f"{OUT / name}.mp4")
+def tap_sound(path):
+    """「トッ」: 短く乾いた音 (0.06 秒)。この道具で作る (外の素材は使わない)。"""
+    run("-f", "lavfi", "-i",
+        "aevalsrc='0.55*sin(2*PI*1400*t)*exp(-t*90)+0.35*sin(2*PI*320*t)*exp(-t*60)':s=48000:d=0.08",
+        "-ac", "2", path)
+
+
+def build(spec_path):
+    spec = json.loads(pathlib.Path(spec_path).read_text(encoding="utf-8"))
+    project = json.loads((ROOT / spec["project"]).read_text(encoding="utf-8"))
+    sys.path.insert(0, str(ROOT / "editor"))
+    import render
+    lines, problems = render.voice_timing(project["voice"]["lines"], TOTAL, profile=project["voice"]["profile"])
+    if problems:
+        raise SystemExit("台詞の時刻に問題があります: " + " / ".join(problems))
+    out_dir = ROOT / "build/out/quiz" / spec["name"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = pathlib.Path(tmp)
+        game = game_track(spec, work)
+        # 重ねる絵と時刻: (png, x, y, 出す秒, 消す秒, 動き)
+        overlays = []
+        bx, by, bw, bh = 40, BAND[0], 1000, BAND[1] - BAND[0]
+        for i, b in enumerate(spec["band"]):
+            p = work / f"band{i}.png"
+            rows = b["lines"]
+            text_png(p, [r["text"] for r in rows], bw - (230 if b.get("logo_space", True) else 0), bh,
+                     [r.get("size", 80) for r in rows],
+                     [ACCENT if r.get("accent") else INK for r in rows])
+            overlays.append((p, bx, by, b["from"], b["to"], None))
+        logo = work / "logo.png"
+        Image.open(LOGO).convert("RGBA").resize((220, 110), Image.LANCZOS).save(logo)
+        overlays.append((logo, W - 40 - 220, (BAND[1] - 110) // 2, spec["logo_from"], TOTAL, None))
+        auto = work / "auto.png"
+        label_png(auto, "自動プレイ映像", 22)
+        overlays.append((auto, GAME[0] + GAME[2] - Image.open(auto).width - 12, GAME[1] + GAME[3] - 46, 0, TOTAL, None))
+        ring, tap_label = work / "ring.png", work / "tap.png"
+        ring_png(ring)
+        label_png(tap_label, "右側をタップ", 28)
+        rx, ry = GAME[0] + int(GAME[2] * 0.80), GAME[1] + int(GAME[3] * 0.62)
+        for t in spec["taps"]:
+            overlays.append((ring, rx, ry, t, t + 0.28, "ring"))
+            overlays.append((tap_label, rx - 90, ry + 62, t, t + 0.5, None))
+        for i, line in enumerate(lines):
+            p = work / f"bubble{i}.png"
+            bubble_png(p, line["text"])
+            end = min(line["end"] + 0.25, lines[i + 1]["start"] if i + 1 < len(lines) else TOTAL)
+            overlays.append((p, BUBBLE[0], BUBBLE[1], line["start"], end, None))
+        tap = work / "tap.wav"
+        tap_sound(tap)
+        # 合成
+        gx, gy, gw, gh = GAME
+        inputs = ["-f", "lavfi", "-i", f"color=c=0x{BG[0]:02X}{BG[1]:02X}{BG[2]:02X}:s={W}x{H}:r={FPS}:d={TOTAL}", "-i", game]
+        chain = [f"[0:v]drawbox=x={gx - 8}:y={gy - 8}:w={gw + 16}:h={gh + 16}:color=0x1E1B24:t=fill[bg]",
+                 "[bg][1:v]overlay=x=%d:y=%d[v0]" % (gx, gy)]
+        last = "v0"
+        for k, (png, x, y, t0, t1, motion) in enumerate(overlays):
+            idx = k + 2
+            inputs += ["-loop", "1", "-framerate", str(FPS), "-t", str(TOTAL), "-i", png]
+            if motion == "ring":  # 60px → 100px に広がりながら消える (0.28 秒)
+                pre = (f"[{idx}:v]format=rgba,scale=w='60+40*min(1,max(0,(t-{t0})/0.28))':h=-1:eval=frame,"
+                       f"colorchannelmixer=aa=1[o{k}]")
+                chain.append(pre)
+                chain.append(f"[{last}][o{k}]overlay=x={x}-w/2:y={y}-h/2:eval=frame:enable='gte(t,{t0})*lt(t,{t1})'[m{k}]")
+            else:
+                chain.append(f"[{idx}:v]format=rgba[o{k}]")
+                chain.append(f"[{last}][o{k}]overlay=x={x}:y={y}:enable='gte(t,{t0:.3f})*lt(t,{t1:.3f})'[m{k}]")
+            last = f"m{k}"
+        tap_idx = len(overlays) + 2
+        inputs += ["-i", tap]
+        delays = "".join(f"[{tap_idx}:a]adelay={int(t * 1000)}|{int(t * 1000)},volume=0.8[t{i}];" for i, t in enumerate(spec["taps"]))
+        mix = "[1:a]" + "".join(f"[t{i}]" for i in range(len(spec["taps"])))
+        chain.append(delays + mix + f"amix=inputs={len(spec['taps']) + 1}:duration=first:normalize=0[a]")
+        full = out_dir / "full.mp4"
+        run(*inputs, "-filter_complex", ";".join(chain), "-map", f"[{last}]", "-map", "[a]", "-t", TOTAL,
+            "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", full)
+    for name, start, dur in SCENES:
+        run("-ss", start, "-t", dur, "-i", full, "-c:v", "libx264", "-crf", "16", "-preset", "medium",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out_dir / f"{name}.mp4")
+    print(out_dir)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 2:
+        raise SystemExit(__doc__)
+    build(sys.argv[1])
