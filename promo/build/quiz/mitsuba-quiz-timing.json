@@ -1,63 +1,57 @@
 {
   "name": "mitsuba-quiz-timing",
   "project": "editor/projects/mitsuba-quiz-timing.json",
-  "note": "実験 1 本目 (A 案)。録画は 2026-11-24 の撮影 (capture/quiz-session-20261124.md) だけを使う。JUST の時刻は events.json の parry の video_s。e009: 本人の案で、デイリー R18 の一撃でほぼ全部崩れる場面 (31.79 の JUST → 残り 51 個中 50 個) を 1 問目の答えにした。",
+  "note": "実験 1 本目 (A 案)。録画は 2026-11-24 の撮影 (capture/quiz-session-20261124.md) だけ。JUST の時刻は events.json の parry の video_s。本人の判断で、見ている人を参加させる作りをやめ、パリィの瞬間の揺れと一気に崩れる所を重点的に見せる (一撃でほぼ全部崩れるデイリー R18 → そのスロー → ほかの崩れる場面 3 つ → 案内)。",
   "parts": [
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 31.1,
       "to": 31.79,
       "speed": 0.35,
-      "why": "1 問目。ブロックで跳ね返ったボールがパドルへ落ちる所を約 3 分の 1 の速さで (約 2 秒)。31.0 までラウンドの帯の名残がある"
+      "why": "冒頭。ブロックで跳ね返ったボールがパドルへ落ちる所を約 3 分の 1 の速さで。31.0 までラウンドの帯の名残がある"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 31.79,
       "to": 34.45,
-      "why": "1 問目の答えと、そのままほぼ全部崩れる (31.79 の JUST、32.46〜33.18 に爆発と COLLAPSE、残り 51 個中 50 個)。34.63 の MISS (フェーズの弾) の手前まで"
+      "why": "31.79 の JUST から、ほぼ全部崩れる (32.46〜33.18 に爆発と COLLAPSE、残り 51 個中 50 個)。34.63 の MISS (フェーズの弾) の手前まで"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 18.95,
+      "from": 31.7,
+      "to": 33.3,
+      "speed": 0.5,
+      "why": "同じ場面を半分の速さでもう一度 (JUST と崩れる瞬間)"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 19.3,
       "to": 21.4,
-      "why": "ごほうびの続き (ラウンド 17)。19.55 の JUST、20.17〜20.64 に COLLAPSE。帯が消えたあと"
+      "why": "ラウンド 17。19.55 の JUST、20.17〜20.64 に COLLAPSE (38 個)。帯 (17.1) が消えたあと"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 45.35,
-      "to": 46.89,
-      "why": "2 問目 (そのままの速さ)。45.3 の JUST のあと、45.9 に COLLAPSE ×7、ボールが落ちてくる"
-    },
-    {
-      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 46.89,
       "to": 48.3,
-      "why": "2 問目の答え。46.89 の JUST、47.7 に COLLAPSE ×11。48.7 の MISS の手前まで"
-    },
-    {
-      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
-      "from": 46.45,
-      "to": 47.0,
-      "speed": 0.33,
-      "why": "2 問目の答え合わせを 3 分の 1 の速さで (JUST は 46.89)"
+      "why": "ラウンド 19。45.83〜46.33 に COLLAPSE ×7、46.89 の JUST、47.81 に COLLAPSE ×11。48.7 の MISS の手前まで"
     },
     {
       "src": "capture/raw/long-endless-quiz-endless-just-01/capture.mp4",
       "from": 72.35,
       "to": 75.4,
-      "why": "問いかけの下のプレイ。72.91 の JUST、73.62 に COLLAPSE ×9。ラウンドの帯が消えたあと、75.54 のクリアの手前まで"
+      "why": "エンドレス R5。72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。帯が消えたあと、75.54 のクリアの手前まで"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 9.6,
       "to": 13.2,
-      "why": "案内の下のプレイ (前半、ラウンド 16)。帯 (9.2) が消えたあと。12.4 前後に崩れる。14.1 のクリアの手前まで"
+      "why": "案内の下のプレイ (前半、ラウンド 16)。帯 (9.2) が消えたあと。14.1 のクリアの手前まで"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
       "from": 21.4,
-      "to": 25.05,
-      "why": "案内の下のプレイ (後半)。22.2 と 23.9 に崩れる。26.7 のラウンドクリアの手前まで"
+      "to": 23.87,
+      "why": "案内の下のプレイ (後半)。22.2 に崩れる。23.92 の崩れの手前まで"
     },
     {
       "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
@@ -69,47 +63,43 @@
   ],
   "taps": [
     1.971,
-    8.621,
-    11.364
+    4.811,
+    8.081,
+    11.471,
+    13.441
   ],
   "logo_from": 3.0,
   "band": [
     {
       "from": 0,
-      "to": 1.971,
+      "to": 1.971428571428565,
       "image": "assets/text/shorts-quiz/quiz_timing_q1b.png",
       "sub": "当たる直前に、右側をタップ",
       "sub_size": 34
     },
     {
-      "from": 1.971,
-      "to": 3.5,
+      "from": 1.971428571428565,
+      "to": 3.3,
       "image": "assets/text/shorts-quiz/quiz_timing_koko.png",
       "max_w": 0.75
     },
     {
-      "from": 3.5,
-      "to": 7.081,
+      "from": 3.3,
+      "to": 4.631428571428569,
       "image": "assets/text/shorts-play/mitsuba_headline_3.png"
     },
     {
-      "from": 7.081,
-      "to": 10.031,
-      "image": "assets/text/shorts-quiz/quiz_timing_q2b.png"
-    },
-    {
-      "from": 10.031,
-      "to": 11.698,
+      "from": 4.631428571428569,
+      "to": 7.831428571428565,
       "image": "assets/text/shorts-quiz/quiz_timing_slow.png"
     },
     {
-      "from": 11.698,
-      "to": 14.748,
-      "image": "assets/text/shorts-quiz/quiz_timing_ask.png",
-      "max_h": 0.9
+      "from": 7.831428571428565,
+      "to": 15.931428571428569,
+      "image": "assets/text/shorts-play/mitsuba_headline_3.png"
     },
     {
-      "from": 14.748,
+      "from": 15.931428571428569,
       "to": 24.0,
       "image": "assets/text/shorts-quiz/quiz_timing_cta.png"
     }
@@ -117,21 +107,39 @@
   "slow": [
     [
       0,
-      1.971
+      1.971428571428565
     ],
     [
-      10.031,
-      11.698
+      4.631428571428569,
+      7.831428571428565
     ],
     [
-      21.998,
+      22.001428571428573,
       24.0
     ]
   ],
   "shake": [
     [
       2.641,
+      0.5,
+      16
+    ],
+    [
+      6.151,
+      0.7,
+      12
+    ],
+    [
+      8.701,
       0.35
+    ],
+    [
+      12.391,
+      0.35
+    ],
+    [
+      14.151,
+      0.4
     ]
   ]
 }

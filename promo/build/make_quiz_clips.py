@@ -87,11 +87,12 @@ def bubble_png(path, text):
     d.ellipse((40, 6, w - 6, h - 6), fill=INK)
     d.polygon([(10, h * 0.62), (75, h * 0.49), (92, h * 0.64)], fill="white")
     d.ellipse((48, 14, w - 14, h - 14), fill="white")
-    # 句読点のあとで 2 行に分ける (長いときだけ)
+    # 句読点のあとで 2 行に分ける (長いときだけ)。句読点が無ければ、言葉の途中では切らずに文字を小さくする
     f = font(54)
     lines = [text]
-    if d.textlength(text, font=f) > w - 130:
-        cut = max((i for i, ch in enumerate(text[:-1]) if ch in "、。? !"), key=lambda i: -abs(i - len(text) / 2), default=len(text) // 2)
+    cuts = [i for i, ch in enumerate(text[:-1]) if ch in "、。? !"]
+    if d.textlength(text, font=f) > w - 130 and cuts:
+        cut = max(cuts, key=lambda i: -abs(i - len(text) / 2))
         lines = [text[:cut + 1].strip(), text[cut + 1:].strip()]
     while max(d.textlength(t, font=f) for t in lines) > w - 120:
         f = font(f.size - 2)
@@ -171,8 +172,9 @@ def tap_sound(path):
 
 
 def shake_expr(spec, base, freq):
-    """崩れる瞬間の短い揺れ。spec["shake"] = [[秒, 長さ], ...]。振れ幅 10px から 0 へ減る。"""
-    terms = [f"between(t,{t0},{t0 + d})*10*(1-(t-{t0})/{d})*sin((t-{t0})*{freq}*6.283)" for t0, d in spec.get("shake", [])]
+    """崩れる瞬間の短い揺れ。spec["shake"] = [[秒, 長さ, 振れ幅px (省略時 10)], ...]。振れ幅から 0 へ減る。"""
+    terms = [f"between(t,{x[0]},{x[0] + x[1]})*{x[2] if len(x) > 2 else 10}*(1-(t-{x[0]})/{x[1]})*sin((t-{x[0]})*{freq}*6.283)"
+             for x in spec.get("shake", [])]
     return f"{base}+" + "+".join(terms) if terms else str(base)
 
 
