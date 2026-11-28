@@ -1,11 +1,11 @@
 #!/bin/bash
 # 全身シートの口パク・目パチ用の素材を Codex で作る (できていれば飛ばす。並行しない)。out/ は git 外
-# 使い方: run.sh <名前> [<名前>...]   例: run.sh mitsuba
+# 使い方: run.sh <名前> [<名前>...]   例: run.sh mitsuba  (KINDS="eyes" run.sh mitsuba で、目をそろえたシートだけを作る)
 # モデルは gpt-6.1-terra(本人の希望。astra は使わない)。参考画像は必ず生成に渡す
 cd "$(dirname "$0")"
 for c in "$@"; do
   [ -f ref/${c}_sheet.png ] || cp ../../../characters/sheets/${c}_sheet.png ref/${c}_sheet.png
-  for kind in mouth blink; do
+  for kind in ${KINDS:-mouth blink}; do
     [ -f out/${c}_${kind}.png ] && continue
     [ -f ref/prompt-$c-$kind.txt ] || { echo "指示文がありません: ref/prompt-$c-$kind.txt"; continue; }
     echo "== $c $kind $(date +%T)"

@@ -77,16 +77,34 @@ def band_png(path, b, w, h):
     im.save(path)
 
 
+TAIL_PAD = 70            # 吹き出しの画像の左に足す余白 (しっぽがキャラの頭の方へ伸びるため)
+TAIL_TIP = (352, 1188)   # しっぽの先 (合成する絵の中の座標)。キャラの頭の右上 (リボンの右) のすぐ手前。どのポーズでも頭の位置はほぼ同じ
+
+
 def bubble_png(path, text):
-    """吹き出し: 白の楕円に濃い茶の縁、左にしっぽ。文字は 1〜2 行。"""
-    w, h = BUBBLE[2], BUBBLE[3]
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    """吹き出し: 白の楕円に濃い茶の縁。しっぽは楕円の左下から、キャラの頭の右上へ斜めに伸ばす。文字は 1〜2 行。
+    画像は左に TAIL_PAD だけ広い (重ねる位置は BUBBLE の x から TAIL_PAD を引く)。"""
+    import math
+    w, h, L = BUBBLE[2], BUBBLE[3], TAIL_PAD
+    im = Image.new("RGBA", (w + L, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    tail = [(0, h * 0.62), (70, h * 0.45), (95, h * 0.68)]
-    d.polygon(tail, fill=INK)
-    d.ellipse((40, 6, w - 6, h - 6), fill=INK)
-    d.polygon([(10, h * 0.62), (75, h * 0.49), (92, h * 0.64)], fill="white")
-    d.ellipse((48, 14, w - 14, h - 14), fill="white")
+    cx, cy = L + (40 + w - 6) / 2, h / 2
+    rx, ry = (w - 46) / 2, (h - 12) / 2
+    tip = (TAIL_TIP[0] - BUBBLE[0] + L, TAIL_TIP[1] - BUBBLE[1])
+
+    def on_ellipse(deg, k=1.0):
+        a = math.radians(deg)
+        return (cx + (rx * k) * math.cos(a), cy + (ry * k) * math.sin(a))
+
+    outer = [on_ellipse(176), tip, on_ellipse(142)]
+    d.polygon(outer, fill=INK)
+    d.ellipse((L + 40, 6, L + w - 6, h - 6), fill=INK)
+    # 白い内側のしっぽ: 縁の太さぶん、先を内側へ詰める
+    gx = sum(p[0] for p in outer) / 3
+    gy = sum(p[1] for p in outer) / 3
+    inner_tip = (tip[0] + (gx - tip[0]) * 0.16, tip[1] + (gy - tip[1]) * 0.16)
+    d.polygon([on_ellipse(174, 0.93), inner_tip, on_ellipse(144, 0.93)], fill="white")
+    d.ellipse((L + 48, 14, L + w - 14, h - 14), fill="white")
     # 句読点のあとで 2 行に分ける (長いときだけ)。句読点が無ければ、言葉の途中では切らずに文字を小さくする
     f = font(54)
     lines = [text]
@@ -100,7 +118,7 @@ def bubble_png(path, text):
     y = (h - lh * len(lines)) // 2 + 4
     for t in lines:
         tw = d.textlength(t, font=f)
-        d.text((48 + (w - 62 - tw) / 2, y), t, font=f, fill=INK)
+        d.text((L + 48 + (w - 62 - tw) / 2, y), t, font=f, fill=INK)
         y += lh
     im.save(path)
 
@@ -200,7 +218,7 @@ def build(spec_path):
             overlays.append((p, bx, by, b["from"], b["to"], None))
         logo = work / "logo.png"
         Image.open(LOGO).convert("RGBA").resize((220, 110), Image.LANCZOS).save(logo)
-        overlays.append((logo, W - 40 - 220, (BAND[1] - 110) // 2, spec["logo_from"], TOTAL, None))
+        overlays.append((logo, W - 40 - 220, (BAND[1] - 110) // 2, spec["logo_from"], spec.get("logo_to", TOTAL), None))
         auto = work / "auto.png"
         label_png(auto, "自動プレイ映像", 22)
         overlays.append((auto, GAME[0] + GAME[2] - Image.open(auto).width - 12, GAME[1] + GAME[3] - 46, 0, TOTAL, None))
@@ -219,7 +237,7 @@ def build(spec_path):
             p = work / f"bubble{i}.png"
             bubble_png(p, line["text"])
             end = min(line["end"] + 0.25, lines[i + 1]["start"] if i + 1 < len(lines) else TOTAL)
-            overlays.append((p, BUBBLE[0], BUBBLE[1], line["start"], end, None))
+            overlays.append((p, BUBBLE[0] - TAIL_PAD, BUBBLE[1], line["start"], end, None))
         tap = work / "tap.wav"
         tap_sound(tap)
         # 合成

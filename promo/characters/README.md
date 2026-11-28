@@ -51,6 +51,7 @@
 - 元の絵は、閉じ・開きのどちらか片方としてそのまま使い、もう片方の口だけを合成する。目を閉じたポーズ(成功の笑顔・ウインク)は目パチを作らない(`blink.png` のそのポーズは `closed` と同じ)。
 - 作り方: `promo/design/codex/sheets-face/run.sh <名前>` で、Codex に「口だけを反対の状態にしたシート」と「目だけを閉じたシート」を作らせる(指示文は同じ場所の `ref/prompt-<名前>-{mouth,blink}.txt`、モデルは `gpt-6.1-terra`、参考画像は必ず生成に渡す)。次に `python3 promo/longform/sheet_face.py <名前>` で合成する(範囲はキャラ×ポーズの表 `CHARS`。範囲の外やアルファが変わったら止まる。既存の出力は上書きしない)。
 - 確認画像: `design/checks/<名前>-sheet-face-v01.png`。
+- 目の描き方をそろえる(2026-11-29、ミツバ): 元のシートはポーズごとに目の描き方が違った。`KINDS=eyes design/codex/sheets-face/run.sh mitsuba` で驚き・固有の目を通常にそろえたシートを作り(指示文 `ref/prompt-mitsuba-eyes.txt`)、`python3 promo/longform/sheet_face.py mitsuba --fix-eyes surprise,special` で目の範囲だけを貼り替えた。前のシートと口パク・目パチの素材は `sheets/old/` に残し、そのあと口パク・目パチを作り直した。確認画像は `design/checks/mitsuba-sheet-eyes-v01.png`。公開済みの動画は前の目のまま。書き出し直すと新しい目になる。
 
 | ポーズ | ミツバ | アカネ | シズク | モモカ | ワカナ |
 |---|---|---|---|---|---|

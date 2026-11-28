@@ -2,6 +2,7 @@
 """全身 6 ポーズのシートに、口パク・目パチ用の絵を足す。ショートと通常尺で共通に使う。
 
 python3 promo/longform/sheet_face.py mitsuba
+python3 promo/longform/sheet_face.py mitsuba --fix-eyes surprise,special   (先に目の描き方をそろえるとき。下の fix_eyes)
 
 入力:
   promo/characters/sheets/<名前>_sheet.png            元のシート(2172×724、1 ポーズ 362×724 が 6 つ)
@@ -185,7 +186,43 @@ def main(name):
         print(pose, "口", entry["mouth_result"], "目", entry.get("blink_result", "なし"))
 
 
+def fix_eyes(name, poses):
+    """ポーズごとに描き方の違う目を、Codex で基準(通常)にそろえた <名前>_eyes.png から貼り替え、元のシートを作り直す。
+    元のシートは sheets/old/ へ同じ名前で残す。口パク・目パチの素材は、このあと main で作り直す。"""
+    src = SHEETS / f"{name}_sheet.png"
+    kept = SHEETS / "old" / src.name
+    if kept.exists():
+        raise SystemExit(f"{kept} がすでにあります。前の作り直しの続きなら、元のシートを確かめてから退避してください。")
+    sheet = Image.open(src).convert("RGBA")
+    donor_sheet = Image.open(DRAFTS / f"{name}_eyes.png").convert("RGBA")
+    if donor_sheet.size != sheet.size:
+        if abs(donor_sheet.width / donor_sheet.height - sheet.width / sheet.height) > .01:
+            raise SystemExit(f"{name}_eyes.png の縦横比がシートと違います: {donor_sheet.size}")
+        donor_sheet = donor_sheet.resize(sheet.size, Image.Resampling.LANCZOS)
+    out = sheet.copy()
+    for pose in poses:
+        i, eyes = POSES.index(pose), CHARS[name][pose]["eyes"]
+        if not eyes:
+            raise SystemExit(f"{pose} は目を閉じたポーズです")
+        # 目のまわりは変わるので、目の上(前髪と額)で位置を合わせる
+        align_area = [eyes[0], max(0, eyes[1] - 80), eyes[2], eyes[1] - 4]
+        fixed, result = paste_region(cell(sheet, i), cell(donor_sheet, i), eyes, align_area)
+        out.paste(fixed, (CELL[0] * i, 0))
+        print(pose, "目", result)
+    if out.getchannel("A").tobytes() != sheet.getchannel("A").tobytes():
+        raise SystemExit("アルファが元のシートと違います")
+    kept.parent.mkdir(exist_ok=True)
+    sheet.save(kept)
+    clean(out).save(src)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("name", choices=sorted(CHARS))
-    main(parser.parse_args().name)
+    parser.add_argument("--fix-eyes", metavar="ポーズ,...",
+                        help="目を <名前>_eyes.png から貼り替えて元のシートを作り直す (例: surprise,special)。前のシートは sheets/old/ へ")
+    args = parser.parse_args()
+    if args.fix_eyes:
+        fix_eyes(args.name, args.fix_eyes.split(","))
+    else:
+        main(args.name)
