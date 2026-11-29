@@ -1,0 +1,256 @@
+{
+  "note": "自動で作るショート (auto/make_short.py) の候補。台詞は characters/reactions.md から、横で見て反応する言い方だけを選んだ。台詞の時刻は v019 (e020) と同じ。キャラは order の順に毎回交代する。『無料』『神業』など、使わない言葉は forbidden に書く。",
+  "order": [
+    "mitsuba",
+    "akane",
+    "shizuku",
+    "momoka",
+    "wakana"
+  ],
+  "forbidden": [
+    "無料",
+    "神業",
+    "タダ"
+  ],
+  "line_times": [
+    0.05,
+    2.1,
+    3.25,
+    8.2,
+    14.3,
+    18.24,
+    20.9
+  ],
+  "characters": {
+    "mitsuba": {
+      "name": "ミツバ",
+      "poses": [
+        2,
+        5,
+        0,
+        4
+      ],
+      "stripe": "#E9B400",
+      "dot": "#F2C230",
+      "lines": [
+        [
+          "当たる瞬間に…",
+          "見ててね…"
+        ],
+        [
+          "ここっ!",
+          "今!"
+        ],
+        [
+          "一気に、崩れた!",
+          "崩れた〜!"
+        ],
+        [
+          "まだまだ!",
+          "次々いく〜!"
+        ],
+        [
+          "気持ちいい!",
+          "すごいすごい!"
+        ],
+        [
+          "ええっ、こんなに!?"
+        ],
+        [
+          "パリィブレイク、ストアで探してね!"
+        ]
+      ],
+      "almost_all": "えっ、ほぼ全部!?"
+    },
+    "akane": {
+      "name": "アカネ",
+      "poses": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "stripe": "#FF6B62",
+      "dot": "#FF9A8F",
+      "lines": [
+        [
+          "来るよ…",
+          "ここで…"
+        ],
+        [
+          "よしっ!",
+          "今!"
+        ],
+        [
+          "崩れた崩れた!",
+          "まとめて落ちた!"
+        ],
+        [
+          "止まらない!",
+          "どんどん行こう!"
+        ],
+        [
+          "スカッとする〜!",
+          "連鎖だ、連鎖!"
+        ],
+        [
+          "うわ、ごっそり!",
+          "でっかいの来た!"
+        ],
+        [
+          "パリィブレイク、ストアで探して!"
+        ]
+      ],
+      "almost_all": "ほぼ全部いった!?"
+    },
+    "shizuku": {
+      "name": "シズク",
+      "poses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stripe": "#7CCCE5",
+      "dot": "#A8DDEE",
+      "lines": [
+        [
+          "……待って。",
+          "そろそろ。"
+        ],
+        [
+          "今。",
+          "ここ。"
+        ],
+        [
+          "崩れた。",
+          "支えが、なくなった。"
+        ],
+        [
+          "連鎖。",
+          "つながった。"
+        ],
+        [
+          "悪くない。",
+          "きれい。"
+        ],
+        [
+          "……多い。",
+          "……予想外。"
+        ],
+        [
+          "ストアで、パリィブレイク。"
+        ]
+      ],
+      "almost_all": "ほぼ、全部。"
+    },
+    "momoka": {
+      "name": "モモカ",
+      "poses": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "stripe": "#F3A4C4",
+      "dot": "#D74F86",
+      "lines": [
+        [
+          "見てて、ここ!",
+          "来るよ〜!"
+        ],
+        [
+          "今!",
+          "ここ!"
+        ],
+        [
+          "崩れた〜!",
+          "きれい!"
+        ],
+        [
+          "つながってる〜!",
+          "連鎖、きれい!"
+        ],
+        [
+          "この崩れ方、好き!",
+          "今の、撮った!?"
+        ],
+        [
+          "こんなに崩れるの!?",
+          "今日いちばんの見せ場!"
+        ],
+        [
+          "パリィブレイク、ストアで探してね!"
+        ]
+      ],
+      "almost_all": "ほぼ全部!? 撮った!?"
+    },
+    "wakana": {
+      "name": "ワカナ",
+      "poses": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "stripe": "#91B469",
+      "dot": "#B7D196",
+      "lines": [
+        [
+          "待ってて…",
+          "そろそろ…"
+        ],
+        [
+          "今。",
+          "うん。"
+        ],
+        [
+          "まとめて崩れたね。",
+          "あら、すっきり。"
+        ],
+        [
+          "つながったね。",
+          "連鎖、きれい。"
+        ],
+        [
+          "うん、いい音。",
+          "気持ちいいね。"
+        ],
+        [
+          "まあ、たくさん。",
+          "あら、たくさん。"
+        ],
+        [
+          "パリィブレイク、探してね。"
+        ]
+      ],
+      "almost_all": "ほとんど、全部……。"
+    }
+  },
+  "band": {
+    "open": [
+      "assets/text/shorts-play/mitsuba_headline_3.png",
+      "assets/text/shorts-quiz/quiz_timing_miteta.png"
+    ],
+    "just": [
+      "assets/text/shorts-quiz/quiz_timing_koko2.png"
+    ],
+    "middle": [
+      "assets/text/shorts-quiz/quiz_timing_tsugi.png",
+      "assets/text/shorts-quiz/quiz_timing_madamada.png"
+    ],
+    "before_big": [
+      "assets/text/shorts-quiz/quiz_timing_ataru.png"
+    ]
+  },
+  "titles": [
+    "当たる瞬間に押すと、{count}個まとめて崩れる｜PARRY BREAK",
+    "一撃で{count}個崩れる、ぴったりのタイミング｜PARRY BREAK",
+    "ぴったりで押すと、{count}個が一気に崩れた｜PARRY BREAK"
+  ],
+  "titles_almost_all": [
+    "残り{remain}個中{count}個が、一撃で崩れる｜PARRY BREAK",
+    "当たる瞬間に押すと、ほぼ全部崩れる｜PARRY BREAK"
+  ],
+  "description": "ボールがパドルに当たる瞬間にタップすると打ち返し、白いブロックを壊すとまとめて崩れるドット絵ブロック崩し。ぴったりなら JUST。一撃で{count}個崩れることも。ストアで「PARRY BREAK」を検索。\n遊び方の解説: https://youtu.be/fI4B1TVegc8\n出演: {name} (Mokkosu Works)\n音声: AivisSpeech: {speaker}\n※ゲーム画面は自動プレイ映像です。\n\n#PARRYBREAK #ブロック崩し #タイミング #Shorts"
+}

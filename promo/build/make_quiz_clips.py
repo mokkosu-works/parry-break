@@ -108,7 +108,8 @@ def bubble_png(path, text):
     # 句読点のあとで 2 行に分ける (長いときだけ)。句読点が無ければ、言葉の途中では切らずに文字を小さくする
     f = font(54)
     lines = [text]
-    cuts = [i for i, ch in enumerate(text[:-1]) if ch in "、。? !"]
+    # 「!?」や「。…」のように記号が続く所では切らない (2 行目が記号だけになるため)
+    cuts = [i for i, ch in enumerate(text[:-1]) if ch in "、。? !" and text[i + 1] not in "、。?!？！…"]
     if d.textlength(text, font=f) > w - 130 and cuts:
         cut = max(cuts, key=lambda i: -abs(i - len(text) / 2))
         lines = [text[:cut + 1].strip(), text[cut + 1:].strip()]
@@ -166,7 +167,7 @@ def game_track(spec, work):
     for i, p in enumerate(spec["parts"]):
         src, a, b, speed = ROOT / p["src"], p["from"], p["to"], p.get("speed", 1.0)
         out = work / f"part{i}.mp4"
-        x, y, w, h = CROP
+        x, y, w, h = p.get("crop", CROP)  # エミュレーターの録画は盤面の位置が違う (auto/moments.py の crop_for)
         run("-ss", a, "-t", b - a, "-i", src,
             "-vf", f"crop={w}:{h}:{x}:{y},scale={GAME[2]}:{GAME[3]}:flags=neighbor,setpts=(PTS-STARTPTS)/{speed},fps={FPS}",
             "-af", f"asetpts=PTS-STARTPTS,{atempo(speed)},aresample=48000,volume={p.get('volume', 1.0)}",

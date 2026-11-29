@@ -13,6 +13,7 @@ editor/     キャラ動画の編集ツール (server.py、render.py、check_lay
 build/      動画の組み立て (create_*.py、build.py、specs/、fonts/、assets/、out/)。old/ に使わなくなったスクリプト、out/old/ に過去の書き出し
 design/     企画・決めごと・確認画像。old/ に過去の版の記録
 upload/     YouTube へのアップロード
+auto/       ショートを自動で作って予約公開する仕組み (下の「ショートの自動投稿」)。logs/ に記録 (git 外)
 analytics/  アナリティクスの CSV (exports/) と集計
 posts/      動画の ID ごとの投稿文、一覧.md
 records/    videos.csv、youtube_uploads.csv
@@ -73,6 +74,26 @@ records/    videos.csv、youtube_uploads.csv
 - 投稿先は **YouTube だけ** (TikTok はやめた。過去の `posts/` にある TikTok 用の文はそのまま残す)。
 - 投稿文は `promo/posts/{ID}.txt` (YouTube 用)。ID は YouTube のタグ欄にも入れる。`python3 promo/posts/make_index.py` で、`promo/posts/一覧.md` (ID・投稿日・長さ・字幕の一覧) を作り直せる。
 - 再生数と視聴率 (視聴 vs スワイプ) は `promo/records/videos.csv` に手で書く (YouTube Studio の CSV は `promo/analytics/exports/` に置く。`promo/analytics/README.md`)。
+
+## ショートの自動投稿 (`auto/`、2026-11-29〜)
+
+人の手で動画を作らなくなっても投稿が続くように、ショートを自動で作り、自動で予約公開する。本人の確認はない (「全部お任せ」)。
+
+- **いつ**: Windows のタスクスケジューラ (タスク名 `ParryBreakAutoShorts`、登録は `promo/auto/install_task.sh`) が、毎週日曜 12:00 に `auto/weekly.sh` を動かす。PC が切れていたら、次にサインインしたときに動く。
+- **何を**: これから 8 日のうち、まだ予約のない火・金 19:30 に 1 本ずつ。公開まで 20 時間以上ある枠だけ使う (気になれば YouTube Studio で取り消せる)。
+- **中身**: v019 の「見せる型」。`auto/moments.py` が録画の出来事ログから崩れる場面を探し (ラウンドの案内の帯が映る秒は映像から見つけて外す。結果は録画の隣の `panels.json`)、`auto/make_short.py` が台本・構成を作って書き出す。キャラは 5 人で交代。台詞・帯の文字・タイトルの候補は `auto/phrases.json`。仕組みの中では Claude も Codex も呼ばない。
+- **検査** (落ちたら上げずに、その枠は休む): 台詞の重なり・はみ出し、書き出し後の尺・解像度・クレジット、動画を最後まで読めるか、タイトルと説明文の使わない言葉 (「無料」など)、タイトルの長さ。
+- **記録**: `records/videos.csv`・`youtube_uploads.csv`・`footage_used.csv`・`posts/<ID>.txt` に足す (コミットはしない)。動きの記録は `auto/logs/`。
+- **止める**: `promo/auto/STOP` というファイルを置く (消せば再開)。タスクごと消すなら `promo/auto/install_task.sh --remove`。
+- **録画の補充** (2026-11-29〜): 作る前に、エミュレーターでデイリー 2 本とエンドレス 1 本を撮る (`auto/capture_weekly.py`)。デイリーは毎日配置が変わるので、毎週ちがう場面になる。使った秒は `footage_used.csv` で二度と選ばれない。
+  - エミュレーター: AVD `promo_2400x1080` (1080×2400、density 400、RAM 4G、CPU 8 個)。`GALLIUM_DRIVER=d3d12` と `-gpu host` で GPU (Radeon RX 570) に描画させる。CPU で描画 (swiftshader) すると 19fps でかくつく。CPU 4 個だと 48fps で止まりが多い。8 個で 56fps (実機は 58fps)。
+  - 撮影アプリ: `capture/build_emulator.py` で作る x86_64 版 (`capture/apk/promo_v1.6.0_just_events_x64.apk`)。中身は実機の JUST 版と同じ。
+  - 1 本ごとにエミュレーターを起動し直す (撮り終えてアプリを閉じるときに落ちることがあるため)。滑らかさ (50fps 以上、止まり 30 回以下) を満たさない録画は使わない。
+  - 時刻合わせは `capture/auto_align.py` (ピンクの「JUST!!」が出たコマと出来事ログの JUST を照合。11/24 の録画で、手で合わせた値と 0.003〜0.03 秒の差)。
+  - エミュレーターの盤面は実機より 57px 左にあるので、切り出す範囲を変える (`auto/moments.py` の `CROP_EMULATOR`)。
+  - ボスのラウンドは場面から外す (デイリーの 2 ラウンド目がボスの日がある)。エンドレスは R10 より前だけ。
+  - 撮れなくても、いまある録画で作る。場面が足りなくなると、記録に「場面が足りない」と書いて休む。
+- **台詞を足したら**: `python3 promo/auto/make_short.py --check-phrases` で、全部の候補が時間に収まるかを確かめる (AivisSpeech が要る)。試しの 1 本は `--dry-run --char <名前>` (記録を書かない)。
 
 ## YouTube への自動投稿 (`upload_youtube.py`)
 

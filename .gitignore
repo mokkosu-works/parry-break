@@ -17,3 +17,9 @@ promo/design/codex/*/ref/*.png
 
 # Python のキャッシュ
 __pycache__/
+
+# 自動投稿 (promo/auto/) の記録・止める印・試しの台本
+promo/auto/logs/
+promo/auto/.lock
+promo/build/quiz/auto-dry-*.json
+promo/editor/projects/auto-dry-*.json
