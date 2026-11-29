@@ -1,0 +1,138 @@
+{
+  "name": "mitsuba-quiz-timing",
+  "project": "editor/projects/mitsuba-quiz-timing.json",
+  "note": "実験 1 本目 (A 案、e020)。録画は 2026-11-24 の撮影 (capture/quiz-session-20261124.md) だけ。JUST の時刻は events.json の parry の video_s。方針 (2026-11-26、astra と Opus の意見が一致した所): 一番大きな崩れ (R18 の 50 個) を最後に回し、冒頭は 2 番目の R17 (38 個)。小→中→大の順。揺れは冒頭とここぞの大だけ。案内は最後の 3 秒だけ (ロゴは案内のあいだ消す)。『無料』は言わない (買い切りになる可能性)。 e020 (2026-11-29): 帯の見出しを「まとめて崩れる!」と同じ見た目にそろえ、中盤を「つぎつぎ、くずれる!」と「当たる瞬間に…」に分けた。",
+  "parts": [
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 18.86,
+      "to": 19.55,
+      "speed": 0.35,
+      "why": "冒頭。R17(38 個)のパリィの直前、ボールがパドルへ落ちる所を約 3 分の 1 の速さで。帯 (17.1) は消えたあと"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 19.55,
+      "to": 22.35,
+      "why": "19.55 の JUST から崩れる (20.17〜20.64 に COLLAPSE、38 個)。26.73 のクリアの手前"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 9.6,
+      "to": 13.95,
+      "why": "小。R16。11.31 の JUST、19 個、COLLAPSE ×3。帯 (9.2) が消えたあと、14.08 のクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 44.9,
+      "to": 48.3,
+      "why": "小〜中。R19。45.26 の JUST (25 個)、46.89 の JUST (20 個)、47.81 に COLLAPSE ×11。48.74 の MISS の手前まで"
+    },
+    {
+      "src": "capture/raw/long-endless-quiz-endless-just-01/capture.mp4",
+      "from": 72.35,
+      "to": 75.4,
+      "why": "中。エンドレス R5、72.91 の JUST、73.62 に COLLAPSE ×9 (34 個)。75.54 のクリアの手前まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 31.1,
+      "to": 31.79,
+      "speed": 0.35,
+      "why": "大の直前。R18 のパリィの直前を約 3 分の 1 の速さで。帯 (29.54) の名残は 31.0 まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 31.79,
+      "to": 34.45,
+      "why": "大。31.79 の JUST から、ほぼ全部崩れる (32.46〜33.18 に爆発と COLLAPSE、残り 51 個中 50 個)。34.63 の MISS の手前まで"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 31.74,
+      "to": 34.018,
+      "speed": 0.6,
+      "why": "大の場面を 0.6 倍の速さでもう一度 (パリィの直前から崩れ終わりまで)。34.63 の MISS の手前までに収まる"
+    }
+  ],
+  "taps": [
+    1.971,
+    6.481,
+    9.481,
+    11.111,
+    13.081,
+    17.543
+  ],
+  "logo_from": 3.0,
+  "logo_to": 21.0,
+  "band": [
+    {
+      "from": 0,
+      "to": 1.971,
+      "image": "assets/text/shorts-play/mitsuba_headline_3.png"
+    },
+    {
+      "from": 1.971,
+      "to": 4.771,
+      "image": "assets/text/shorts-quiz/quiz_timing_koko2.png",
+      "max_w": 0.6
+    },
+    {
+      "from": 4.771,
+      "to": 15.571,
+      "image": "assets/text/shorts-quiz/quiz_timing_tsugi.png"
+    },
+    {
+      "from": 15.571,
+      "to": 17.543,
+      "image": "assets/text/shorts-quiz/quiz_timing_ataru.png"
+    },
+    {
+      "from": 17.543,
+      "to": 21.0,
+      "image": "assets/text/shorts-quiz/quiz_timing_koko2.png",
+      "max_w": 0.6
+    },
+    {
+      "from": 21.0,
+      "to": 24.0,
+      "logo_space": false,
+      "lines": [
+        {
+          "text": "iOS / Android",
+          "size": 54
+        },
+        {
+          "text": "ストアで「PARRY BREAK」を検索",
+          "size": 60
+        }
+      ]
+    }
+  ],
+  "slow": [
+    [
+      0,
+      1.971
+    ],
+    [
+      15.571,
+      17.543
+    ],
+    [
+      20.203,
+      24.0
+    ]
+  ],
+  "shake": [
+    [
+      2.591,
+      0.5,
+      12
+    ],
+    [
+      18.213,
+      0.7,
+      18
+    ]
+  ]
+}

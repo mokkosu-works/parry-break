@@ -1,0 +1,22 @@
+=== YouTube ===
+[タイトル]
+当たる瞬間に押すと、ほぼ全部崩れる｜PARRY BREAK
+
+[説明文]
+ボールがパドルに当たる瞬間にタップすると打ち返し、白いブロックを壊すとまとめて崩れるドット絵ブロック崩し。ぴったりなら JUST。一撃でほぼ全部崩れることも。ストアで「PARRY BREAK」を検索。
+遊び方の解説: https://youtu.be/fI4B1TVegc8
+出演: ミツバ (Mokkosu Works)
+音声: AivisSpeech: 花音
+※ゲーム画面は自動プレイ映像です。
+
+#PARRYBREAK #ブロック崩し #タイミング #Shorts
+
+=== 管理 ===
+管理ID: v019
+YouTube のタグ欄に入れる: v019
+動画ファイル: promo/build/out/mitsuba-quiz-timing-e020.mp4(24 秒)
+構成: promo/editor/projects/mitsuba-quiz-timing.json(ミツバと声)。映像は promo/build/make_quiz_clips.py が台本 promo/build/quiz/mitsuba-quiz-timing.json から合成する(帯の文字・ゲーム・タップの輪・吹き出し)
+型を変える実験の 1 本目(案 1「タイミング問題」、出題はミツバ。shorts-modes.md の「型を変える実験」)。
+通常尺は出さない日。YouTube Studio で、このショートの「関連動画」に l001(https://youtu.be/fI4B1TVegc8)を設定する。
+録画は 2026-11-24 の撮影(promo/capture/quiz-session-20261124.md)だけ。デイリー R18 の 31.79 秒の JUST(一撃でほぼ全部崩れる、本人の案)→ そのスロー → 崩れる場面 3 つを崩れ方の小さい順に → 案内。本人の判断で、見ている人を参加させる作りはやめ、パリィの瞬間の揺れと一気に崩れる所を見せる。Opus の講評(冒頭の問いを外す・尻すぼみを直す・タイトル)を入れた。e020 で見出しの見た目をそろえ、ミツバの目の描き方をそろえた。使った秒は promo/records/footage_used.csv。
+YouTube: https://www.youtube.com/shorts/5ZGUIPJuP5s(2026-12-01 19:30 に予約公開)

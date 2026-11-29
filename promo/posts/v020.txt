@@ -1,0 +1,19 @@
+=== YouTube ===
+[タイトル]
+ぴったりで押すと、32個が一気に崩れた｜PARRY BREAK
+
+[説明文]
+ボールがパドルに当たる瞬間にタップすると打ち返し、白いブロックを壊すとまとめて崩れるドット絵ブロック崩し。ぴったりなら JUST。一撃で32個崩れることも。ストアで「PARRY BREAK」を検索。
+遊び方の解説: https://youtu.be/fI4B1TVegc8
+出演: アカネ (Mokkosu Works)
+音声: AivisSpeech: 中2
+※ゲーム画面は自動プレイ映像です。
+
+#PARRYBREAK #ブロック崩し #タイミング #Shorts
+
+=== 管理 ===
+管理ID: v020
+YouTube のタグ欄に入れる: v020
+動画ファイル: promo/build/out/auto-v020-akane-e001.mp4(24 秒)
+構成: promo/editor/projects/auto-v020-akane.json。映像の台本は promo/build/quiz/auto-v020-akane.json
+auto/make_short.py が自動で作った回 (v019 の見せる型)。出演: アカネ。人の確認はしていない。

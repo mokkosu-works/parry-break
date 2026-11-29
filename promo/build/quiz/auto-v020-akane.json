@@ -1,0 +1,137 @@
+{
+  "name": "auto-v020-akane",
+  "project": "editor/projects/auto-v020-akane.json",
+  "note": "auto/make_short.py が作った台本 (手で直さない)。",
+  "parts": [
+    {
+      "src": "capture/raw/long-daily-momoka-daily-20261119-01/capture.mp4",
+      "from": 28.48,
+      "to": 29.17,
+      "speed": 0.35,
+      "why": "冒頭。long-daily-momoka-daily-20261119-01 R23 (27 個) の打ち返しの直前を 0.35 倍で"
+    },
+    {
+      "src": "capture/raw/long-daily-momoka-daily-20261119-01/capture.mp4",
+      "from": 29.17,
+      "to": 31.97,
+      "why": "29.17 の JUST から 27 個崩れる"
+    },
+    {
+      "src": "capture/raw/long-daily-quiz-daily-just-20261124/capture.mp4",
+      "from": 4.184,
+      "to": 7.784,
+      "why": "小さめ 1。long-daily-quiz-daily-just-20261124 R16、4.584 の JUST、13 個"
+    },
+    {
+      "src": "capture/raw/long-stage-wakana-s14-hard-01/capture.mp4",
+      "from": 13.375,
+      "to": 16.975,
+      "why": "小さめ 2。long-stage-wakana-s14-hard-01 R1、13.775 の JUST、14 個"
+    },
+    {
+      "src": "capture/raw/long-stage-wakana-s14-hard-01/capture.mp4",
+      "from": 18.789,
+      "to": 22.389,
+      "why": "小さめ 3。long-stage-wakana-s14-hard-01 R1、19.189 の JUST、14 個"
+    },
+    {
+      "src": "capture/raw/long-stage-wakana-s18-just-01/capture.mp4",
+      "from": 14.442,
+      "to": 15.132,
+      "speed": 0.35,
+      "why": "いちばん大きい崩れの直前。long-stage-wakana-s18-just-01 R1"
+    },
+    {
+      "src": "capture/raw/long-stage-wakana-s18-just-01/capture.mp4",
+      "from": 15.132,
+      "to": 17.792,
+      "why": "15.132 の JUST から 32 個崩れる (残り 53 個)"
+    },
+    {
+      "src": "capture/raw/long-stage-wakana-s18-just-01/capture.mp4",
+      "from": 15.082,
+      "to": 17.36,
+      "speed": 0.6,
+      "why": "いちばん大きい崩れを 0.6 倍でもう一度"
+    }
+  ],
+  "taps": [
+    1.971,
+    5.171,
+    8.771,
+    12.371,
+    17.543
+  ],
+  "logo_from": 3.0,
+  "logo_to": 21.0,
+  "band": [
+    {
+      "from": 0,
+      "to": 1.971,
+      "image": "assets/text/shorts-quiz/quiz_timing_miteta.png"
+    },
+    {
+      "from": 1.971,
+      "to": 4.771,
+      "image": "assets/text/shorts-quiz/quiz_timing_koko2.png",
+      "max_w": 0.6
+    },
+    {
+      "from": 4.771,
+      "to": 15.571,
+      "image": "assets/text/shorts-quiz/quiz_timing_tsugi.png"
+    },
+    {
+      "from": 15.571,
+      "to": 17.543,
+      "image": "assets/text/shorts-quiz/quiz_timing_ataru.png"
+    },
+    {
+      "from": 17.543,
+      "to": 21.0,
+      "image": "assets/text/shorts-quiz/quiz_timing_koko2.png",
+      "max_w": 0.6
+    },
+    {
+      "from": 21.0,
+      "to": 24.0,
+      "logo_space": false,
+      "lines": [
+        {
+          "text": "iOS / Android",
+          "size": 54
+        },
+        {
+          "text": "ストアで「PARRY BREAK」を検索",
+          "size": 60
+        }
+      ]
+    }
+  ],
+  "slow": [
+    [
+      0,
+      1.971
+    ],
+    [
+      15.571,
+      17.543
+    ],
+    [
+      20.203,
+      24.0
+    ]
+  ],
+  "shake": [
+    [
+      3.03,
+      0.5,
+      12
+    ],
+    [
+      18.401,
+      0.7,
+      18
+    ]
+  ]
+}
