@@ -230,6 +230,18 @@ abstract class AppLocalizations {
   /// **'GRAZE:敵の弾をパドルに当てず、すれすれでよけると決まる。COMBO が上がる\nRICOCHET:ボールがパドルに戻るまでに、続けて 8 個以上壊すと決まる。数が多いほど高得点'**
   String get helpGrazeBody;
 
+  /// No description provided for @helpItemTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'ITEM'**
+  String get helpItemTitle;
+
+  /// No description provided for @helpItemBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックを壊すと、ときどきカプセルが落ちてくる。パドルで受けると取れる\nパリィで受けると、効果が強くなる(名前に + が付く)\nW:パドルが広がる M:分身弾が出る S:パリィのたびに弾を撃つ\nB:次に当たった所で衝撃波 G:下に防壁ができる C:ボールが遅くなる'**
+  String get helpItemBody;
+
   /// No description provided for @helpOverTitle.
   ///
   /// In ja, this message translates to:
@@ -289,6 +301,102 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'クリアした回のみ記録'**
   String get bestScoreClearOnly;
+
+  /// No description provided for @resultCauseBall.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボールを落とした'**
+  String get resultCauseBall;
+
+  /// No description provided for @resultCauseBreached.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロックが下まで来た'**
+  String get resultCauseBreached;
+
+  /// No description provided for @resultCauseTime.
+  ///
+  /// In ja, this message translates to:
+  /// **'時間切れ'**
+  String get resultCauseTime;
+
+  /// No description provided for @resultCauseDetail.
+  ///
+  /// In ja, this message translates to:
+  /// **'最後のパリィから{sec}秒・ボールは段階{tier}'**
+  String resultCauseDetail(String sec, String tier);
+
+  /// No description provided for @resultCauseDetailFever.
+  ///
+  /// In ja, this message translates to:
+  /// **'最後のパリィから{sec}秒・FEVER TIME 中'**
+  String resultCauseDetailFever(String sec);
+
+  /// No description provided for @resultCauseNoParry.
+  ///
+  /// In ja, this message translates to:
+  /// **'一度もパリィしないまま'**
+  String get resultCauseNoParry;
+
+  /// No description provided for @resultGapTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'あと少し'**
+  String get resultGapTitle;
+
+  /// No description provided for @resultGapAnnihilate.
+  ///
+  /// In ja, this message translates to:
+  /// **'全消しまで残り{n}個'**
+  String resultGapAnnihilate(String n);
+
+  /// No description provided for @resultGapScore.
+  ///
+  /// In ja, this message translates to:
+  /// **'目標スコアまで残り{n}'**
+  String resultGapScore(String n);
+
+  /// No description provided for @resultGapSurvive.
+  ///
+  /// In ja, this message translates to:
+  /// **'生き残りまで残り{n}秒'**
+  String resultGapSurvive(String n);
+
+  /// No description provided for @resultGapBoss.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスの残り HP {n}'**
+  String resultGapBoss(String n);
+
+  /// No description provided for @resultNearBest.
+  ///
+  /// In ja, this message translates to:
+  /// **'自己ベストまであと{n}点'**
+  String resultNearBest(String n);
+
+  /// No description provided for @resultNearToday.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の記録まであと{n}点'**
+  String resultNearToday(String n);
+
+  /// No description provided for @resultNearRankRounds.
+  ///
+  /// In ja, this message translates to:
+  /// **'{rank} ランクまであと{n}ラウンド'**
+  String resultNearRankRounds(String rank, int n);
+
+  /// No description provided for @resultNearRankScore.
+  ///
+  /// In ja, this message translates to:
+  /// **'{rank} ランクまであと{score}点'**
+  String resultNearRankScore(String rank, String score);
+
+  /// No description provided for @resultNearRankBoth.
+  ///
+  /// In ja, this message translates to:
+  /// **'{rank} ランクまであと{n}ラウンド・あと{score}点'**
+  String resultNearRankBoth(String rank, int n, String score);
 
   /// No description provided for @unlockBy.
   ///
@@ -440,24 +548,6 @@ abstract class AppLocalizations {
   /// **'移動感度'**
   String get settingsSensitivity;
 
-  /// No description provided for @settingsRailSensitivity.
-  ///
-  /// In ja, this message translates to:
-  /// **'レール感度'**
-  String get settingsRailSensitivity;
-
-  /// No description provided for @settingsZonesOnly.
-  ///
-  /// In ja, this message translates to:
-  /// **'操作方法が「画面の左右」のときに使います'**
-  String get settingsZonesOnly;
-
-  /// No description provided for @settingsRailOnly.
-  ///
-  /// In ja, this message translates to:
-  /// **'操作方法が「レール」のときに使います'**
-  String get settingsRailOnly;
-
   /// No description provided for @settingsTiming.
   ///
   /// In ja, this message translates to:
@@ -523,6 +613,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'フラッシュ・点滅・画面の揺れと、メニューの動きを抑えます'**
   String get settingsReduceEffectsHelp;
+
+  /// No description provided for @settingsShowTiming.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイミングの表示'**
+  String get settingsShowTiming;
+
+  /// No description provided for @settingsShowTimingHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'パリィの判定の下に、早い (EARLY)・遅い (LATE) とずれ (ms) を出します'**
+  String get settingsShowTimingHelp;
+
+  /// No description provided for @practiceHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボールは落としても 1 秒で出直します。ここでのプレイは記録に残りません'**
+  String get practiceHelp;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -728,6 +836,18 @@ abstract class AppLocalizations {
   /// **'ブロックをデッドラインまで下ろさずに耐え抜け'**
   String get introSurvive;
 
+  /// No description provided for @introBeginnerGuard.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめの{n}回は防壁つき・1回だけボールを跳ね返します'**
+  String introBeginnerGuard(int n);
+
+  /// No description provided for @introItem.
+  ///
+  /// In ja, this message translates to:
+  /// **'NEW: アイテム — 落ちてくるカプセルをパドルで取れ。パリィで取ると効果が強くなる'**
+  String get introItem;
+
   /// No description provided for @introScore.
   ///
   /// In ja, this message translates to:
@@ -775,6 +895,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'難易度'**
   String get difficulty;
+
+  /// No description provided for @endlessDifficulty.
+  ///
+  /// In ja, this message translates to:
+  /// **'エンドレスの難易度'**
+  String get endlessDifficulty;
 
   /// No description provided for @difficultyEasy.
   ///
@@ -859,6 +985,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{id}、未解放'**
   String stageTileLocked(String id);
+
+  /// No description provided for @dailyFirst.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の記録として残しました・{n}日連続プレイ中'**
+  String dailyFirst(int n);
+
+  /// No description provided for @dailyUpdated.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の記録を更新しました・{n}日連続プレイ中'**
+  String dailyUpdated(int n);
+
+  /// No description provided for @dailyKept.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の記録は更新ならず・{n}日連続プレイ中'**
+  String dailyKept(int n);
+
+  /// No description provided for @resultLevelSemantics.
+  ///
+  /// In ja, this message translates to:
+  /// **'XP が {xp} 入り、レベル {level}'**
+  String resultLevelSemantics(int level, int xp);
+
+  /// No description provided for @titleLevelSemantics.
+  ///
+  /// In ja, this message translates to:
+  /// **'プレイヤーレベル {level}'**
+  String titleLevelSemantics(int level);
+
+  /// No description provided for @settingsPaddleColor.
+  ///
+  /// In ja, this message translates to:
+  /// **'パドルの色'**
+  String get settingsPaddleColor;
+
+  /// No description provided for @settingsTrailColor.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボールの軌跡の色'**
+  String get settingsTrailColor;
+
+  /// No description provided for @cosmeticLocked.
+  ///
+  /// In ja, this message translates to:
+  /// **'LV {level} で解放'**
+  String cosmeticLocked(int level);
+
+  /// No description provided for @cosmeticNewPaddle.
+  ///
+  /// In ja, this message translates to:
+  /// **'NEW: パドルの色 {name}'**
+  String cosmeticNewPaddle(String name);
+
+  /// No description provided for @cosmeticNewTrail.
+  ///
+  /// In ja, this message translates to:
+  /// **'NEW: ボールの軌跡の色 {name}'**
+  String cosmeticNewTrail(String name);
+
+  /// No description provided for @cosmeticNewMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {n}'**
+  String cosmeticNewMore(int n);
+
+  /// No description provided for @questPlays.
+  ///
+  /// In ja, this message translates to:
+  /// **'合計 {n} 回遊ぶ'**
+  String questPlays(String n);
+
+  /// No description provided for @questDaily.
+  ///
+  /// In ja, this message translates to:
+  /// **'DAILY を 1 回遊ぶ'**
+  String get questDaily;
+
+  /// No description provided for @questPerfect.
+  ///
+  /// In ja, this message translates to:
+  /// **'PERFECT 以上のパリィを合計 {n} 回'**
+  String questPerfect(String n);
+
+  /// No description provided for @questJust.
+  ///
+  /// In ja, this message translates to:
+  /// **'JUST を合計 {n} 回'**
+  String questJust(String n);
+
+  /// No description provided for @questFever.
+  ///
+  /// In ja, this message translates to:
+  /// **'FEVER TIME に合計 {n} 回入る'**
+  String questFever(String n);
+
+  /// No description provided for @questRound.
+  ///
+  /// In ja, this message translates to:
+  /// **'エンドレス 1 回でラウンド {n} に届く'**
+  String questRound(String n);
+
+  /// No description provided for @questStage.
+  ///
+  /// In ja, this message translates to:
+  /// **'ステージを合計 {n} 個クリア'**
+  String questStage(String n);
+
+  /// No description provided for @questReturn.
+  ///
+  /// In ja, this message translates to:
+  /// **'撃ち返した弾でブロックを合計 {n} 個壊す'**
+  String questReturn(String n);
+
+  /// No description provided for @questScore.
+  ///
+  /// In ja, this message translates to:
+  /// **'エンドレス 1 回で {n} 点を取る'**
+  String questScore(String n);
+
+  /// No description provided for @questAllBonus.
+  ///
+  /// In ja, this message translates to:
+  /// **'3 つ全部で +{xp} XP'**
+  String questAllBonus(int xp);
+
+  /// No description provided for @questDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'達成'**
+  String get questDone;
+
+  /// No description provided for @questMore.
+  ///
+  /// In ja, this message translates to:
+  /// **'ほか {n}'**
+  String questMore(String n);
+
+  /// No description provided for @questTagSemantics.
+  ///
+  /// In ja, this message translates to:
+  /// **'今日のお題、{done} / {total} 達成'**
+  String questTagSemantics(int done, int total);
 }
 
 class _AppLocalizationsDelegate

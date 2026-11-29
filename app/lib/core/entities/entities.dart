@@ -7,8 +7,8 @@ import '../config/field.dart';
 /// `x + form.ox`, `y + form.oy` になる。
 class Block {
   Block(this.behavior, this.x, this.y, this.w, this.h, int hp)
-      : hp = hp,
-        maxHp = hp;
+    : hp = hp,
+      maxHp = hp;
 
   final BlockBehavior behavior;
   double x, y;
@@ -32,6 +32,9 @@ class Block {
 
   /// 分裂の子ブロックが落ちていく残り距離。
   double fall = 0;
+
+  /// アイテムを落とさない (ボスが後から足した増援・作り直した装甲)。
+  bool noItem = false;
 
   // 崩落の支え
   bool supported = false;
@@ -98,8 +101,8 @@ class Ball {
   /// パドルを離れてから壊したブロック数 (跳弾ボーナス)。
   int flight = 0;
 
-  /// FEVER TIME 中に生まれる分身弾。落としてもミスにならない。
-  /// メインのボールを落としたときは、残っている分身弾の1つが昇格してメインのボールになる。
+  /// FEVER TIME 中 (と MULTI のアイテム) で生まれる分身弾。落としてもミスにならない。
+  /// メインのボールを落としたら、分身弾が残っていてもゲームオーバーになる (代わりにはならない)。
   bool phantom;
 
   /// 分身弾の残り寿命 (秒)。
@@ -111,7 +114,63 @@ class Ball {
   late double prevX = x, prevY = y;
 }
 
-enum BulletKind { bullet, shard, shrapnel }
+/// [shot] は SHOT (アイテム) でパドルから撃つ弾 (敵弾ではない)。
+enum BulletKind { bullet, shard, shrapnel, shot }
+
+/// アイテムの種類 (design.md 7.10)。[symbol] はカプセルに描く 1 文字、[label] は取ったときに出す名前。
+enum ItemKind {
+  wide('W', 'WIDE'),
+  multi('M', 'MULTI'),
+  shot('S', 'SHOT'),
+  blast('B', 'BLAST'),
+  guard('G', 'GUARD'),
+  cool('C', 'COOL');
+
+  const ItemKind(this.symbol, this.label);
+  final String symbol, label;
+}
+
+/// ブロックから落ちてくるアイテム。[x], [y] はカプセルの中心。まっすぐ下に落ちる。
+class Item {
+  Item(this.kind, this.x, this.y);
+  final ItemKind kind;
+  final double x;
+  double y;
+
+  /// パドルに触れたが、まだ通常取得が確定していないアイテムの接触時刻。
+  /// 接触の後の押下 (design.md 7.9) を待つ間はここで止まり、待ちきれば通常取得になる。
+  double? contact;
+
+  /// 直前のステップの位置 (描画でステップ間を補間するため)。
+  late double prevY = y;
+}
+
+/// 効いているアイテムの効果。時間は残り秒数 (0 以下なら効いていない)。
+class ItemEffects {
+  double wide = 0, shot = 0, guard = 0, cool = 0;
+
+  /// はじめの防壁 (design.md 7.10): 時間では消えず、メインのボールを 1 回跳ね返すまで残る。
+  bool guardHold = false;
+
+  /// 防壁が張られているか (アイテムの GUARD かはじめの防壁)。
+  bool get guardUp => guard > 0 || guardHold;
+
+  /// BLAST の残り回数と、次に出せるまでの残り時間。
+  int blast = 0;
+  double blastLock = 0;
+
+  /// 効いている効果と残り (HUD 用)。時間のものは秒、BLAST は回数 (はじめの防壁も 1 回)。
+  List<(ItemKind, double)> get active => [
+    if (wide > 0) (ItemKind.wide, wide),
+    if (shot > 0) (ItemKind.shot, shot),
+    if (blast > 0) (ItemKind.blast, blast.toDouble()),
+    if (guardHold)
+      (ItemKind.guard, 1.0)
+    else if (guard > 0)
+      (ItemKind.guard, guard),
+    if (cool > 0) (ItemKind.cool, cool),
+  ];
+}
 
 class Bullet {
   Bullet({
@@ -199,10 +258,18 @@ class BlastChainTally {
 }
 
 class RunStats {
-  int just = 0, graze = 0, bestCollapse = 0, bestBlast = 0, bestRicochet = 0, hurt = 0;
+  int just = 0,
+      graze = 0,
+      bestCollapse = 0,
+      bestBlast = 0,
+      bestRicochet = 0,
+      hurt = 0;
 
   /// パリィの成功数 / うち PERFECT 以上の数 / 撃ち返し弾で壊したブロック数。
   int parries = 0, perfects = 0, returnKills = 0;
+
+  /// パリィの窓が成功なしで閉じた数 (空振り) / FEVER TIME に入った回数 / ボールの速さの最高段階 (1〜4)。
+  int misses = 0, fevers = 0, maxTier = 0;
 
   /// ラウンドを進めていた時間の合計 (カウントダウン・クリア演出を除く)。
   double playTime = 0;

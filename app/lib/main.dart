@@ -9,10 +9,12 @@ import 'app/providers.dart';
 import 'audio/audio_service.dart';
 import 'game/autoplay_bot.dart' show kPromoAutoplay;
 import 'l10n/app_localizations.dart';
+import 'services/achievements.dart';
 import 'services/ads.dart';
 import 'services/content.dart';
 import 'services/error_log.dart';
 import 'services/leaderboard.dart';
+import 'services/records.dart';
 import 'services/review.dart';
 import 'services/settings.dart';
 import 'ui/title/title_screen.dart';
@@ -21,7 +23,10 @@ import 'ui/widgets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorLog.install();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   runApp(await buildRoot(rootBundle));
 }
@@ -76,9 +81,17 @@ class StartupErrorApp extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(l.startupErrorTitle, style: pixelFont(22), textAlign: TextAlign.center),
+                    Text(
+                      l.startupErrorTitle,
+                      style: pixelFont(22),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 16),
-                    Text(l.startupErrorBody, style: const TextStyle(fontSize: 16, height: 1.5), textAlign: TextAlign.center),
+                    Text(
+                      l.startupErrorBody,
+                      style: const TextStyle(fontSize: 16, height: 1.5),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -103,7 +116,8 @@ class ParryBreakApp extends ConsumerStatefulWidget {
   ConsumerState<ParryBreakApp> createState() => _ParryBreakAppState();
 }
 
-class _ParryBreakAppState extends ConsumerState<ParryBreakApp> with WidgetsBindingObserver {
+class _ParryBreakAppState extends ConsumerState<ParryBreakApp>
+    with WidgetsBindingObserver {
   late final AudioService _audio = ref.read(audioProvider);
 
   @override
@@ -120,13 +134,27 @@ class _ParryBreakAppState extends ConsumerState<ParryBreakApp> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(widget.audioInit?.then((_) {
-      final s = ref.read(settingsProvider);
-      ref.read(audioProvider).setVolumes(bgm: s.bgmVolume, sfx: s.sfxVolume);
-    }));
-    unawaited(ref.read(leaderboardProvider).signIn());
+    unawaited(
+      widget.audioInit?.then((_) {
+        final s = ref.read(settingsProvider);
+        ref.read(audioProvider).setVolumes(bgm: s.bgmVolume, sfx: s.sfxVolume);
+      }),
+    );
+    unawaited(
+      ref.read(leaderboardProvider).signIn().then((_) {
+        // サインインのあとで、送れていなかった実績を送り、進行の実績を見直す
+        return ref
+            .read(achievementsProvider)
+            .sync(
+              ref.read(recordsProvider),
+              ref.read(contentProvider).campaign,
+            );
+      }),
+    );
     // 同意の画面を出すことがあるので、最初の画面が出てから始める
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ref.read(adsProvider).init()));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(ref.read(adsProvider).init()),
+    );
   }
 
   @override
@@ -142,7 +170,13 @@ class _ParryBreakAppState extends ConsumerState<ParryBreakApp> with WidgetsBindi
       supportedLocales: AppLocalizations.supportedLocales,
       home: widget.home ?? const TitleScreen(),
       // デバッグモード中はどの画面でも分かるように帯を出す
-      builder: debug && !kPromoAutoplay ? (context, child) => Banner(message: 'DEBUG', location: BannerLocation.bottomStart, child: child!) : null,
+      builder: debug && !kPromoAutoplay
+          ? (context, child) => Banner(
+              message: 'DEBUG',
+              location: BannerLocation.bottomStart,
+              child: child!,
+            )
+          : null,
     );
   }
 }

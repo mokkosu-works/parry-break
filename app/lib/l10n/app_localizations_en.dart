@@ -84,6 +84,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'GRAZE: dodge an enemy shot by a hair, without letting it hit the paddle. It raises COMBO\nRICOCHET: break 8 or more blocks before the ball returns to the paddle. The more you break, the higher the score';
 
   @override
+  String get helpItemTitle => 'ITEM';
+
+  @override
+  String get helpItemBody =>
+      'Breaking blocks sometimes drops a capsule. Catch it with the paddle\nCatch it with a parry for a stronger effect (its name gets a +)\nW: wider paddle  M: extra balls  S: shots on every parry\nB: shockwave on the next hit  G: barrier below  C: slower ball';
+
+  @override
   String get helpOverTitle => 'GAME OVER';
 
   @override
@@ -113,6 +120,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bestScoreClearOnly => 'CLEAR ONLY';
+
+  @override
+  String get resultCauseBall => 'The ball was dropped';
+
+  @override
+  String get resultCauseBreached => 'The blocks reached the bottom';
+
+  @override
+  String get resultCauseTime => 'Out of time';
+
+  @override
+  String resultCauseDetail(String sec, String tier) {
+    return '${sec}s after the last parry, ball at stage $tier';
+  }
+
+  @override
+  String resultCauseDetailFever(String sec) {
+    return '${sec}s after the last parry, during FEVER TIME';
+  }
+
+  @override
+  String get resultCauseNoParry => 'Without a single parry';
+
+  @override
+  String get resultGapTitle => 'SO CLOSE';
+
+  @override
+  String resultGapAnnihilate(String n) {
+    return 'Blocks left to clear: $n';
+  }
+
+  @override
+  String resultGapScore(String n) {
+    return '$n to the target score';
+  }
+
+  @override
+  String resultGapSurvive(String n) {
+    return '${n}s left to survive';
+  }
+
+  @override
+  String resultGapBoss(String n) {
+    return 'Boss HP left: $n';
+  }
+
+  @override
+  String resultNearBest(String n) {
+    return '$n pts to your best score';
+  }
+
+  @override
+  String resultNearToday(String n) {
+    return '$n pts to today\'s record';
+  }
+
+  @override
+  String resultNearRankRounds(String rank, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more rounds',
+      one: '1 more round',
+    );
+    return '$_temp0 to rank $rank';
+  }
+
+  @override
+  String resultNearRankScore(String rank, String score) {
+    return '$score more pts to rank $rank';
+  }
+
+  @override
+  String resultNearRankBoth(String rank, int n, String score) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more rounds',
+      one: '1 more round',
+    );
+    return '$_temp0 and $score more pts to rank $rank';
+  }
 
   @override
   String unlockBy(String stage) {
@@ -214,15 +303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSensitivity => 'Move sensitivity';
 
   @override
-  String get settingsRailSensitivity => 'Rail sensitivity';
-
-  @override
-  String get settingsZonesOnly => 'Used when Controls is \"Screen halves\"';
-
-  @override
-  String get settingsRailOnly => 'Used when Controls is \"Rail\"';
-
-  @override
   String get settingsTiming => 'Timing offset';
 
   @override
@@ -256,6 +336,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReduceEffectsHelp =>
       'Tones down flashes, blinking, screen shake and menu animations';
+
+  @override
+  String get settingsShowTiming => 'Show timing';
+
+  @override
+  String get settingsShowTimingHelp =>
+      'Shows EARLY / LATE and how many ms you were off under each parry';
+
+  @override
+  String get practiceHelp =>
+      'A dropped ball comes back after 1 second. Practice plays are not recorded';
 
   @override
   String get settingsLanguage => 'Language';
@@ -374,6 +465,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get introSurvive => 'HOLD THE BLOCKS ABOVE THE DEAD LINE';
 
   @override
+  String introBeginnerGuard(int n) {
+    return 'FIRST $n RUNS HAVE A BARRIER AT THE BOTTOM. IT BOUNCES THE BALL BACK ONCE';
+  }
+
+  @override
+  String get introItem =>
+      'NEW: ITEMS — CATCH FALLING CAPSULES WITH THE PADDLE. PARRY THEM FOR A STRONGER EFFECT';
+
+  @override
   String introScore(String value) {
     return 'REACH SCORE $value';
   }
@@ -399,6 +499,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get difficulty => 'Difficulty';
+
+  @override
+  String get endlessDifficulty => 'Endless difficulty';
 
   @override
   String get difficultyEasy =>
@@ -454,5 +557,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String stageTileLocked(String id) {
     return '$id, locked';
+  }
+
+  @override
+  String dailyFirst(int n) {
+    return 'Saved as today\'s record · $n-day streak';
+  }
+
+  @override
+  String dailyUpdated(int n) {
+    return 'New record for today · $n-day streak';
+  }
+
+  @override
+  String dailyKept(int n) {
+    return 'Today\'s record stands · $n-day streak';
+  }
+
+  @override
+  String resultLevelSemantics(int level, int xp) {
+    return 'Gained $xp XP, level $level';
+  }
+
+  @override
+  String titleLevelSemantics(int level) {
+    return 'Player level $level';
+  }
+
+  @override
+  String get settingsPaddleColor => 'Paddle color';
+
+  @override
+  String get settingsTrailColor => 'Ball trail color';
+
+  @override
+  String cosmeticLocked(int level) {
+    return 'Unlocks at LV $level';
+  }
+
+  @override
+  String cosmeticNewPaddle(String name) {
+    return 'NEW: Paddle color $name';
+  }
+
+  @override
+  String cosmeticNewTrail(String name) {
+    return 'NEW: Trail color $name';
+  }
+
+  @override
+  String cosmeticNewMore(int n) {
+    return '+$n more';
+  }
+
+  @override
+  String questPlays(String n) {
+    return 'Play $n times in total';
+  }
+
+  @override
+  String get questDaily => 'Play DAILY once';
+
+  @override
+  String questPerfect(String n) {
+    return 'Land $n PERFECT or better parries in total';
+  }
+
+  @override
+  String questJust(String n) {
+    return 'Land $n JUST parries in total';
+  }
+
+  @override
+  String questFever(String n) {
+    return 'Enter FEVER TIME $n times in total';
+  }
+
+  @override
+  String questRound(String n) {
+    return 'Reach round $n in one ENDLESS run';
+  }
+
+  @override
+  String questStage(String n) {
+    return 'Clear $n stages in total';
+  }
+
+  @override
+  String questReturn(String n) {
+    return 'Destroy $n blocks with returned shots in total';
+  }
+
+  @override
+  String questScore(String n) {
+    return 'Score $n in one ENDLESS run';
+  }
+
+  @override
+  String questAllBonus(int xp) {
+    return 'All 3 done: +$xp XP';
+  }
+
+  @override
+  String get questDone => 'DONE';
+
+  @override
+  String questMore(String n) {
+    return '+$n more';
+  }
+
+  @override
+  String questTagSemantics(int done, int total) {
+    return 'Today\'s quests, $done of $total done';
   }
 }

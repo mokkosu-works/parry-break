@@ -6,7 +6,25 @@ void main() {
     final sw = Stopwatch()..start();
     final bank = renderSoundBank();
     final ms = sw.elapsedMilliseconds;
-    expect(bank.keys, containsAll(['just', 'perfect', 'good', 'note0', 'note19', 'music0', 'music4', 'musicTitle', 'brk2']));
+    expect(
+      bank.keys,
+      containsAll([
+        'just',
+        'perfect',
+        'good',
+        'note0',
+        'note19',
+        'music0',
+        'music4',
+        'musicTitle',
+        'brk2',
+        'itemDrop',
+        'item',
+        'itemParry',
+        'shot',
+        'guard',
+      ]),
+    );
     for (final e in bank.entries) {
       final w = e.value;
       expect(String.fromCharCodes(w.sublist(0, 4)), 'RIFF', reason: e.key);
@@ -19,7 +37,9 @@ void main() {
       expect(peak, greaterThan(100), reason: e.key);
     }
     // ignore: avoid_print
-    print('rendered ${bank.length} sounds in ${ms}ms, '
-        '${(bank.values.fold(0, (s, w) => s + w.length) / 1e6).toStringAsFixed(1)}MB');
+    print(
+      'rendered ${bank.length} sounds in ${ms}ms, '
+      '${(bank.values.fold(0, (s, w) => s + w.length) / 1e6).toStringAsFixed(1)}MB',
+    );
   });
 }

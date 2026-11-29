@@ -22,6 +22,8 @@
   "helpComboBody": "Land parries and return enemy shots to fill the COMBO meter at the top. Each stage raises your score multiplier (×1 → ×2 → ×4 → ×8) and the ball's speed\nFill the meter for FEVER TIME: for a while the ball pierces blocks and the multiplier is ×16\nGetting hit by an enemy shot lowers COMBO",
   "helpGrazeTitle": "GRAZE / RICOCHET",
   "helpGrazeBody": "GRAZE: dodge an enemy shot by a hair, without letting it hit the paddle. It raises COMBO\nRICOCHET: break 8 or more blocks before the ball returns to the paddle. The more you break, the higher the score",
+  "helpItemTitle": "ITEM",
+  "helpItemBody": "Breaking blocks sometimes drops a capsule. Catch it with the paddle\nCatch it with a parry for a stronger effect (its name gets a +)\nW: wider paddle  M: extra balls  S: shots on every parry\nB: shockwave on the next hit  G: barrier below  C: slower ball",
   "helpOverTitle": "GAME OVER",
   "helpOverBody": "The run ends if the ball falls off the bottom\nIt also ends if the blocks reach the red dotted dead line",
   "helpPauseTitle": "PAUSE",
@@ -32,6 +34,69 @@
   "helpPrev": "PREV",
   "helpNext": "NEXT",
   "bestScoreClearOnly": "CLEAR ONLY",
+  "resultCauseBall": "The ball was dropped",
+  "resultCauseBreached": "The blocks reached the bottom",
+  "resultCauseTime": "Out of time",
+  "resultCauseDetail": "{sec}s after the last parry, ball at stage {tier}",
+  "resultCauseDetailFever": "{sec}s after the last parry, during FEVER TIME",
+  "resultCauseNoParry": "Without a single parry",
+  "resultGapTitle": "SO CLOSE",
+  "resultGapAnnihilate": "Blocks left to clear: {n}",
+  "resultGapScore": "{n} to the target score",
+  "resultGapSurvive": "{n}s left to survive",
+  "resultGapBoss": "Boss HP left: {n}",
+  "resultNearBest": "{n} pts to your best score",
+  "@resultNearBest": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "resultNearToday": "{n} pts to today's record",
+  "@resultNearToday": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "resultNearRankRounds": "{n, plural, =1{1 more round} other{{n} more rounds}} to rank {rank}",
+  "@resultNearRankRounds": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resultNearRankScore": "{score} more pts to rank {rank}",
+  "@resultNearRankScore": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "resultNearRankBoth": "{n, plural, =1{1 more round} other{{n} more rounds}} and {score} more pts to rank {rank}",
+  "@resultNearRankBoth": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
   "unlockBy": "Clear {stage} to unlock",
   "starClear": "Clear",
   "starNoHit": "Clear without getting hit",
@@ -57,9 +122,6 @@
   "controlsRailH": "Rail (horizontal)",
   "controlsRailV": "Rail (vertical)",
   "settingsSensitivity": "Move sensitivity",
-  "settingsRailSensitivity": "Rail sensitivity",
-  "settingsZonesOnly": "Used when Controls is \"Screen halves\"",
-  "settingsRailOnly": "Used when Controls is \"Rail\"",
   "settingsTiming": "Timing offset",
   "settingsTimingHelp": "Input is treated as this much earlier, to cancel display and touch latency",
   "calibrate": "Calibrate",
@@ -71,6 +133,9 @@
   "qualityLow": "Low (battery saver)",
   "settingsReduceEffects": "Reduce effects",
   "settingsReduceEffectsHelp": "Tones down flashes, blinking, screen shake and menu animations",
+  "settingsShowTiming": "Show timing",
+  "settingsShowTimingHelp": "Shows EARLY / LATE and how many ms you were off under each parry",
+  "practiceHelp": "A dropped ball comes back after 1 second. Practice plays are not recorded",
   "settingsLanguage": "Language",
   "settingsAdPrivacy": "Ad privacy settings",
   "settingsDebugMode": "Debug mode",
@@ -105,6 +170,15 @@
   "introPierce": "A PERFECT PARRY MAKES A PIERCING SHOT",
   "introFeverTime": "CHAIN PERFECTS TO FILL COMBO — FEVER TIME PIERCES EVERYTHING",
   "introSurvive": "HOLD THE BLOCKS ABOVE THE DEAD LINE",
+  "introBeginnerGuard": "FIRST {n} RUNS HAVE A BARRIER AT THE BOTTOM. IT BOUNCES THE BALL BACK ONCE",
+  "@introBeginnerGuard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "introItem": "NEW: ITEMS — CATCH FALLING CAPSULES WITH THE PADDLE. PARRY THEM FOR A STRONGER EFFECT",
   "introScore": "REACH SCORE {value}",
   "bannerBoss": "HIT CORES WITH PARRIED RED BULLETS AND PIERCING SHOTS",
   "bannerFeverTime": "FULL PIERCE ×16 — PERFECT SPAWNS PHANTOMS",
@@ -113,6 +187,7 @@
   "bannerTimeOver": "FORTRESS DIVING",
   "endingSub": "NEXT LOOP — SPEED KEEPS RISING",
   "difficulty": "Difficulty",
+  "endlessDifficulty": "Endless difficulty",
   "difficultyEasy": "Fewer, slower bullets. Wider parry timing and more time for bosses",
   "difficultyNormal": "Standard difficulty",
   "difficultyHard": "Bullet hell. More bullets, and broken blocks shoot back",
@@ -126,5 +201,154 @@
   "pauseGame": "Pause",
   "stageTileCleared": "{id} {title}, cleared, {got} of {total} stars",
   "stageTileNotCleared": "{id} {title}, not cleared, {got} of {total} stars",
-  "stageTileLocked": "{id}, locked"
+  "stageTileLocked": "{id}, locked",
+  "dailyFirst": "Saved as today's record · {n}-day streak",
+  "dailyUpdated": "New record for today · {n}-day streak",
+  "dailyKept": "Today's record stands · {n}-day streak",
+  "resultLevelSemantics": "Gained {xp} XP, level {level}",
+  "titleLevelSemantics": "Player level {level}",
+  "@resultLevelSemantics": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "@titleLevelSemantics": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsPaddleColor": "Paddle color",
+  "settingsTrailColor": "Ball trail color",
+  "cosmeticLocked": "Unlocks at LV {level}",
+  "cosmeticNewPaddle": "NEW: Paddle color {name}",
+  "cosmeticNewTrail": "NEW: Trail color {name}",
+  "cosmeticNewMore": "+{n} more",
+  "@cosmeticLocked": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "@cosmeticNewPaddle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@cosmeticNewTrail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@cosmeticNewMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "questPlays": "Play {n} times in total",
+  "questDaily": "Play DAILY once",
+  "questPerfect": "Land {n} PERFECT or better parries in total",
+  "questJust": "Land {n} JUST parries in total",
+  "questFever": "Enter FEVER TIME {n} times in total",
+  "questRound": "Reach round {n} in one ENDLESS run",
+  "questStage": "Clear {n} stages in total",
+  "questReturn": "Destroy {n} blocks with returned shots in total",
+  "questScore": "Score {n} in one ENDLESS run",
+  "questAllBonus": "All 3 done: +{xp} XP",
+  "questDone": "DONE",
+  "questMore": "+{n} more",
+  "questTagSemantics": "Today's quests, {done} of {total} done",
+  "@questPlays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questPerfect": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questJust": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questFever": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questRound": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questStage": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questReturn": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questScore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "@questAllBonus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "@questTagSemantics": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config/difficulty.dart';
+import '../render/cosmetics.dart';
 
 /// 端末に保存する設定 (docs/native-app-spec.md 3.3)。
 enum ControlScheme {
@@ -30,9 +31,13 @@ class Settings {
     this.haptics = true,
     this.quality = GraphicsQuality.high,
     this.reduceEffects = false,
+    this.showTiming = true,
     this.language,
     this.debugMode = false,
     this.difficulty = Difficulty.normal,
+    this.endlessDifficulty = Difficulty.normal,
+    this.paddleColor = 'sky',
+    this.trailColor = 'standard',
   });
 
   final ControlScheme controls;
@@ -53,6 +58,9 @@ class Settings {
   /// フラッシュ・点滅・画面の揺れを弱める。
   final bool reduceEffects;
 
+  /// パリィの判定の下に、接触とのずれ (EARLY / LATE と ms) を出す。
+  final bool showTiming;
+
   /// 'ja' / 'en'。null なら端末の言語。
   final String? language;
 
@@ -61,6 +69,17 @@ class Settings {
 
   /// ステージモードで最後に選んだ難易度。
   final Difficulty difficulty;
+
+  /// エンドレスで選べる難易度 (NORMAL / EASY。HARD は選べない)。
+  static const endlessDifficulties = [Difficulty.easy, Difficulty.normal];
+
+  /// エンドレスで最後に選んだ難易度。ステージの [difficulty] とは別に持つ。
+  /// DAILY・練習場は選んだ値にかかわらず NORMAL。
+  final Difficulty endlessDifficulty;
+
+  /// 選んだパドルの色とボールの軌跡の色 ([Cosmetics] の id。design.md 9.9)。
+  /// まだ解放されていない色を指していても保存はそのままで、使うときに [Cosmetics.resolve] が既定にする。
+  final String paddleColor, trailColor;
 
   Settings copyWith({
     ControlScheme? controls,
@@ -72,39 +91,50 @@ class Settings {
     bool? haptics,
     GraphicsQuality? quality,
     bool? reduceEffects,
+    bool? showTiming,
     String? Function()? language,
     bool? debugMode,
     Difficulty? difficulty,
-  }) =>
-      Settings(
-        controls: controls ?? this.controls,
-        sensitivity: sensitivity ?? this.sensitivity,
-        railSensitivity: railSensitivity ?? this.railSensitivity,
-        timingOffsetMs: timingOffsetMs ?? this.timingOffsetMs,
-        bgmVolume: bgmVolume ?? this.bgmVolume,
-        sfxVolume: sfxVolume ?? this.sfxVolume,
-        haptics: haptics ?? this.haptics,
-        quality: quality ?? this.quality,
-        reduceEffects: reduceEffects ?? this.reduceEffects,
-        language: language != null ? language() : this.language,
-        debugMode: debugMode ?? this.debugMode,
-        difficulty: difficulty ?? this.difficulty,
-      );
+    Difficulty? endlessDifficulty,
+    String? paddleColor,
+    String? trailColor,
+  }) => Settings(
+    controls: controls ?? this.controls,
+    sensitivity: sensitivity ?? this.sensitivity,
+    railSensitivity: railSensitivity ?? this.railSensitivity,
+    timingOffsetMs: timingOffsetMs ?? this.timingOffsetMs,
+    bgmVolume: bgmVolume ?? this.bgmVolume,
+    sfxVolume: sfxVolume ?? this.sfxVolume,
+    haptics: haptics ?? this.haptics,
+    quality: quality ?? this.quality,
+    reduceEffects: reduceEffects ?? this.reduceEffects,
+    showTiming: showTiming ?? this.showTiming,
+    language: language != null ? language() : this.language,
+    debugMode: debugMode ?? this.debugMode,
+    difficulty: difficulty ?? this.difficulty,
+    endlessDifficulty: endlessDifficulty ?? this.endlessDifficulty,
+    paddleColor: paddleColor ?? this.paddleColor,
+    trailColor: trailColor ?? this.trailColor,
+  );
 
   Map<String, Object?> toJson() => {
-        'controls': controls.name,
-        'sensitivity': sensitivity,
-        'railSensitivity': railSensitivity,
-        'timingOffsetMs': timingOffsetMs,
-        'bgmVolume': bgmVolume,
-        'sfxVolume': sfxVolume,
-        'haptics': haptics,
-        'quality': quality.name,
-        'reduceEffects': reduceEffects,
-        'language': language,
-        'debugMode': debugMode,
-        'difficulty': difficulty.name,
-      };
+    'controls': controls.name,
+    'sensitivity': sensitivity,
+    'railSensitivity': railSensitivity,
+    'timingOffsetMs': timingOffsetMs,
+    'bgmVolume': bgmVolume,
+    'sfxVolume': sfxVolume,
+    'haptics': haptics,
+    'quality': quality.name,
+    'reduceEffects': reduceEffects,
+    'showTiming': showTiming,
+    'language': language,
+    'debugMode': debugMode,
+    'difficulty': difficulty.name,
+    'endlessDifficulty': endlessDifficulty.name,
+    'paddleColor': paddleColor,
+    'trailColor': trailColor,
+  };
 
   factory Settings.fromJson(Map<String, Object?> j) {
     const d = Settings();
@@ -117,21 +147,42 @@ class Settings {
       controls: pick(ControlScheme.values, j['controls'], d.controls),
       sensitivity: num_(j['sensitivity'], d.sensitivity, 1, 4),
       railSensitivity: num_(j['railSensitivity'], d.railSensitivity, 0.5, 2),
-      timingOffsetMs: num_(j['timingOffsetMs'], d.timingOffsetMs.toDouble(), 0, 100).round(),
+      timingOffsetMs: num_(
+        j['timingOffsetMs'],
+        d.timingOffsetMs.toDouble(),
+        0,
+        100,
+      ).round(),
       bgmVolume: num_(j['bgmVolume'], d.bgmVolume, 0, 1),
       sfxVolume: num_(j['sfxVolume'], d.sfxVolume, 0, 1),
       haptics: bool_(j['haptics'], d.haptics),
       quality: pick(GraphicsQuality.values, j['quality'], d.quality),
       reduceEffects: bool_(j['reduceEffects'], d.reduceEffects),
-      language: switch (j['language']) { 'ja' => 'ja', 'en' => 'en', _ => null },
+      showTiming: bool_(j['showTiming'], d.showTiming),
+      language: switch (j['language']) {
+        'ja' => 'ja',
+        'en' => 'en',
+        _ => null,
+      },
       debugMode: bool_(j['debugMode'], d.debugMode),
       difficulty: pick(Difficulty.values, j['difficulty'], d.difficulty),
+      // 項目のない古い保存データ・選べない値 (HARD など) は NORMAL
+      endlessDifficulty: pick(
+        endlessDifficulties,
+        j['endlessDifficulty'],
+        d.endlessDifficulty,
+      ),
+      // 項目のない古い保存データ・表にない値は既定の色
+      paddleColor: Cosmetics.known(CosmeticKind.paddle, j['paddleColor']),
+      trailColor: Cosmetics.known(CosmeticKind.trail, j['trailColor']),
     );
   }
 }
 
 /// アプリ起動時に main で差し替える。
-final sharedPrefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError());
+final sharedPrefsProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError(),
+);
 
 class SettingsNotifier extends Notifier<Settings> {
   static const _key = 'settings.v1';
@@ -153,4 +204,6 @@ class SettingsNotifier extends Notifier<Settings> {
   }
 }
 
-final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(SettingsNotifier.new);
+final settingsProvider = NotifierProvider<SettingsNotifier, Settings>(
+  SettingsNotifier.new,
+);

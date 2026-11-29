@@ -53,14 +53,15 @@ class _Reader {
       bestCollapse: int_(j['bestCollapse']),
       bestBlast: int_(j['bestBlast']),
       bestRicochet: int_(j['bestRicochet']),
+      plays: int_(j['plays']),
     );
   }
 
   StageRecord stage(Map<String, Object?> j) => StageRecord(
-        cleared: bool_(j['cleared']),
-        bestScore: int_(j['bestScore']),
-        stars: bools(j['stars']),
-      );
+    cleared: bool_(j['cleared']),
+    bestScore: int_(j['bestScore']),
+    stars: bools(j['stars']),
+  );
 
   Records records(Map<String, Object?> j) {
     final v = j['version'];
@@ -76,7 +77,11 @@ class _Reader {
         lossy = true; // 形の違うこの 1 件だけを捨てる
       }
     }
-    return Records(endless: endless(j['endless']), stages: stages);
+    return Records(
+      endless: endless(j['endless']),
+      endlessEasy: endless(j['endlessEasy']),
+      stages: stages,
+    );
   }
 }
 
@@ -87,23 +92,34 @@ class EndlessRecord {
     this.bestCollapse = 0,
     this.bestBlast = 0,
     this.bestRicochet = 0,
+    this.plays = 0,
   });
   final int bestScore, bestRound, bestCollapse, bestBlast, bestRicochet;
 
+  /// エンドレスを遊び終えた回数 (はじめの防壁の判定に使う。デイリー・ステージ・練習場は数えない。EASY の回数は `endlessEasy` 側に持つ)。
+  /// この項目を足す前のデータにはないので 0 として読む ([endlessPlayCount] が履歴で補う)。
+  final int plays;
+
   Map<String, Object?> toJson() => {
-        'bestScore': bestScore,
-        'bestRound': bestRound,
-        'bestCollapse': bestCollapse,
-        'bestBlast': bestBlast,
-        'bestRicochet': bestRicochet,
-      };
+    'bestScore': bestScore,
+    'bestRound': bestRound,
+    'bestCollapse': bestCollapse,
+    'bestBlast': bestBlast,
+    'bestRicochet': bestRicochet,
+    'plays': plays,
+  };
 
   /// 型の違う項目は 0 として読む。
-  factory EndlessRecord.fromJson(Map<String, Object?> j) => _Reader().endless(j);
+  factory EndlessRecord.fromJson(Map<String, Object?> j) =>
+      _Reader().endless(j);
 }
 
 class StageRecord {
-  const StageRecord({this.cleared = false, this.bestScore = 0, this.stars = const []});
+  const StageRecord({
+    this.cleared = false,
+    this.bestScore = 0,
+    this.stars = const [],
+  });
   final bool cleared;
   final int bestScore;
 
@@ -115,7 +131,11 @@ class StageRecord {
   /// [index] 番目の星を達成したか。記録より後に足した条件は未達成として扱う。
   bool hasStar(int index) => index < stars.length && stars[index];
 
-  Map<String, Object?> toJson() => {'cleared': cleared, 'bestScore': bestScore, 'stars': stars};
+  Map<String, Object?> toJson() => {
+    'cleared': cleared,
+    'bestScore': bestScore,
+    'stars': stars,
+  };
 
   /// 型の違う項目は初期値として読む。
   factory StageRecord.fromJson(Map<String, Object?> j) => _Reader().stage(j);
@@ -123,20 +143,38 @@ class StageRecord {
 
 /// 記録 (スキーマのバージョン付き JSON で保存する)。
 class Records {
-  const Records({this.endless = const EndlessRecord(), this.stages = const {}});
+  const Records({
+    this.endless = const EndlessRecord(),
+    this.endlessEasy = const EndlessRecord(),
+    this.stages = const {},
+  });
+
+  /// エンドレス NORMAL の記録 (キーは以前のまま `endless`)。
   final EndlessRecord endless;
+
+  /// エンドレス EASY の記録 (`endlessEasy`)。この項目を足す前のデータにはないので、空として読む。
+  final EndlessRecord endlessEasy;
   final Map<String, StageRecord> stages;
 
   static const version = 1;
+
+  /// エンドレスの記録。難易度ごとに別に持つ (EASY 以外は NORMAL の記録)。
+  EndlessRecord endlessOf(Difficulty difficulty) =>
+      difficulty == Difficulty.easy ? endlessEasy : endless;
+
+  /// エンドレスを遊び終えた回数 (難易度を問わない)。
+  int get endlessPlays => endless.plays + endlessEasy.plays;
 
   /// ステージの記録。難易度ごとに別に持つ (NORMAL のキーはステージ ID のまま)。
   StageRecord stage(String id, [Difficulty difficulty = Difficulty.normal]) =>
       stages[stageKey(id, difficulty)] ?? const StageRecord();
 
-  static String stageKey(String id, Difficulty difficulty) => '$id${difficulty.recordSuffix}';
+  static String stageKey(String id, Difficulty difficulty) =>
+      '$id${difficulty.recordSuffix}';
 
   /// どれかの難易度でクリアしたか。
-  bool clearedAny(String id) => Difficulty.values.any((d) => stage(id, d).cleared);
+  bool clearedAny(String id) =>
+      Difficulty.values.any((d) => stage(id, d).cleared);
 
   /// ステージごとの最高スコア (難易度をまたいだ最大) の合計。ランキングに送る。
   int get stagesTotal {
@@ -166,10 +204,11 @@ class Records {
   }
 
   Map<String, Object?> toJson() => {
-        'version': version,
-        'endless': endless.toJson(),
-        'stages': {for (final e in stages.entries) e.key: e.value.toJson()},
-      };
+    'version': version,
+    'endless': endless.toJson(),
+    'endlessEasy': endlessEasy.toJson(),
+    'stages': {for (final e in stages.entries) e.key: e.value.toJson()},
+  };
 
   /// 壊れた項目 (形の違うステージの 1 件、型の違う値) だけを捨て、読める項目は残す。
   factory Records.fromJson(Map<String, Object?> j) => _Reader().records(j);
@@ -183,7 +222,9 @@ class Records {
     } on FormatException {
       return (records: const Records(), intact: false);
     }
-    if (json is! Map<String, Object?>) return (records: const Records(), intact: false);
+    if (json is! Map<String, Object?>) {
+      return (records: const Records(), intact: false);
+    }
     final reader = _Reader();
     final records = reader.records(json);
     return (records: records, intact: !reader.lossy);
@@ -213,39 +254,65 @@ class RecordsNotifier extends Notifier<Records> {
   }
 
   /// エンドレスの結果を記録する。最高スコアを更新したら true。
-  bool submitEndless({required int score, required int round, required RunStats stats}) {
-    final e = state.endless;
+  bool submitEndless({
+    required int score,
+    required int round,
+    required RunStats stats,
+    Difficulty difficulty = Difficulty.normal,
+  }) {
+    final e = state.endlessOf(difficulty);
     final newBest = score > e.bestScore;
-    _save(Records(
-      endless: EndlessRecord(
-        bestScore: math.max(e.bestScore, score),
-        bestRound: math.max(e.bestRound, round),
-        bestCollapse: math.max(e.bestCollapse, stats.bestCollapse),
-        bestBlast: math.max(e.bestBlast, stats.bestBlast),
-        bestRicochet: math.max(e.bestRicochet, stats.bestRicochet),
+    final updated = EndlessRecord(
+      bestScore: math.max(e.bestScore, score),
+      bestRound: math.max(e.bestRound, round),
+      bestCollapse: math.max(e.bestCollapse, stats.bestCollapse),
+      bestBlast: math.max(e.bestBlast, stats.bestBlast),
+      bestRicochet: math.max(e.bestRicochet, stats.bestRicochet),
+      plays: e.plays + 1,
+    );
+    final easy = difficulty == Difficulty.easy;
+    _save(
+      Records(
+        endless: easy ? state.endless : updated,
+        endlessEasy: easy ? updated : state.endlessEasy,
+        stages: state.stages,
       ),
-      stages: state.stages,
-    ));
+    );
     return newBest;
   }
 
   /// ステージの結果を記録する。最高スコアを更新したら true。
-  bool submitStage(String id, StageResult result, List<bool> stars, {Difficulty difficulty = Difficulty.normal}) {
+  bool submitStage(
+    String id,
+    StageResult result,
+    List<bool> stars, {
+    Difficulty difficulty = Difficulty.normal,
+  }) {
     final old = state.stage(id, difficulty);
     final merged = [
       for (var i = 0; i < stars.length; i++) stars[i] || old.hasStar(i),
     ];
     final newBest = result.cleared && result.score > old.bestScore;
-    _save(Records(endless: state.endless, stages: {
-      ...state.stages,
-      Records.stageKey(id, difficulty): StageRecord(
-        cleared: old.cleared || result.cleared,
-        bestScore: result.cleared ? math.max(old.bestScore, result.score) : old.bestScore,
-        stars: merged,
+    _save(
+      Records(
+        endless: state.endless,
+        endlessEasy: state.endlessEasy,
+        stages: {
+          ...state.stages,
+          Records.stageKey(id, difficulty): StageRecord(
+            cleared: old.cleared || result.cleared,
+            bestScore: result.cleared
+                ? math.max(old.bestScore, result.score)
+                : old.bestScore,
+            stars: merged,
+          ),
+        },
       ),
-    }));
+    );
     return newBest;
   }
 }
 
-final recordsProvider = NotifierProvider<RecordsNotifier, Records>(RecordsNotifier.new);
+final recordsProvider = NotifierProvider<RecordsNotifier, Records>(
+  RecordsNotifier.new,
+);

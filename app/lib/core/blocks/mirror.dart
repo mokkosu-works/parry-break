@@ -52,12 +52,20 @@ class MirrorBlock extends BlockBehavior {
       ..grazed = false
       ..y = b.y + w.form.oy + b.h + u.r + 1;
     final a = math.atan2(Field.paddleY - u.y, w.paddle.x - u.x);
-    final sp = w.tuning.mirrorReturnSpeed * w.difficulty.bulletSpeed * w.round.loopMul;
+    final sp =
+        w.tuning.mirrorReturnSpeed * w.difficulty.bulletSpeed * w.round.loopMul;
     u
       ..vx = math.cos(a) * sp
       ..vy = math.sin(a) * sp;
     b.flash = 0.1;
     w.emit(const BulletMirrored());
     return false;
+  }
+
+  /// SHOT (アイテム) の弾は弾かれて消える。
+  @override
+  bool onShot(World w, Block b) {
+    w.deflect(b);
+    return true;
   }
 }

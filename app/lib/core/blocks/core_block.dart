@@ -40,7 +40,8 @@ class CoreBlock extends BlockBehavior {
   }
 
   @override
-  void onBlast(World w, Block b, {required bool breaker}) => w.damageCore(b, breaker ? 2 : 1);
+  void onBlast(World w, Block b, {required bool breaker}) =>
+      w.damageCore(b, breaker ? 2 : 1);
 
   @override
   bool onReturnedBullet(World w, Block b, Bullet u) {
@@ -49,6 +50,13 @@ class CoreBlock extends BlockBehavior {
     } else {
       w.deflect(b);
     }
+    return true;
+  }
+
+  /// SHOT (アイテム) の弾は弾かれて消える。
+  @override
+  bool onShot(World w, Block b) {
+    w.deflect(b);
     return true;
   }
 }
