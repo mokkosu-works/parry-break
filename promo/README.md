@@ -43,7 +43,7 @@ records/    videos.csv、youtube_uploads.csv
 | `design/checks/<名前>-storyboard-v01.jpg` | 通常尺の絵コンテの静止画の一覧(アカネ・シズク・モモカ・ワカナ。本人の確認待ち)。コマの指定は `longform/storyboards/<名前>-v01.json`、文書は `design/longform-<名前>-storyboard-v01.md` | 入る | `longform/storyboard.py <名前>`(本番と同じ描き方で合成。上書きしない) | 入る | 確認のたびに |
 | `design/codex/<回>/` | Codex の指示文(`ref/*.txt`)。参考画像(`ref/*.png`)と生成の下書き(`out/`) | 指示文だけ | Codex。`old-layout/out/` は以前の作業用の写し(どこからも参照しない) |
 | `build/assets/badges/`、`build/fonts/` | ストアの公式バッジ、フォント | 入らない | `build/fetch_assets.sh` |
-| `capture/raw/`、`build/out/` | 録画、書き出した動画。不採用の録画は `capture/raw/old/`、過去の版の書き出し (v01/v02/v05/mode01、character-promo、ボット動画、声の聞き比べ、通常尺の旧 e001、ミツバのショート v013 と v014 の試し書き出し、ストア用の動画の前の版) は `build/out/old/` | 入らない | `capture/*.sh`、編集ツール |
+| `capture/raw/`、`build/out/` | 録画、書き出した動画。不採用の録画は `capture/raw/old/`、過去の版の書き出し (v01/v02/v05/mode01、character-promo、ボット動画、声の聞き比べ、通常尺の旧 e001、ミツバのショート v013 と v014 の試し書き出し、ストア用の動画の前の版、通常尺・ショートの採用前の版 (`-e001` など)、v019 の e001〜e019、確認用の書き出し、自動投稿の試し (`auto-dry/`・`quiz/`)) は `build/out/old/`。不採用の録画 (確かめのテイク `quiz-check-01〜03`、止まった `quiz-stage-s21-just-01`、エミュレーターの最初の試し `emu-test-01`) は `capture/raw/old/` | 入らない | `capture/*.sh`、編集ツール |
 
 キャラクター素材は [characters/README.md](characters/README.md)、性格・口調・表情の使い分けは [characters/profiles.md](characters/profiles.md) を参照する。
 
