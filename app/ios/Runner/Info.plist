@@ -78,14 +78,5 @@
 		<false/>
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-4435922675604695~8150605646</string>
-		<key>NSUserTrackingUsageDescription</key>
-		<string>Your data will be used to show ads that are more relevant to you.</string>
-		<key>SKAdNetworkItems</key>
-		<array>
-			<dict>
-				<key>SKAdNetworkIdentifier</key>
-				<string>cstr6suwn9.skadnetwork</string>
-			</dict>
-		</array>
 	</dict>
 </plist>

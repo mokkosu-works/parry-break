@@ -1,5 +1,1 @@
-・Player levels: you earn XP every time you play. Level up to unlock new paddle and ball trail colors (change them in Settings)
-・Today's quests: three new goals every day. Clear them for XP, with a bonus for finishing all three
-・Endless now has an EASY difficulty with fewer, slower bullets and a wider parry window
-・The Endless and DAILY results now show how close you were to the next rank or goal ("SO CLOSE")
-・Your first three Endless runs start with a guard barrier at the bottom
+Bug fixes and performance improvements.

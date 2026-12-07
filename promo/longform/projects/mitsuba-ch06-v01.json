@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "profile": "mitsuba",
+  "duration": 39.8,
+  "note": "通常尺 06 4つの遊び方の本編(区切りは含まない)。モード選択 → ステージ → エンドレス → EASY とはじめの防壁 → デイリー → 練習。右上のタグは各モードの担当の色。担当を言う場面では、そのメンバーのバストアップと名札を出す(guest)。グループ名(モコズ)は商標の確認が済むまで言わない。2026-11-17 に本人の指摘で、「面」を「ステージ」に統一し、メンバーの紹介の順番を変えた。",
+  "clips": [
+    {
+      "source": "promo/capture/raw/mtitle_mitsuba-01.mp4",
+      "start": 4.0,
+      "duration": 8.8,
+      "tag": null,
+      "autoplay": false,
+      "audio_note": "撮影前後に、ほかのアプリが音を再生していないことを確かめた(capture/mitsuba-session-20261117.md)。",
+      "logo": false
+    },
+    {
+      "source": "promo/capture/raw/long-stage-mitsuba-s11-just-check01/capture.mp4",
+      "events": "promo/capture/raw/long-stage-mitsuba-s11-just-check01/events.json",
+      "start": 10.0,
+      "duration": 7.0,
+      "tag": "tags/wakana_tag_stage.png",
+      "guest": "wakana"
+    },
+    {
+      "source": "promo/capture/raw/long-endless-mitsuba-mode-endless-02/capture.mp4",
+      "events": "promo/capture/raw/long-endless-mitsuba-mode-endless-02/events.json",
+      "start": 5.0,
+      "duration": 6.0,
+      "tag": "tags/akane_tag_endless.png",
+      "guest": "akane"
+    },
+    {
+      "source": "promo/capture/raw/mtitle_mitsuba-easy-01.mp4",
+      "start": 3.2,
+      "duration": 4.05,
+      "tag": "tags/akane_tag_endless.png",
+      "autoplay": true,
+      "audio_note": "撮影前後に、ほかのアプリが音を再生していないことを確かめた(capture/mitsuba-session-20261117.md)。",
+      "logo": false
+    },
+    {
+      "source": "promo/capture/raw/mtitle_mitsuba-easy-01.mp4",
+      "start": 7.25,
+      "duration": 2.95,
+      "tag": "tags/akane_tag_endless.png",
+      "autoplay": true,
+      "audio_note": "撮影前後に、ほかのアプリが音を再生していないことを確かめた(capture/mitsuba-session-20261117.md)。"
+    },
+    {
+      "source": "promo/capture/raw/long-daily-mitsuba-mode-daily-02/capture.mp4",
+      "events": "promo/capture/raw/long-daily-mitsuba-mode-daily-02/events.json",
+      "start": 5.0,
+      "duration": 6.0,
+      "tag": "tags/momoka_tag_daily.png",
+      "guest": "momoka"
+    },
+    {
+      "source": "promo/capture/raw/long-practice-mitsuba-mode-practice-02/capture.mp4",
+      "events": "promo/capture/raw/long-practice-mitsuba-mode-practice-02/events.json",
+      "start": 5.0,
+      "duration": 5.0,
+      "tag": "tags/shizuku_tag_practice.png",
+      "guest": "shizuku"
+    }
+  ],
+  "lines": [
+    {
+      "start": 0.2,
+      "kind": "progress",
+      "text": "遊び方は、4つあるよ！",
+      "expression": "explain"
+    },
+    {
+      "start": 2.85,
+      "kind": "progress",
+      "text": "くわしくは、担当のメンバーが、それぞれの動画で紹介するよ！",
+      "expression": "success"
+    },
+    {
+      "start": 9.0,
+      "kind": "explanation",
+      "text": "ステージは、ひとつずつ順番に進める。担当は、メンバーのワカナさん！",
+      "expression": "normal"
+    },
+    {
+      "start": 16.0,
+      "kind": "explanation",
+      "text": "エンドレスは、どこまで続くかの勝負！ 担当は、アカネちゃん！",
+      "expression": "normal"
+    },
+    {
+      "start": 22.4,
+      "kind": "explanation",
+      "text": "EASYもあるし、はじめの3回は、下に防壁が付くよ。",
+      "expression": "explain"
+    },
+    {
+      "start": 29.0,
+      "kind": "explanation",
+      "text": "デイリーは、毎日ちがうステージ。担当は、モモカちゃん！",
+      "expression": "normal"
+    },
+    {
+      "start": 35.0,
+      "kind": "explanation",
+      "text": "練習は、落としても大丈夫。担当は、シズクちゃん！",
+      "expression": "normal"
+    }
+  ]
+}

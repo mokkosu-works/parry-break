@@ -11,6 +11,15 @@ promo/capture/raw/
 promo/build/out/
 promo/build/fonts/
 promo/build/assets/
+# Codex の画像生成の元画像と参考画像 (大きい。動画に使う画像は promo/assets/ に入れる。指示文の .txt は入れる)
+promo/design/codex/*/out/
+promo/design/codex/*/ref/*.png
 
 # Python のキャッシュ
 __pycache__/
+
+# 自動投稿 (promo/auto/) の記録・止める印・試しの台本
+promo/auto/logs/
+promo/auto/.lock
+promo/build/quiz/auto-dry-*.json
+promo/editor/projects/auto-dry-*.json

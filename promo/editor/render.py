@@ -2,13 +2,14 @@
 """動画レイアウト編集ツールの描画と書き出し。
 
 プロジェクト JSON (promo/editor/projects/*.json) を受け取り、
-promo/build/character_promo.py (v12) と同じ手順で 24 秒の縦動画を作る。
+promo/build/old/character_promo.py (v12) と同じ手順で 24 秒の縦動画を作る。
 character_promo.py は v12 を再現する記録として残し、ここでは書き換えずに処理を流用している。
 
 使い方 (画面を使わずに書き出す):
-    python3 promo/editor/render.py promo/editor/projects/character-promo.json
+    python3 promo/editor/render.py promo/editor/projects/mitsuba-modes-hook.json
 """
 
+import array
 import hashlib
 import io
 import json
@@ -27,29 +28,50 @@ import urllib.request
 import wave
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from sprites import isolate_sheet
+from shapes import pixels as shape_pixels, SHAPES
 
 EDITOR = pathlib.Path(__file__).resolve().parent
 ROOT = EDITOR.parents[1]
 PROJECTS = EDITOR / "projects"
 OUT_DIR = ROOT / "promo/build/out"
 
-ENGINE = "http://127.0.0.1:50021"
-# 話者と話し方は固定 (クレジットが「VOICEVOX:春歌ナナ」なので)。台詞と話し始めの時刻は、
+ENGINE = "http://127.0.0.1:10101"  # AivisSpeech Engine (VOICEVOX は 50021)
+# 既定は春歌ナナ。採用済みのキャラ別 voice.profile で声と演技を選べる。台詞は、
 # プロジェクトの voice.lines で変えられる。ないときは、下の v12 (character_promo.py) と同じ台詞を使う。
 VOICE = {
-    "speaker": 54,  # 春歌ナナ・ノーマル
-    "speakerName": "春歌ナナ",
-    "speedScale": 1.12,
-    "intonationScale": 1.18,
+    "speaker": 1325133120,  # 花音・ノーマル (ミツバ)
+    "speakerName": "花音",
+    "speedScale": 1.0,
+    "intonationScale": 1.0,
     "lines": [(0.15, 3, "この弾、返せる？"),
               (3.2, 8, "当たる瞬間に、タップ！"),
               (11.2, 16, "白いブロックを壊すと……"),
               (16.0, 19, "まとめて、どーん！"),
               (19.3, 24, "パリィブレイク。ストアで検索！")],
 }
+# 声は AivisSpeech Engine (ポート 10101)。確定した割り当てと調整値は promo/characters/voice-licenses.md を参照。
+# speaker は AivisSpeech のスタイル ID。tempoDynamicsScale は緩急。
+VOICE_PROFILES = {
+    "mitsuba": {"speaker": 1325133120, "speakerName": "花音", "speedScale": 1.0, "intonationScale": 1.0, "pitchScale": 0.0, "tempoDynamicsScale": 1.0},
+    "akane": {"speaker": 604166016, "speakerName": "中2", "speedScale": 1.0, "intonationScale": 1.1, "pitchScale": -0.1, "tempoDynamicsScale": 1.0},
+    "shizuku": {"speaker": 1599412416, "speakerName": "zonoko", "speedScale": 0.95, "intonationScale": 0.8, "pitchScale": 0.0, "tempoDynamicsScale": 1.0},
+    "momoka": {"speaker": 345585728, "speakerName": "るな", "speedScale": 1.0, "intonationScale": 1.15, "pitchScale": 0.0, "tempoDynamicsScale": 1.0},
+    "wakana": {"speaker": 1431611904, "speakerName": "まい", "speedScale": 0.92, "intonationScale": 0.95, "pitchScale": 0.0, "tempoDynamicsScale": 1.0},
+}
+
+
+def voice_profile(project):
+    return project.get("voice", {}).get("profile", "mitsuba")
+
+
+def credit_text(project):
+    return "AivisSpeech:" + VOICE_PROFILES[voice_profile(project)]["speakerName"]
+
+
 MAX_VOICE_LINES = 12
 MAX_VOICE_TEXT = 80
-CREDIT_TEXT = "VOICEVOX:春歌ナナ"
+CREDIT_TEXT = "AivisSpeech:花音"
 GAME_VOLUME = 0.52
 FPS = 30
 CANVAS = (1080, 1920)
@@ -60,7 +82,7 @@ POSES = 6
 BOB_HZ = 1.8
 
 LAYER_TYPES = {"text": "テキスト", "image": "画像", "video": "ゲーム映像", "rect": "枠", "character": "キャラクター"}
-EXT = {"image": {".png", ".jpg", ".jpeg"}, "video": {".mp4", ".mov", ".webm", ".mkv"}, "font": {".ttf", ".otf"}}
+EXT = {"image": {".png", ".jpg", ".jpeg"}, "video": {".mp4", ".mov", ".webm", ".mkv"}, "font": {".ttf", ".otf", ".ttc"}}
 COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
@@ -115,7 +137,9 @@ def to_rel(path):
 def list_assets():
     """画面の素材選びに出す、リポジトリ内の既存ファイル。"""
     groups = {
-        "image": [ROOT / "promo/characters", ROOT / "app/branding/icons", ROOT / "promo/build/assets/badges"],
+        "image": [ROOT / "promo/characters/sheets", ROOT / "app/branding/icons", ROOT / "promo/build/assets/badges",
+                  ROOT / "promo/assets/text/shorts-play", ROOT / "promo/assets/text/shorts-modes",
+                  ROOT / "promo/assets/tags", ROOT / "promo/assets/logo"],
         "video": [ROOT / "promo/capture/raw"],
         "font": [ROOT / "promo/build/fonts", ROOT / "app/assets/fonts"],
     }
@@ -211,6 +235,8 @@ def validate(project, check_files=True):
         if not isinstance(bg, dict):
             bad(where, "背景 (background) がありません")
         else:
+            if "color" in bg and (not isinstance(bg["color"], str) or not COLOR.fullmatch(bg["color"])):
+                bad(where, "背景色は #rrggbb の形にしてください")
             _check_video_time(bad, f"{where}の背景", bg.get("src"), bg.get("time"), 0, check_files)
         layers = scene.get("layers")
         if not isinstance(layers, list):
@@ -309,6 +335,15 @@ def _validate_layer(bad, where, layer, seconds, check_files):
             bad(where, "枠の太さは 1〜200 にしてください")
         if not isinstance(layer.get("color"), str) or not COLOR.match(layer["color"]):
             bad(where, "色は #rrggbb の形にしてください")
+        if "fill" in layer and (not isinstance(layer["fill"], str) or not COLOR.fullmatch(layer["fill"])):
+            bad(where, "塗り色は #rrggbb の形にしてください")
+        if layer.get("shape", "rect") not in SHAPES:
+            bad(where, "使える形を選んでください")
+        if layer.get("tail", "left") not in ("left", "right"):
+            bad(where, "吹き出しの向きは left / right にしてください")
+        radius = layer.get("radius", 0)
+        if not _num(radius) or radius < 0 or radius > 500:
+            bad(where, "角の丸みは 0〜500 にしてください")
     elif kind == "character":
         h = layer.get("height")
         if not _num(h) or h < 20 or h > 4000:
@@ -316,11 +351,22 @@ def _validate_layer(bad, where, layer, seconds, check_files):
         pose = layer.get("pose")
         if not isinstance(pose, int) or isinstance(pose, bool) or pose not in range(POSES):
             bad(where, f"ポーズは 0〜{POSES - 1} にしてください")
+        if not isinstance(layer.get("isolate", False), bool):
+            bad(where, "輪郭で分離は true か false にしてください")
         if not isinstance(layer.get("bob", True), bool):
             bad(where, "揺れは true か false にしてください")
         amp = layer.get("bobAmplitude", 4)
         if not _num(amp) or amp < 0 or amp > 200:
             bad(where, "揺れの振幅は 0〜200 にしてください")
+        if not isinstance(layer.get("talk", False), bool):
+            bad(where, "口パクは true か false にしてください")
+        elif layer.get("talk", False) and check_files:
+            try:
+                missing = [s for s in FACE_STATES if not face_sheet(layer.get("src"), s)]
+            except ValueError:
+                missing = []  # src の問題は下で知らせる
+            if missing:
+                bad(where, f"口パク用の絵がありません ({', '.join(missing)})。promo/longform/sheet_face.py で作ってください")
         try:
             path = resolve(layer.get("src"), "image")
             if check_files:
@@ -342,6 +388,9 @@ def _validate_layer(bad, where, layer, seconds, check_files):
             bad(where, f"表示範囲が元の動画 ({info['width']}×{info['height']}) からはみ出しています")
         if info and not info["audio"]:
             bad(where, "この動画には音声がありません (ゲームの音が要ります)")
+        vol = layer.get("volume", GAME_VOLUME)
+        if not _num(vol) or vol < 0 or vol > 4:
+            bad(where, f"ゲームの音量は 0〜4 にしてください (今: {vol})")
 
 
 def default_voice_lines():
@@ -355,12 +404,14 @@ def voice_lines(project):
 
 
 def _validate_voice(bad, voice, total=None):
-    """台詞の形だけを確かめる。読み上げの長さ (重なり) は VOICEVOX が要るので voice_timing で見る。"""
+    """台詞の形だけを確かめる。読み上げの長さ (重なり) は AivisSpeech が要るので voice_timing で見る。"""
     total = sum(s[2] for s in SCENES) if total is None else total
     where = "音声"
     if not isinstance(voice, dict) or not isinstance(voice.get("lines"), list):
         bad(where, "voice は {\"lines\": [...]} の形にしてください")
         return
+    if not isinstance(voice.get("profile", "mitsuba"), str) or voice.get("profile", "mitsuba") not in VOICE_PROFILES:
+        bad(where, "採用済みの音声プロフィールを選んでください")
     lines = voice["lines"]
     if len(lines) > MAX_VOICE_LINES:
         bad(where, f"台詞は {MAX_VOICE_LINES} 個までにしてください")
@@ -444,11 +495,27 @@ def image_pixels(layer):
     return out
 
 
-def character_pixels(layer):
-    """v12 と同じ切り出しと縮小 (高さ h、幅 h // 2)。"""
+FACE_STATES = ("closed", "open", "blink")
+
+
+def face_sheet(src, state):
+    """口パク・目パチ用のシート。<名前>_sheet.png の隣の <名前>/<state>.png(longform/sheet_face.py が作る)。"""
+    path = resolve(src, "image")
+    if not path.name.endswith("_sheet.png"):
+        return None
+    face = path.parent / path.name[:-len("_sheet.png")] / f"{state}.png"
+    return face if face.is_file() else None
+
+
+def character_pixels(layer, state=None):
+    """輪郭で分離したポーズ、または旧シートの等幅ポーズを高さhへ縮小。state は口パク・目パチの絵の種類。"""
     pose, height = layer["pose"], round(layer["height"])
-    with Image.open(resolve(layer["src"], "image")) as sheet:
-        sprite = sheet.convert("RGBA").crop((SHEET_CELL[0] * pose, 0, SHEET_CELL[0] * (pose + 1), SHEET_CELL[1]))
+    path = face_sheet(layer["src"], state) if state else resolve(layer["src"], "image")
+    if layer.get("isolate", False):
+        sprite = isolate_sheet(str(path), path.stat().st_mtime_ns)[pose]
+    else:
+        with Image.open(path) as sheet:
+            sprite = sheet.convert("RGBA").crop((SHEET_CELL[0] * pose, 0, SHEET_CELL[0] * (pose + 1), SHEET_CELL[1]))
     return sprite.resize((height // 2, height), Image.Resampling.LANCZOS)
 
 
@@ -467,8 +534,11 @@ def draw_static(im, layer):
     kind = layer["type"]
     if kind == "text":
         ImageDraw.Draw(im).text((x, y), layer["text"], **_text_args(layer))
+    elif kind == "rect" and layer.get("shape", "rect") != "rect":
+        _paste(im, shape_pixels(layer), x, y)
     elif kind == "rect":
-        ImageDraw.Draw(im).rectangle((x, y, x + round(layer["width"]), y + round(layer["height"])),
+        ImageDraw.Draw(im).rounded_rectangle((x, y, x + round(layer["width"]), y + round(layer["height"])),
+                                     radius=round(layer.get("radius", 0)), fill=layer.get("fill"),
                                      outline=layer["color"], width=round(layer["strokeWidth"]))
     elif kind == "image":
         _paste(im, image_pixels(layer), x, y)
@@ -490,13 +560,18 @@ def layer_preview(layer):
         probe_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
         left, top, right, bottom = probe_draw.textbbox((0, 0), layer["text"], font=args["font"],
                                                         stroke_width=args["stroke_width"], align=args["align"])
+        # フォントによっては範囲が小数で返る (Mochiy Pop One など)
+        left, top, right, bottom = math.floor(left), math.floor(top), math.ceil(right), math.ceil(bottom)
         im = Image.new("RGBA", (max(1, right - left), max(1, bottom - top)), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((-left, -top), layer["text"], **args)
         dx, dy = left, top
+    elif kind == "rect" and layer.get("shape", "rect") != "rect":
+        im, dx, dy = shape_pixels(layer), 0, 0
     elif kind == "rect":
         w, h = round(layer["width"]), round(layer["height"])
         im = Image.new("RGBA", (w + 1, h + 1), (0, 0, 0, 0))
-        ImageDraw.Draw(im).rectangle((0, 0, w, h), outline=layer["color"], width=round(layer["strokeWidth"]))
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, w, h), radius=round(layer.get("radius", 0)),
+                                             fill=layer.get("fill"), outline=layer["color"], width=round(layer["strokeWidth"]))
         dx = dy = 0
     elif kind == "image":
         im, dx, dy = image_pixels(layer), 0, 0
@@ -530,7 +605,7 @@ def background_preview(bg):
     with tempfile.TemporaryDirectory() as t:
         frame = pathlib.Path(t) / "frame.png"
         frame_at(src, bg["time"], frame)
-        im = background(frame)
+        im = Image.new("RGB", CANVAS, bg["color"]) if "color" in bg else background(frame)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=90)
     return buf.getvalue()
@@ -557,13 +632,13 @@ def _engine(path, data=None, content_type=None, timeout=120):
 
 
 def voicevox_status():
-    """VOICEVOX が動いていれば {"ok": True, "version"}、なければ理由と直し方。"""
+    """音声エンジン (AivisSpeech) が動いていれば {"ok": True, "version"}、なければ理由と直し方。"""
     try:
         version = json.loads(_engine("/version", timeout=3))
         return {"ok": True, "version": version}
     except (urllib.error.URLError, OSError, ValueError) as e:
-        return {"ok": False, "message": f"VOICEVOX ({ENGINE}) に接続できません: {getattr(e, 'reason', e)}",
-                "hint": "VOICEVOX を起動して、エンジンが立ち上がってから、もう一度書き出してください"}
+        return {"ok": False, "message": f"AivisSpeech ({ENGINE}) に接続できません: {getattr(e, 'reason', e)}",
+                "hint": "AivisSpeech Engine を起動 (~/.aivisspeech/engine/Linux-x64/run --host 127.0.0.1 --port 10101) して、立ち上がってから、もう一度書き出してください"}
 
 
 def next_output(name):
@@ -605,17 +680,74 @@ def _box(layer):
     return layer["x"], layer["y"], layer["x"] + layer["width"], layer["y"] + layer["height"]
 
 
-def _scene_video(tmp, index, scene, progress):
-    """1 シーンを mp4 にする。v12 の scene() と同じ ffmpeg の組み立て方。"""
+# 口パク・目パチ。口は発声中だけ 1/12 秒ごとに開閉する(約 6 回/秒。音素は推定しない。longform/full_preview.py と同じ考え方)
+MOUTH_FLAP_HZ = 12
+MOUTH_RMS = 220
+BLINK_FIRST, BLINK_EVERY, BLINK_LENGTH = 1.2, 3.4, 0.13
+
+
+def _wav_samples(data):
+    with wave.open(io.BytesIO(data)) as w:
+        if w.getsampwidth() != 2:
+            raise ExportError("台詞の音声が 16 ビットではありません", "AivisSpeech の出力形式を確かめてください")
+        rate, channels = w.getframerate(), w.getnchannels()
+        samples = array.array("h", w.readframes(w.getnframes()))
+    if sys.byteorder != "little":
+        samples.byteswap()
+    return samples, rate, channels
+
+
+def face_windows(voices, total):
+    """台詞の音声 [(話し始めの秒, wav のバイト列)] から、口を開ける時間帯と目パチの時間帯を、動画全体の秒で返す。"""
+    open_frames, speaking = set(), []
+    for start, data in voices:
+        samples, rate, channels = _wav_samples(data)
+        duration = len(samples) / (rate * channels)
+        speaking.append((start, start + duration))
+        for k in range(math.ceil(start * FPS), math.floor((start + duration) * FPS) + 1):
+            t = k / FPS
+            a = max(0, int((t - start) * rate) * channels)
+            b = min(len(samples), a + int(rate * .035) * channels)
+            if b <= a or int(t * MOUTH_FLAP_HZ) % 2:
+                continue
+            if math.sqrt(sum(v * v for v in samples[a:b]) / (b - a)) > MOUTH_RMS:
+                open_frames.add(k)
+    mouth = []
+    for k in sorted(open_frames):  # 続いたコマを 1 つの時間帯にまとめる
+        if mouth and abs(mouth[-1][1] - k / FPS) < 1e-6:
+            mouth[-1][1] = (k + 1) / FPS
+        else:
+            mouth.append([k / FPS, (k + 1) / FPS])
+    blink, t = [], BLINK_FIRST
+    while t + BLINK_LENGTH < total:  # 話している間はまばたきしない
+        if not any(a - .2 < t + BLINK_LENGTH and t < b + .2 for a, b in speaking):
+            blink.append([t, t + BLINK_LENGTH])
+        t += BLINK_EVERY
+    return {"open": mouth, "blink": blink}
+
+
+def _enable(windows, offset, seconds):
+    """動画全体の秒の時間帯を、シーンの中の秒にして ffmpeg の enable の式にする。シーンに無ければ None。"""
+    parts = [(max(0, a - offset), min(seconds, b - offset)) for a, b in windows if b > offset and a < offset + seconds]
+    return "+".join(f"between(t,{a:.3f},{b - .001:.3f})" for a, b in parts if b > a) or None
+
+
+def _scene_video(tmp, index, scene, progress, face=None, offset=0):
+    """1 シーンを mp4 にする。v12 の scene() と同じ ffmpeg の組み立て方。
+
+    face は face_windows() の結果。talk のキャラは、口を開ける時間帯と目パチの時間帯に別の絵を重ねる。
+    offset はこのシーンの始まりの秒(動画全体)。
+    """
     sid, seconds = scene["id"], scene["duration"]
     progress(f"シーン「{SCENES[index][1]}」の背景を描いています")
     frame = tmp / f"{sid}-frame.png"
     frame_at(resolve(scene["background"]["src"], "video"), scene["background"]["time"], frame)
-    base = background(frame)
+    base = Image.new("RGB", CANVAS, scene["background"]["color"]) if "color" in scene["background"] else background(frame)
     groups = _groups(scene["layers"])
     inputs, filters, still = ["-loop", "1", "-i", tmp / f"{sid}.png"], [], base.convert("RGBA")
     current, n, audio, dynamic_boxes = "0:v", 1, None, []
     for gi, (kind, item) in enumerate(groups):
+        extra = []  # 同じ位置に、時間帯を限って重ねる絵 [(画像, enable の式)]
         if kind == "static" and gi == 0:
             for layer in item:
                 draw_static(base, layer)
@@ -635,24 +767,37 @@ def _scene_video(tmp, index, scene, progress):
             layer = item
             c = layer["crop"]
             inputs += ["-ss", layer["start"], "-t", seconds, "-i", resolve(layer["src"], "video")]
-            filters.append(f"[{n}:v]crop={round(c['width'])}:{round(c['height'])}:{round(c['x'])}:{round(c['y'])},"
+            filters.append(f"[{n}:v]setpts=PTS-STARTPTS,crop={round(c['width'])}:{round(c['height'])}:{round(c['x'])}:{round(c['y'])},"
                            f"scale={round(layer['width'])}:{round(layer['height'])}:flags=neighbor[g{n}]")
             if audio is None:
-                audio = f"[{n}:a]volume={GAME_VOLUME}[a]"
+                audio = f"[{n}:a]volume={layer.get('volume', GAME_VOLUME)}[a]"
             overlay, position = f"[g{n}]", f"{round(layer['x'])}:{round(layer['y'])}"
             dynamic_boxes.append(_box(layer))
         else:
             layer = item
+            talk = layer.get("talk", False) and face is not None
             sprite = tmp / f"{sid}-sprite{n}.png"
-            character_pixels(layer).save(sprite)
+            # 口パクのキャラは、口を閉じた絵を土台にする(話していない時の顔)
+            character_pixels(layer, "closed" if talk else None).save(sprite)
             inputs += ["-loop", "1", "-framerate", FPS, "-t", seconds, "-i", sprite]
             y = round(layer["y"])
             amp = layer.get("bobAmplitude", 4)
             y_expr = f"'{y}+{amp:g}*sin(2*PI*t*{BOB_HZ})'" if layer.get("bob", True) and amp else str(y)
             overlay, position = f"[{n}:v]", f"{round(layer['x'])}:{y_expr}"
             dynamic_boxes.append(_box(layer))
+            if talk:
+                for state in ("open", "blink"):
+                    expr = _enable(face[state], offset, seconds)
+                    if expr:
+                        path = tmp / f"{sid}-sprite{n}-{state}.png"
+                        character_pixels(layer, state).save(path)
+                        extra.append((path, expr))
         filters.append(f"[{current}]{overlay}overlay={position}:shortest=1[s{n}]")
         current, n = f"s{n}", n + 1
+        for path, expr in extra:
+            inputs += ["-loop", "1", "-framerate", FPS, "-t", seconds, "-i", path]
+            filters.append(f"[{current}][{n}:v]overlay={position}:shortest=1:enable='{expr}'[s{n}]")
+            current, n = f"s{n}", n + 1
     base.save(tmp / f"{sid}.png")
     if current == "0:v":
         filters.append("[0:v]null[v]")
@@ -676,38 +821,50 @@ _voice_cache = {}
 _voice_lock = threading.Lock()
 
 
-def synthesize(text):
-    """台詞 1 つを VOICEVOX で作る。(wav のバイト列, 秒)。同じ台詞は作り直さない。"""
+# AivisSpeech は「1-1」のハイフンを引き算と読む(イチ マイナス イチ)。ステージ番号は「1の1」と読ませる。
+STAGE_NUMBER = re.compile(r"(?<![\d.\-−‐–])(\d{1,2})[-−‐–](\d{1,2})(?![\d.\-−‐–])")
+
+
+def speech_text(text):
+    """読み上げ用の文。字幕・台本の文字は変えず、エンジンに渡す文だけを直す。"""
+    # 「その上」は「ソノカミ」と読まれる(2026-11-18、アカネの通常尺)。
+    return STAGE_NUMBER.sub(r"\1の\2", text).replace("その上", "そのうえ")
+
+
+def synthesize(text, profile="mitsuba"):
+    """台詞 1 つを AivisSpeech で作る。(wav のバイト列, 秒)。同じ台詞は作り直さない。"""
+    settings = VOICE_PROFILES[profile]
+    key = (profile, text)
     with _voice_lock:
-        if text in _voice_cache:
-            return _voice_cache[text]
+        if key in _voice_cache:
+            return _voice_cache[key]
     try:
-        params = urllib.parse.urlencode({"text": text, "speaker": VOICE["speaker"]})
+        params = urllib.parse.urlencode({"text": speech_text(text), "speaker": settings["speaker"]})
         query = json.loads(_engine(f"/audio_query?{params}", b""))
-        query["speedScale"] = VOICE["speedScale"]
-        query["intonationScale"] = VOICE["intonationScale"]
-        wav = _engine(f"/synthesis?speaker={VOICE['speaker']}", json.dumps(query).encode(), "application/json")
+        for field in ("speedScale", "intonationScale", "pitchScale", "tempoDynamicsScale"):
+            query[field] = settings[field]
+        wav = _engine(f"/synthesis?speaker={settings['speaker']}", json.dumps(query).encode(), "application/json")
         with wave.open(io.BytesIO(wav)) as w:
             seconds = w.getnframes() / w.getframerate()
     except (urllib.error.URLError, OSError, ValueError, wave.Error, EOFError) as e:
-        raise ExportError(f"VOICEVOX で音声を作れませんでした: {getattr(e, 'reason', e)}",
-                          "VOICEVOX が起動しているか、話者「春歌ナナ」(54) が使えるかを確かめてください")
+        raise ExportError(f"AivisSpeech で音声を作れませんでした: {getattr(e, 'reason', e)}",
+                          "AivisSpeech が起動しているか、選択した話者が使えるかを確かめてください")
     with _voice_lock:
         if len(_voice_cache) > 200:
             _voice_cache.clear()
-        _voice_cache[text] = (wav, seconds)
+        _voice_cache[key] = (wav, seconds)
     return wav, seconds
 
 
-def voice_timing(lines, total, progress=lambda message: None):
-    """台詞ごとの長さと終わりの時刻、重なりや尺からのはみ出し。VOICEVOX が要る。
+def voice_timing(lines, total, progress=lambda message: None, profile="mitsuba"):
+    """台詞ごとの長さと終わりの時刻、重なりや尺からのはみ出し。AivisSpeech が要る。
 
     返すのは ([{"start", "text", "duration", "end"}], [問題の文])。
     """
     timed, problems = [], []
     for i, line in enumerate(lines):
-        progress(f"VOICEVOX で台詞 {i + 1}/{len(lines)} を作っています")
-        _wav, seconds = synthesize(line["text"])
+        progress(f"AivisSpeech で台詞 {i + 1}/{len(lines)} を作っています")
+        _wav, seconds = synthesize(line["text"], profile)
         timed.append({"start": line["start"], "text": line["text"], "duration": seconds, "end": line["start"] + seconds})
     for i, line in enumerate(timed):
         if i + 1 < len(timed) and line["end"] > timed[i + 1]["start"]:
@@ -720,15 +877,15 @@ def voice_timing(lines, total, progress=lambda message: None):
     return timed, problems
 
 
-def _voices(tmp, lines, total, progress):
-    timed, problems = voice_timing(lines, total, progress)
+def _voices(tmp, lines, total, progress, profile="mitsuba"):
+    timed, problems = voice_timing(lines, total, progress, profile)
     if problems:
         raise ExportError("台詞が重なるか、尺からはみ出します: " + " / ".join(problems),
                           "台詞を短くするか、話し始めの時刻をずらしてください")
     voices = []
     for i, line in enumerate(timed):
         voice = tmp / f"voice{i}.wav"
-        voice.write_bytes(synthesize(line["text"])[0])
+        voice.write_bytes(synthesize(line["text"], profile)[0])
         voices.append(voice)
     return voices
 
@@ -748,11 +905,12 @@ def verify(path, project, outro_still=None, outro_boxes=()):
     size = (video.get("width"), video.get("height"))
     checks.append({"name": "解像度", "ok": size == CANVAS, "detail": f"{size[0]}×{size[1]}"})
     outro = project["scenes"][-1]
-    credits = [l for l in outro["layers"] if l.get("type") == "text" and CREDIT_TEXT in l.get("text", "")
+    expected_credit = credit_text(project)
+    credits = [l for l in outro["layers"] if l.get("type") == "text" and expected_credit in l.get("text", "")
                and l.get("visible", True)]
     if not credits:
         checks.append({"name": "クレジット", "ok": False,
-                       "detail": f"アウトロに「{CREDIT_TEXT}」の見えるテキストがありません"})
+                       "detail": f"アウトロに「{expected_credit}」の見えるテキストがありません"})
     else:
         box = [round(v) for v in _box(credits[0])]
         inside = box[0] >= 0 and box[1] >= 0 and box[2] <= CANVAS[0] and box[3] <= CANVAS[1]
@@ -799,12 +957,21 @@ def export(project, progress=lambda message, fraction=None: None):
 
     with tempfile.TemporaryDirectory(prefix="promo-editor-") as t:
         tmp = pathlib.Path(t)
+
+        def voice_step(message):
+            step(message)
+            advance()
+        # 口パクの時間帯を決めるため、声を先に作る
+        voices = _voices(tmp, lines, total, voice_step, voice_profile(project))
+        face = face_windows([(line["start"], v.read_bytes()) for line, v in zip(lines, voices)], total)
         parts = []
         outro_still, outro_boxes = None, []
+        offset = 0
         for i, scene in enumerate(project["scenes"]):
-            dest, still, boxes = _scene_video(tmp, i, scene, step)
+            dest, still, boxes = _scene_video(tmp, i, scene, step, face, offset)
             parts.append(dest)
             outro_still, outro_boxes = still, boxes
+            offset += scene["duration"]
             advance()
         step("シーンをつないでいます")
         listfile = tmp / "list.txt"
@@ -812,11 +979,6 @@ def export(project, progress=lambda message, fraction=None: None):
         joined = tmp / "joined.mp4"
         _ffmpeg("-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listfile, "-c", "copy", joined)
         advance()
-
-        def voice_step(message):
-            step(message)
-            advance()
-        voices = _voices(tmp, lines, total, voice_step)
         step("音声を重ねて仕上げています")
         inputs = ["-i", joined]
         filters, mix = [], ["[0:a]"]

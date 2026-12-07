@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -14,7 +13,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - ios/Runner/Info.plist の GADApplicationIdentifier
 /// - android/app/src/main/AndroidManifest.xml の com.google.android.gms.ads.APPLICATION_ID
 abstract final class AdsConfig {
-  static const enabled = true;
+  /// iOS で広告を出すか。iOS は有料アプリ (買い切り) にするので出さない。
+  /// 同意画面・トラッキング許可のダイアログも出さず、広告の SDK も初期化しない。
+  /// SDK はビルドに残るので、Info.plist の GADApplicationIdentifier は消さない (ないと SDK が例外で落ちることがある)。
+  static const iosEnabled = false;
+
+  /// Android で広告を出すか。Android は無料のまま広告で続ける。
+  static const androidEnabled = true;
+
+  /// [platform] で広告を出すか。iOS・Android 以外では出さない。
+  static bool enabledOn(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.iOS => iosEnabled,
+    TargetPlatform.android => androidEnabled,
+    _ => false,
+  };
 
   static const iosInterstitial = 'ca-app-pub-4435922675604695/2233314968';
   static const androidInterstitial = 'ca-app-pub-4435922675604695/7946499628';
@@ -383,40 +395,15 @@ class GoogleAdsSdk implements AdsSdk {
       await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
       PrivacyOptionsRequirementStatus.required;
 
-  /// AdMob の IDFA の説明メッセージ (UMP) 任せにすると、メッセージの設定や地域によっては
-  /// ダイアログが出ず、審査で指摘される (Guideline 2.1)。UMP がすでに聞いていれば、ここでは何も出ない。
+  /// トラッキング許可は聞かない。広告を出すのは Android だけで、Android にこのダイアログはない。
+  ///
+  /// iOS で広告を出し直すときは、app_tracking_transparency を依存に戻し、ここで (まだ聞いていなければ)
+  /// アプリが前面に出るのを待ってからダイアログを出す。AdMob の IDFA の説明メッセージ (UMP) 任せにすると、
+  /// メッセージの設定や地域によってはダイアログが出ず、審査で指摘される (Guideline 2.1)。
+  /// 前の実装は git の履歴 (v1.6.0 の lib/services/ads.dart) にある。
   @override
   Future<void> requestTracking() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) return;
-    try {
-      if (await AppTrackingTransparency.trackingAuthorizationStatus !=
-          TrackingStatus.notDetermined) {
-        return;
-      }
-      // アプリがアクティブでないとダイアログが出ずに終わるので、前面に出るのを待つ。
-      // 同意画面を閉じた直後もしばらくアクティブでないことがあるので、少し間をあける
-      await _untilResumed();
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      await AppTrackingTransparency.requestTrackingAuthorization();
-    } on PlatformException catch (e) {
-      debugPrint('tracking authorization failed: ${e.message}');
-    }
-  }
-
-  Future<void> _untilResumed() {
-    final binding = WidgetsBinding.instance;
-    if (binding.lifecycleState == AppLifecycleState.resumed) {
-      return Future.value();
-    }
-    final done = Completer<void>();
-    late final AppLifecycleListener listener;
-    listener = AppLifecycleListener(
-      onResume: () {
-        listener.dispose();
-        done.complete();
-      },
-    );
-    return done.future;
+    assert(!AdsConfig.iosEnabled, 'iOS で広告を出すなら、トラッキング許可を聞く処理を戻す');
   }
 
   @override
@@ -484,10 +471,9 @@ class _GoogleInterstitial implements LoadedInterstitial {
 final adsProvider = Provider<AdsService>((ref) => DisabledAds());
 
 AdsService createAdsService(SharedPreferences prefs) {
-  final mobile =
-      defaultTargetPlatform == TargetPlatform.iOS ||
-      defaultTargetPlatform == TargetPlatform.android;
-  if (!AdsConfig.enabled || kIsWeb || !mobile) return DisabledAds();
+  if (kIsWeb || !AdsConfig.enabledOn(defaultTargetPlatform)) {
+    return DisabledAds();
+  }
   // デバッグビルドでは猶予を外し、すぐに広告を確かめられるようにする
   return AdMobAds(InterstitialPolicy(prefs, freeResults: kDebugMode ? 0 : 3));
 }
