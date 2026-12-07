@@ -14,7 +14,7 @@ Oct 4, 2026 · @watsuwo
 | 技術 | Flutter(描画は CustomPainter)+ Riverpod(アプリ層の状態)+ flutter_soloud(音)+ games_services(ランキング)+ shared_preferences(保存) |
 | ゲームモード | **エンドレス**(現行のアーケード: 60ラウンド + ループ)と、**ステージモード**(新規: チャプター制) |
 | オンライン | 初回リリースでは **ランキング**(Game Center / Google Play Games)のみ。クラウドセーブや課金は後から足せる構造にしておく |
-| 収益化 | **広告のみ**(AdMob)。課金は入れない。まずはインタースティシャルだけで、結果画面からタイトル・ステージ選択へ戻るときに、頻度を制限して出す(9.3)。リワード広告と、その報酬にするボス練習モードは次の段階で作る |
+| 収益化 | **iOS は有料(買い切り)**で、広告もアプリ内課金もない。**Android は無料で広告のみ**(AdMob)。インタースティシャルだけで、結果画面からタイトル・ステージ選択へ戻るときに、頻度を制限して出す(9.3)。リワード広告と、その報酬にするボス練習モードは次の段階で作る |
 | 仕様の正 | 現在の実装。明らかな不具合だけを design.md の記載どおりに直す |
 
 ## 2. 現状の実装(移植の対象)
@@ -385,12 +385,12 @@ flutter build appbundle     # Android (要: key.properties、第9章)
    | `com.watsuwo.parrybreak.stages_total` | 全ステージの最高スコアの合計 | ステージ: 合計スコア / Stages: Total Score |
 
 4. **ビルドとアップロード**: `cd app && flutter build ipa --release`。できた `build/ios/archive/Runner.xcarchive` を Xcode の Organizer で開き、Distribute App → App Store Connect でアップロードする。これは最初の公開の手順。2回目以降は CI(`release.yml`)がビルドしてアップロードし、ビルド番号には `release.yml の実行番号 + 100` を付ける([release-flow.md](release-flow.md) 第1章)。`pubspec.yaml` の `+` の後ろは手元のビルド用で、ストアには使わない。
-5. **TestFlight**: 実機で、操作感・判定・音・振動・Game Center(サインイン、スコアの送信、ランキング画面)を確かめる。トラッキング許可のダイアログは最初の起動で、同意の画面のあとに出る(アプリが `app_tracking_transparency` で直接聞く)。広告は結果画面を3回見るまで出ない(9.3)。
-6. **審査に出す**: [app-store.md](app-store.md) の内容(App のプライバシーでの広告の申告を含む)を入力し、スクリーンショットを載せて提出する。
+5. **TestFlight**: 実機で、操作感・判定・音・振動・Game Center(サインイン、スコアの送信、ランキング画面)を確かめる。iOS は広告を出さないので、トラッキング許可のダイアログも同意の画面も出ず、広告も出ない(9.3)。
+6. **審査に出す**: [app-store.md](app-store.md) の内容(App のプライバシーは「データの収集なし」)を入力し、スクリーンショットを載せて提出する。
 
 ### 9.3 広告の設定
 
-広告の処理は `lib/services/ads.dart` にある。
+広告の処理は `lib/services/ads.dart` にある。**広告を出すのは Android だけ**。iOS は有料(買い切り)にしたので出さない(`AdsConfig.iosEnabled` が `false`。`createAdsService` が `DisabledAds` を返し、同意の画面・トラッキング許可のダイアログも出さず、SDK も初期化しない)。以下の頻度の制限・読み込みは Android の話。
 
 **出すタイミング**: 結果画面の TITLE / STAGE SELECT で戻るときだけ出す。RETRY・NEXT STAGE・ポーズ中のメニュー・プレイ中には出さない。デバッグモードのプレイの後にも出さない。
 
@@ -398,7 +398,7 @@ flutter build appbundle     # Android (要: key.properties、第9章)
 
 | 制限 | 値 |
 | --- | --- |
-| 遊び始めの猶予 | 結果画面を3回見るまで。この間は広告を出さない(読み込みもしない)。4回目の結果画面から戻るときから出せる。デバッグモードのプレイは数えない。同意の画面(ATT・EU の同意)は猶予に関係なく最初の起動で出す。審査でトラッキング許可のダイアログを確かめられるようにするため。デバッグビルドでは猶予なし(最初の結果画面から出せる) |
+| 遊び始めの猶予 | 結果画面を3回見るまで。この間は広告を出さない(読み込みもしない)。4回目の結果画面から戻るときから出せる。デバッグモードのプレイは数えない。同意の画面(EU の同意)は猶予に関係なく最初の起動で出す(iOS で広告を出していたころは、審査でトラッキング許可のダイアログを確かめられるようにするためでもあった)。デバッグビルドでは猶予なし(最初の結果画面から出せる) |
 | 前回からの間隔 | 3分以上 |
 | 1日の上限 | 8回 |
 
@@ -421,7 +421,7 @@ flutter build appbundle     # Android (要: key.properties、第9章)
 4. `Info.plist` の `SKAdNetworkItems` に、Google が公開している一覧を入れる(いまは Google のものだけ)。`NSUserTrackingUsageDescription` の日本語は `ios/Runner/ja.lproj/InfoPlist.strings` にある。
 5. App Store Connect の「App のプライバシー」と、Google Play の「データ セーフティ」に広告の利用を書く。
 
-広告を止めるときは `AdsConfig.enabled` を `false` にする。
+広告を止めるときは `AdsConfig.androidEnabled` / `AdsConfig.iosEnabled` を `false` にする。iOS で出し直すときに戻すもの(`Info.plist` のトラッキング許可の説明・`SKAdNetworkItems`、App のプライバシーの申告)は [app-store.md](app-store.md) の「App のプライバシー」にある。
 
 ### 9.4 Android
 

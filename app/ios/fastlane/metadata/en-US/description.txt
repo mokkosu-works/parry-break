@@ -26,4 +26,4 @@ Drop the ball or let the blocks reach the dead line and it's over. The results s
 - Calibrate the timing offset to your device, and see whether each parry was early or late
 - Reduce flashing and screen shake in Settings
 - Game Center leaderboards
-- Ads never interrupt a run. No in-app purchases
+- No ads and no in-app purchases

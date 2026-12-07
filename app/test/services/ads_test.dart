@@ -92,6 +92,27 @@ void main() {
     expect(p.due, isTrue);
   });
 
+  group('createAdsService', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('iOS では広告を出さない (有料アプリ)', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(AdsConfig.enabledOn(TargetPlatform.iOS), isFalse);
+      expect(createAdsService(prefs), isA<DisabledAds>());
+    });
+
+    test('Android では広告を出す', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(AdsConfig.enabledOn(TargetPlatform.android), isTrue);
+      expect(createAdsService(prefs), isA<AdMobAds>());
+    });
+
+    test('iOS・Android 以外では出さない', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      expect(createAdsService(prefs), isA<DisabledAds>());
+    });
+  });
+
   group('AdMobAds', () {
     late FakeSdk sdk;
     late List<(Duration, void Function())> timers;
