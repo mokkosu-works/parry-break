@@ -1,2 +1,1 @@
-/* トラッキング許可のダイアログの説明 (NSUserTrackingUsageDescription の日本語) */
-"NSUserTrackingUsageDescription" = "あなたの興味に合った広告を表示するために使用します。";
+/* Info.plist の文言の日本語。iOS は広告を出さず、トラッキング許可も聞かないので、いまは何もない */

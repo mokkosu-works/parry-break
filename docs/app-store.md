@@ -11,11 +11,11 @@ App Store Connect に入力する内容。名前・説明文・キーワード�
 | SKU | `parrybreak` |
 | プライマリ言語 | 日本語(英語のローカリゼーションも追加する) |
 | カテゴリ | ゲーム(サブカテゴリ: アクション、アーケード) |
-| 価格 | 無料 |
+| 価格 | 有料(買い切り)。広告もアプリ内課金もない。価格は App Store Connect の「価格および配信状況」で決める(基準の国は日本)。Android は無料・広告ありのまま([play-store.md](play-store.md)) |
 | 著作権 | 2026 watsuwo |
 | プライバシーポリシー URL | https://watsuwo.github.io/parry-break/privacy |
 | サポート URL | https://watsuwo.github.io/parry-break/support |
-| マーケティング URL | https://watsuwo.github.io/ (AdMob はここに書いたサイトの直下の `app-ads.txt` を見て、アプリを確認する) |
+| マーケティング URL | https://watsuwo.github.io/ (AdMob はここに書いたサイトの直下の `app-ads.txt` を見て、アプリを確認する。iOS は広告を出さないが、Android と同じサイトなので変えない) |
 
 ## 名前・説明文・キーワードなど(fastlane の metadata が正)
 
@@ -104,7 +104,11 @@ SHOT_DIR=build/store_screenshots/ja/iphone flutter drive -d <デバイス ID> --
 
 ## App のプライバシー
 
-開発者自身は何も集めないが、広告(Google AdMob)と同意画面(UMP)の SDK がデータを集めるため、「データの収集なし」は選べない。下の表は、ビルドに入っている両 SDK のプライバシーマニフェスト(`GoogleMobileAds.framework` と `UserMessagingPlatform.framework` の `PrivacyInfo.xcprivacy`)をまとめたもの。SDK を更新したら、マニフェストを見直して表も直す。
+**「データの収集なし」** と答える。iOS は有料アプリにして広告を出さない(`app/lib/services/ads.dart` の `AdsConfig.iosEnabled` が `false`)。同意画面(UMP)もトラッキング許可のダイアログも出さず、広告の SDK を初期化しないので、データは集まらない。開発者自身も何も集めない。ランキングは Apple の Game Center が扱うため、申告に含めない。
+
+広告の SDK(`google_mobile_ads`)は Android と共通の依存なので、iOS のビルドにも入ったまま残る。そのため `Info.plist` の `GADApplicationIdentifier` は消さない。トラッキング許可のプラグイン(`app_tracking_transparency`)は依存から外し、`Info.plist` のトラッキング許可の説明(`NSUserTrackingUsageDescription`)と `SKAdNetworkItems` も消した(プラグインを残したまま説明だけを消すと、アップロードで ITMS-90683 の警告が出るため)。
+
+iOS で広告を出し直すときは、`AdsConfig.iosEnabled` を `true` にし、`app_tracking_transparency` を依存に戻して `GoogleAdsSdk.requestTracking` でダイアログを出すようにし(v1.6.0 の実装を戻す)、`Info.plist` の `NSUserTrackingUsageDescription`・`SKAdNetworkItems` と `ios/Runner/ja.lproj/InfoPlist.strings` の日本語を戻し、下の表のとおりに申告し直す。表は、広告(Google AdMob)と同意画面(UMP)の SDK のプライバシーマニフェスト(`GoogleMobileAds.framework` と `UserMessagingPlatform.framework` の `PrivacyInfo.xcprivacy`)をまとめたもの。
 
 | データの種類 | 用途 | ユーザーに関連付け | トラッキング |
 | --- | --- | --- | --- |
@@ -116,24 +120,24 @@ SHOT_DIR=build/store_screenshots/ja/iphone flutter drive -d <デバイス ID> --
 | 診断 → パフォーマンスデータ | 他社の広告、デベロッパの広告、分析、App の機能 | いいえ | いいえ |
 | 診断 → その他の診断データ | 他社の広告、デベロッパの広告、分析 | いいえ | いいえ |
 
-`Info.plist` に `NSUserTrackingUsageDescription` があるので、デバイス ID の「トラッキング」を「はい」にしないと提出できない。ランキングは Apple の Game Center が扱うため、申告に含めない。
+広告を出すときは `Info.plist` に `NSUserTrackingUsageDescription` があるので、デバイス ID の「トラッキング」を「はい」にしないと提出できない。
 
 ## 年齢制限
 
-内容に関する質問(暴力など)にはすべて「なし」と答える(抽象的なブロックや弾を壊すだけで、人や生き物への暴力はない)。機能の質問では「広告」を「あり」にする。ユーザー生成コンテンツ・メッセージ・課金はない。結果は 4+ になる見込み。プライバシーポリシーで13歳未満を対象にしないと書いているため、「キッズ」カテゴリは選ばない。
+内容に関する質問(暴力など)にはすべて「なし」と答える(抽象的なブロックや弾を壊すだけで、人や生き物への暴力はない)。機能の質問では「広告」を「なし」にする(iOS は広告を出さない)。ユーザー生成コンテンツ・メッセージ・アプリ内課金はない。結果は 4+ になる見込み。プライバシーポリシーで13歳未満を対象にしないと書いているため、「キッズ」カテゴリは選ばない。
 
 ## 審査メモ(App Review への情報)
 
-App Store Connect の「App Review に関する情報」のメモに、人が下の英文を貼る(`promote` では送られない)。広告の出し方(`app/lib/services/ads.dart` の `InterstitialPolicy`)や操作方法(`app/lib/services/settings.dart` の `ControlScheme`)を変えたら、この文も実装に合わせて直し、貼り直す。
+App Store Connect の「App Review に関する情報」のメモに、人が下の英文を貼る(`promote` では送られない)。広告の有無(`app/lib/services/ads.dart` の `AdsConfig.iosEnabled`)や操作方法(`app/lib/services/settings.dart` の `ControlScheme`)を変えたら、この文も実装に合わせて直し、貼り直す。
 
 ```
 No account or login is required. Game Center is used only for leaderboards; the game is fully playable without signing in.
 
 The game is landscape only. By default, drag on the left half of the screen to move the paddle, and tap the right half to launch the ball and parry. In Settings > CONTROLS, the controls can be switched to a rail (horizontal or vertical) on the left that moves the paddle, with a PARRY button on the right that launches the ball and parries. Chapter 1 of Stage mode is a tutorial.
 
-The app shows interstitial ads (Google AdMob) only when the player returns from the results screen to the title or stage select, never during play. On the first launch, shortly after the title screen is shown, the app shows the GDPR consent form (EEA/UK only) and then the App Tracking Transparency prompt. The ATT prompt appears before the ad SDK is initialized, so no tracking data is collected before the user responds. A screen recording of this flow on a physical device is attached. Ads themselves are not shown until the player has seen the results screen three times. From the fourth results screen on, an ad can be shown when returning to the title or stage select (at least 3 minutes apart, and at most 8 times a day); choosing RETRY or NEXT STAGE never shows an ad. To see an ad: finish four rounds in Endless or Stage mode (a game over is fine), and on the fourth results screen tap TITLE. If a review request appears instead (after clearing a stage with all three stars), dismiss it and finish one more round. Tracking permission can be changed in the iOS Settings app; in regions that require consent (EEA/UK), an "Ad privacy settings" item also appears in the app's Settings.
+The iOS version is a paid app with no ads and no in-app purchases. It does not track users, so it does not show the App Tracking Transparency prompt or a consent form. The Google Mobile Ads SDK is still linked because the Android version shares the same code, but it is never initialized on iOS and no ad requests are made.
 
-There is a hidden debug mode for development (tap "VER" at the bottom right of the title screen three times). It unlocks all stages, and scores in this mode are not saved or submitted to leaderboards. Ads are not shown and results are not counted toward the ad grace period while it is on, so turn it off before checking ads. It can be turned off in Settings.
+There is a hidden debug mode for development (tap "VER" at the bottom right of the title screen three times). It unlocks all stages, and scores in this mode are not saved or submitted to leaderboards. It can be turned off in Settings.
 ```
 
 ## 輸出コンプライアンス
