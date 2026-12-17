@@ -1,7 +1,9 @@
 # 毎朝、Claude がゲームの改善案を 1 つ考えて Issue にし (ラベル auto)、そのまま implement.yml で実装して dev 向けの PR を作る。
-# 何を作るかの決め方は .claude/skills/daily-idea/SKILL.md。人は PR を見て Approve する (マージの条件は今までどおり)。
-# 要らない案は PR を閉じる (次からその方向の案は出さない)。
-# レビュー待ちの Claude の PR (claude/issue-*) が MAX_OPEN 件以上あれば、その日は休む。
+# 何を作るかの決め方は .claude/skills/daily-idea/SKILL.md。
+# できた PR は人の Approve を待たず、チェックと Claude のレビューが通れば dev にマージされる (.github/scripts/merge-if-approved.sh)。
+# 要らない変更は、dev に入ったあとで戻す。閉じた PR と同じ方向の案は、次から出さない。
+# まだ閉じていない auto の Issue (実装中・マージ待ち・実装に失敗したもの) が MAX_OPEN 件以上あれば、その日は休む。
+# Issue は PR が dev (既定のブランチ) にマージされると閉じる。
 # 止めたいときは Actions → daily → Disable workflow。すぐに 1 回動かすときは Run workflow。
 name: daily
 
@@ -32,17 +34,16 @@ jobs:
     env:
       MAX_OPEN: 2
     steps:
-      - name: レビュー待ちの PR がたまっていれば休む
+      - name: 片付いていない改善がたまっていれば休む
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base dev --state open --json headRefName \
-            -q '[.[] | select(.headRefName | startswith("claude/issue-"))] | length')
-          echo "レビュー待ちの Claude の PR: $open 件 (上限 $MAX_OPEN)"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label auto --state open --json number -q length)
+          echo "閉じていない auto の Issue: $open 件 (上限 $MAX_OPEN)"
           if [ "$open" -ge "$MAX_OPEN" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "レビュー待ちの PR が $open 件あるので、今日は休む" >> "$GITHUB_STEP_SUMMARY"
+            echo "閉じていない auto の Issue が $open 件あるので、今日は休む (PR が止まっているか、実装に失敗している)" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi

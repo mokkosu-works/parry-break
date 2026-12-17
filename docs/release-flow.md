@@ -2,6 +2,8 @@
 
 iOS / Android のストアへ、小さな更新を続けて出すための運用を定める。人が判断する場面を **4つ**(`dev` 向けの PR の Approve、リリース PR のマージ、実機での確認、本番への昇格)に絞り、実装・テスト・レビューは CI と Claude に任せる。
 
+**自動運転(`daily.yml`・`weekly.yml`)**: 毎朝 Claude が改善案を考えて実装し、チェックと Claude のレビューが通れば Approve なしで `dev` に入る。毎週日曜の夜に、リリース PR の作成・`main` へのマージ・テスト配信・本番への提出までを人の手を介さずに行う。この 2 つが動いている間、上の 4 つの判断は CI と Claude のレビューに任せ、人は止まったとき(Issue にラベル `hold` が付く)と、出たあとに遊んでみて戻したいときだけ手を出す。止めるときは Actions で両方を Disable にする。
+
 ```
 Issue を書く ─▶ @claude とコメント ─▶ 🤖 実装・テスト・エミュレーターで確認 ─▶ 🤖 PR ─▶ ⚙️🤖 チェック・レビュー ─▶ 🧑 Approve ─▶ dev
 🤖 毎朝、改善案を Issue にする ─────────▶ (同じ)
@@ -44,7 +46,7 @@ hotfix/* ─PR (人がマージ)─▶ main
 `dev` 向けの PR は、次がすべてそろうと squash でマージされる(条件は `.github/scripts/merge-if-approved.sh`)。Approve とチェックのどちらが先に終わってもよい。
 
 - `pr.yml` の `check`(analyze・単体テスト)・`review`(Claude のレビュー)が成功している。`e2e`(Android エミュレーターでのスモークテスト)は `dev` 向けの PR では動かさない。Issue から作った PR は `implement.yml` で Claude がエミュレーターで確かめている。人が手元で作った `feature/*` / `fix/*` の PR は、作者が手元の端末で確かめる。エミュレーターで確かめたいときは、Actions → `pr` → Run workflow でそのブランチを選んで動かす
-- **人(OWNER / MEMBER / COLLABORATOR)が、いまの先頭のコミットを Approve している**。Approve のあとに push されたら(Claude が指摘を直したときなど)、Approve し直す
+- **人(OWNER / MEMBER / COLLABORATOR)が、いまの先頭のコミットを Approve している**。Approve のあとに push されたら(Claude が指摘を直したときなど)、Approve し直す。ただし、`daily.yml` が起票した Issue(ラベル `auto`)から Claude が作った PR は、Approve を待たない
 - 下書き(draft)ではなく、`hold` / `needs-fix` のラベルが付いていない
 
 Approve するときに見るもの: Claude のレビューの所見(最後のコメント)、PR の本文の「完了条件」「エミュレーターで確かめたこと」「確かめられなかったこと」、撮った画面(本文のリンク先の Artifacts)。コードを細かく読む必要はない。
@@ -79,7 +81,8 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | `claude.yml` | PR のコメントの `@claude` | Claude が依頼に応える(レビューの指摘の修正など)。Flutter を入れてあり、Claude が `flutter analyze` / `flutter test` を回してから PR のブランチに push できる。同じ PR への依頼は 1 つずつ動き、上限は 60 分 |
 | `release.yml` | `main` への push(手動実行も可) | バージョン名のタグがまだなければ、チェックのあと両 OS をビルドしてテスト配信し、タグと GitHub Release を作る |
 | `sync-dev.yml` | `main` への push | `main` を `dev` にマージする |
-| `promote.yml` | 手動実行 | テスト配信中のビルドを本番に出す(iOS は審査に提出、Android は全員に公開) |
+| `promote.yml` | 手動実行・`weekly.yml` から | テスト配信中のビルドを本番に出す(iOS は審査に提出、Android は全員に公開) |
+| `weekly.yml` | 毎週日曜 21:00(日本時間)・手動実行 | Claude が `release` スキルでリリースを用意し、リリース PR を出して `pr.yml` が通るのを待ち、merge commit で `main` にマージする。`release.yml` が終わったら `promote.yml` を動かす。`app/` に変更がない・`main` 向けの PR が開いている・人のストア作業が要る変更がある週は休む。止まったら Issue(ラベル `hold`)に書く。PR の作成とマージはシークレット `RELEASE_PAT` で行う(`GITHUB_TOKEN` では後のワークフローが動かないため) |
 
 `release.yml` は、リポジトリの変数 `IOS_RELEASE` / `ANDROID_RELEASE` が `true` の OS だけを動かす。準備ができていない OS は `true` にしない(第8章)。
 
@@ -134,12 +137,12 @@ App Store の名前・説明文・キーワード・URL などの掲載文は `a
 | 場面 | 仕組み | 内容 |
 | --- | --- | --- |
 | Issue の実装 | `implement.yml`(Issue に `@claude` とコメント)+ `.claude/skills/implement-issue/SKILL.md` | 実装・単体テスト・Android エミュレーターでの確認(スモークテストと、完了条件を確かめる `integration_test/<確かめる内容>_test.dart`、撮った画面を Claude が見る)をして、`dev` 向けの PR を作る。「先に聞いてほしい」項目が残っていれば、実装せずに Issue で質問する。手元でも `/implement-issue <番号>` で同じことができる |
-| 毎朝の自動の改善 | `daily.yml` + `.claude/skills/daily-idea/SKILL.md` | 新しいステージ・ブロック・機能・モード、手触りの磨き込みなどから、1 日で作り切れる案を 1 つ選び、テンプレートと同じ形で Issue を書く(「決めていないこと」はすべて「任せる」)。データの収集・広告・課金・ストアの設定・CI に触れる案、既存の遊びを難しくする案は出さない。Issue はすぐに `implement.yml` で実装され、人は PR を見て Approve するか閉じる。閉じた案と同じ方向の案は、次から出さない。止めるときは Actions → `daily` → Disable workflow |
+| 毎朝の自動の改善 | `daily.yml` + `.claude/skills/daily-idea/SKILL.md` | 新しいステージ・ブロック・機能・モード、手触りの磨き込みなどから、1 日で作り切れる案を 1 つ選び、テンプレートと同じ形で Issue を書く(「決めていないこと」はすべて「任せる」)。データの収集・広告・課金・ストアの設定・CI に触れる案、既存の遊びを難しくする案は出さない。Issue はすぐに `implement.yml` で実装され、PR はチェックと Claude のレビューが通れば Approve を待たずに `dev` に入る。要らない変更は `dev` で戻すか、マージ前なら PR を閉じる(閉じた案と同じ方向の案は、次から出さない)。下書きのまま、または `needs-fix` が残った PR が 2 件たまると、`daily.yml` は休む。そのときは PR を見て閉じるか直す止めるときは Actions → `daily` → Disable workflow |
 | PR のレビュー | `pr.yml`(`anthropics/claude-code-action`)+ `.claude/skills/pr-review/SKILL.md` | 不具合・テストの漏れ・設計書との食い違い・完了条件を満たしているかを見る。直すべき問題があれば `needs-fix` を付けて、マージを止める。観点と重さの基準はスキルに書く。手元でも `/pr-review <番号>` で同じレビューができる |
 | 指摘の自動修正 | `pr.yml` の `fix` + `.claude/skills/pr-fix/SKILL.md` | `needs-fix` が付いたら、`[要修正]` の指摘を 1 つずつ確かめる(コードを追う・落ちるテストを書く)。妥当なものだけ直してコミットし、ワークフローが `flutter analyze` / `flutter test` を通してから Claude の GitHub アプリのトークンで push する(再レビューが動く)。妥当でない・人の判断が要る指摘は、スレッドに理由を返して人に回す。続けて 2 回まで。`main` 向けの PR では動かない。手元でも `/pr-fix <番号>` で同じことができる |
 | PR での依頼 | `claude.yml`(PR に `@claude` を付けてコメント) | 指摘の修正、テストの実行など。Claude は `flutter analyze` / `flutter test` を回して確かめてから PR のブランチに push する(`@claude flutter test を回して` で結果だけを返させることもできる)。許すコマンドは `pr.yml` の `fix` に合わせ、ラベルの付け外し・マージはしない。エミュレーターはないので、画面での確認はできない。動いている間に同じ PR で `@claude` と書くと、終わるまで待つ(待てるのは 1 つで、さらに書くと前の待ちが取り消される) |
 | リリース準備 | `.claude/skills/release/SKILL.md`(`/release`) | 第3章の手順 4〜7。Claude Code(ターミナル・Web・アプリ)で実行する |
-| リリース準備の定期実行 | Claude Code のルーティン(claude.ai/code の Routines) | 例: 隔週の月曜に `/release` を実行する。前回のタグから出す価値のある変更がなければ何もしない |
+| 毎週のリリース | `weekly.yml` + `.claude/skills/release/SKILL.md`(「weekly.yml から呼ばれたとき」) | リリースの用意から本番への提出まで。人の実機での確認(第8章)はしないので、出たあとに遊んで気になれば、ホットフィックス(第7章)か次の週の変更で直す |
 | 審査の却下・CI の失敗 | Claude Code で依頼 | 却下理由やログを渡すと、原因を調べて修正の PR を作る |
 
 リリース準備を GitHub Actions ではなく Claude Code で動かすのは、Actions の `GITHUB_TOKEN` で作った PR では CI が動かないため。Claude Code ならユーザーとして PR を作るので、CI と Claude のレビューがそのまま動く。`implement.yml` は Actions の中で動くが、PR を `GITHUB_TOKEN` ではなく Claude の GitHub アプリのトークンで作る(作者は `claude[bot]`)ので、CI が動く。作者が自分でないので、Approve もできる。
@@ -183,6 +186,7 @@ TestFlight / Play の内部テストから入れて、次を確かめる(10分�
 | `MATCH_GIT_URL` / `MATCH_PASSWORD` / `MATCH_GIT_BASIC_AUTHORIZATION` | iOS の証明書の保管先(fastlane match) | 9.2 |
 | `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` | Android のアップロード鍵 | 9.3 |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Google Play Developer API のサービスアカウント | 9.3 |
+| `RELEASE_PAT` | `weekly.yml` がリリース PR を作ってマージするための、人の token | GitHub → Settings → Developer settings → Fine-grained tokens で、このリポジトリだけに Contents・Pull requests・Issues・Actions・Workflows の Read and write を付けて作る。期限が切れたら作り直して登録し直す |
 
 7. 同じ画面の Variables に、準備ができた OS から `IOS_RELEASE` / `ANDROID_RELEASE` を `true` で登録する。登録するまで `release.yml` はその OS をビルドしない。
 8. Settings → Actions → General → Workflow permissions は「Read repository contents and packages permissions」(読み取りのみ)にしてよい。どのワークフローも先頭で `GITHUB_TOKEN` を `contents: read` にし、書き込みが要るジョブ(`pr.yml` の `review` / `fix` / `merge`、`merge.yml`、`release.yml` の `publish`、`sync-dev.yml`、`implement.yml`、`claude.yml`)だけがジョブの `permissions` で広げているので、この設定に左右されない。ワークフローを足すときも、先頭に `permissions: contents: read` を書き、要るジョブだけで広げる。

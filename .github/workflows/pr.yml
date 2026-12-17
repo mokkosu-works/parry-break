@@ -223,6 +223,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: read # PR の元の Issue のラベル (auto) を読む
     steps:
       - uses: actions/checkout@v4
         with:
