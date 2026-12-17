@@ -20,6 +20,7 @@ import '../../services/records.dart';
 import '../../services/settings.dart';
 import '../help_screen.dart';
 import '../quest_panel.dart';
+import '../dex_screen.dart';
 import '../history_screen.dart';
 import '../settings_screen.dart';
 import '../difficulty_picker.dart';
@@ -189,6 +190,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
             );
           }
         }),
+      _MenuEntry('BLOCK DEX', () => push(const DexScreen())),
       _MenuEntry(
         'DAILY',
         () => push(const GameScreen(daily: true)),

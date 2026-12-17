@@ -167,4 +167,37 @@ void main() {
       expect(pressBefore(0.36), ParryGrade.just); // 0.355 秒に押した
     });
   });
+
+  // Issue #301: ブロック図鑑への通知
+  group('ブロック図鑑への通知', () {
+    test('ラウンドが始まると盤面のブロックの種類が渡り、壊すと撃破が渡る', () {
+      final seen = <String>{};
+      final defeated = <String>[];
+      var now = 0.0;
+      final c = GameController(
+        mode: const SingleRoundMode(['N#T...........']),
+        audio: SilentAudio(),
+        haptics: HapticsService()..enabled = false,
+        inputLag: 0,
+        timeSource: () => now,
+        onBlocksSeen: seen.addAll,
+        onBlockDefeated: defeated.add,
+      )..start();
+      for (var i = 0; i < 6; i++) {
+        now += 1 / 30;
+        c.tick();
+      }
+      expect(seen, {'N', '#', 'T'});
+      expect(defeated, isEmpty);
+      final n = c.world.blocks.firstWhere((b) => b.type == 'N');
+      c.world.destroyBlock(n, DestroyCause.ball);
+      c.world.deflect(c.world.blocks.firstWhere((b) => b.type == '#'));
+      for (var i = 0; i < 6; i++) {
+        now += 1 / 30;
+        c.tick();
+      }
+      expect(defeated, containsAll(['N', '#']));
+      expect(defeated, isNot(contains('T')));
+    });
+  });
 }

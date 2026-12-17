@@ -15,12 +15,15 @@ import 'package:parry_break/render/field_painter.dart';
 import 'package:parry_break/services/ads.dart';
 import 'package:parry_break/services/content.dart';
 import 'package:parry_break/services/daily.dart';
+import 'package:parry_break/render/palette.dart';
+import 'package:parry_break/services/dex.dart';
 import 'package:parry_break/services/history.dart';
 import 'package:parry_break/services/leaderboard.dart';
 import 'package:parry_break/services/records.dart';
 import 'package:parry_break/services/settings.dart';
 import 'package:parry_break/ui/calibration_screen.dart';
 import 'package:parry_break/ui/help_screen.dart';
+import 'package:parry_break/ui/dex_screen.dart';
 import 'package:parry_break/ui/history_screen.dart';
 import 'package:parry_break/ui/pixel_icons.dart';
 import 'package:parry_break/ui/settings_screen.dart';
@@ -1924,6 +1927,8 @@ void main() {
           'HOW TO PLAY',
           'SETTINGS',
           'RANKING',
+          // BLOCK DEX は最後。667x375 では入りきらず、メニューを送って開く (Issue #301)
+          if (size.height >= 393) 'BLOCK DEX',
           'DAILY',
           'PRACTICE',
         ]) {
@@ -1946,6 +1951,73 @@ void main() {
       },
     );
   }
+
+  // Issue #301: ブロック図鑑
+  group('ブロック図鑑', () {
+    Future<void> openDex(
+      WidgetTester tester, [
+      Map<String, Object> p = const {},
+    ]) async {
+      await _pumpApp(tester, prefs: p);
+      await _frames(tester, 2.4);
+      await tester.tap(find.text('BLOCK DEX'));
+      await _frames(tester, 0.5);
+      expect(find.byType(DexScreen), findsOneWidget);
+    }
+
+    testWidgets('保存データが空なら、14 枠すべてが ??? で、件数は 0/14', (tester) async {
+      await openDex(tester);
+      expect(find.text('???'), findsNWidgets(14));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('dex-count'))).data,
+        'FOUND 0/14 ・ BROKEN 0/14',
+      );
+      expect(find.text('NORMAL'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('見つけたブロックだけ名前が出て、壊したものに印、NEW は開き直すと消える', (tester) async {
+      await openDex(tester, {
+        'dex.v1': jsonEncode({
+          'version': 1,
+          'seen': ['N', 'T'],
+          'defeated': ['N'],
+          'viewed': ['T'],
+        }),
+      });
+      expect(find.text('NORMAL'), findsOneWidget);
+      expect(find.text('TURRET'), findsOneWidget);
+      expect(find.text('???'), findsNWidgets(12));
+      expect(find.byKey(const Key('dex-defeated-N')), findsOneWidget);
+      expect(find.byKey(const Key('dex-defeated-T')), findsNothing);
+      expect(find.byKey(const Key('dex-new-N')), findsOneWidget);
+      expect(find.byKey(const Key('dex-new-T')), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('dex-count'))).data,
+        'FOUND 2/14 ・ BROKEN 1/14',
+      );
+      // 戻ってもう一度開くと NEW は消えている
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is PixelIcon && w.glyph == PixelIcons.back,
+        ),
+      );
+      await _frames(tester, 0.5);
+      await tester.tap(find.text('BLOCK DEX'));
+      await _frames(tester, 0.5);
+      expect(find.byKey(const Key('dex-new-N')), findsNothing);
+      expect(find.text('NORMAL'), findsOneWidget);
+    });
+
+    testWidgets('全部見つけたら件数がメインカラーになる', (tester) async {
+      await openDex(tester, {
+        'dex.v1': jsonEncode({'version': 1, 'seen': dexBlockIds}),
+      });
+      final t = tester.widget<Text>(find.byKey(const Key('dex-count')));
+      expect(t.style!.color, Palette.main);
+      expect(t.data, 'FOUND 14/14 ・ BROKEN 0/14');
+    });
+  });
 
   // Issue #255: デイリーチャレンジ
   for (final size in const [Size(667, 375), Size(852, 393)]) {
@@ -2212,6 +2284,37 @@ void main() {
         await tester.tap(find.text('SETTINGS'));
         await _frames(tester, 0.5);
         expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('ブロック図鑑 (全部見つけた状態)', (tester) async {
+        await open(
+          tester,
+          prefs: {
+            'dex.v1': jsonEncode({
+              'version': 1,
+              'seen': dexBlockIds,
+              'defeated': dexBlockIds,
+            }),
+          },
+        );
+        await tester.tap(find.text('BLOCK DEX'));
+        await _frames(tester, 0.5);
+        expect(find.byType(DexScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.drag(
+          find.byType(SingleChildScrollView),
+          const Offset(0, -600),
+        );
+        await _frames(tester, 0.3);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('ブロック図鑑 (何も見つけていない状態)', (tester) async {
+        await open(tester);
+        await tester.tap(find.text('BLOCK DEX'));
+        await _frames(tester, 0.5);
+        expect(find.byType(DexScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

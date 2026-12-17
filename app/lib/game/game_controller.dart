@@ -22,6 +22,8 @@ class GameController extends ChangeNotifier {
     bool showTiming = true,
     double Function()? timeSource,
     this.achievements,
+    this.onBlocksSeen,
+    this.onBlockDefeated,
   }) : world = World(mode: mode, difficulty: difficulty, inputLag: inputLag),
        clock = InputClock(source: timeSource) {
     fx = FxState(world, reduceEffects: reduceEffects, showTiming: showTiming);
@@ -51,6 +53,12 @@ class GameController extends ChangeNotifier {
 
   /// 実績の判定 (練習場など、解除しないプレイでは null)。
   final AchievementTracker? achievements;
+
+  /// ラウンドが始まって盤面に置かれたブロックの種類 (ブロック図鑑の「見つけた」)。
+  final void Function(Set<String> types)? onBlocksSeen;
+
+  /// ブロックを壊した (破壊不可はボールが当たった) ときの種類 (ブロック図鑑の「撃破」)。
+  final void Function(String type)? onBlockDefeated;
 
   /// 毎フレーム増える (盤面の再描画の合図)。
   final ValueNotifier<int> frame = ValueNotifier(0);
@@ -92,6 +100,15 @@ class GameController extends ChangeNotifier {
     audio.handle(e);
     haptics.handle(e);
     achievements?.observe(e);
+    switch (e) {
+      case RoundStarted():
+        onBlocksSeen?.call({for (final b in world.blocks) b.type});
+      case BlockDestroyed(:final block):
+        onBlockDefeated?.call(block.type);
+      case BlockDeflected(:final block) when block.type == '#':
+        onBlockDefeated?.call(block.type);
+      default:
+    }
     if (e is GameOver || e is StageCompleted) _finish();
   }
 

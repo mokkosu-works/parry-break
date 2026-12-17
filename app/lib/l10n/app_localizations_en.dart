@@ -670,4 +670,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String questTagSemantics(int done, int total) {
     return 'Today\'s quests, $done of $total done';
   }
+
+  @override
+  String get menuDex => 'BLOCK DEX';
+
+  @override
+  String get dexUnknown => '???';
+
+  @override
+  String get dexDefeated => 'BROKEN';
+
+  @override
+  String get dexNew => 'NEW';
+
+  @override
+  String dexCount(int found, int defeated, int total) {
+    return 'FOUND $found/$total ・ BROKEN $defeated/$total';
+  }
+
+  @override
+  String get dexNameNormal => 'NORMAL';
+
+  @override
+  String get dexDescNormal => 'Break it for points';
+
+  @override
+  String get dexNameTurret => 'TURRET';
+
+  @override
+  String get dexDescTurret => 'Parry its bullets back to score';
+
+  @override
+  String get dexNameSpread => 'SPREAD TURRET';
+
+  @override
+  String get dexDescSpread => 'Parry the whole fan of bullets at once';
+
+  @override
+  String get dexNameGatling => 'GATLING';
+
+  @override
+  String get dexDescGatling => 'A tracking burst. Parry in rhythm';
+
+  @override
+  String get dexNameRing => 'RING TURRET';
+
+  @override
+  String get dexDescRing => 'Slip through the gaps in the ring';
+
+  @override
+  String get dexNameSpiral => 'SPIRAL TURRET';
+
+  @override
+  String get dexDescSpiral => 'Attack while it rests';
+
+  @override
+  String get dexNameSniper => 'SNIPER';
+
+  @override
+  String get dexDescSniper => 'When the sight locks, a fast shot follows';
+
+  @override
+  String get dexNameReflector => 'REFLECTOR';
+
+  @override
+  String get dexDescReflector => 'Changes the ball\'s direction';
+
+  @override
+  String get dexNameMagnet => 'MAGNET';
+
+  @override
+  String get dexDescMagnet => 'Pulls the ball toward it';
+
+  @override
+  String get dexNameSplitter => 'SPLITTER';
+
+  @override
+  String get dexDescSplitter => 'Scatters small blocks when broken';
+
+  @override
+  String get dexNameMirror => 'MIRROR';
+
+  @override
+  String get dexDescMirror => 'Bounces returned bullets. Pierce breaks it';
+
+  @override
+  String get dexNameKeystone => 'KEYSTONE';
+
+  @override
+  String get dexDescKeystone => 'Break it and what it holds up collapses';
+
+  @override
+  String get dexNameExplosive => 'EXPLOSIVE';
+
+  @override
+  String get dexDescExplosive => 'Blows up its surroundings';
+
+  @override
+  String get dexNameWall => 'WALL';
+
+  @override
+  String get dexDescWall => 'Unbreakable. Only FEVER TIME breaks it';
 }

@@ -1129,6 +1129,204 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'今日のお題、{done} / {total} 達成'**
   String questTagSemantics(int done, int total);
+
+  /// No description provided for @menuDex.
+  ///
+  /// In ja, this message translates to:
+  /// **'ブロック図鑑'**
+  String get menuDex;
+
+  /// No description provided for @dexUnknown.
+  ///
+  /// In ja, this message translates to:
+  /// **'???'**
+  String get dexUnknown;
+
+  /// No description provided for @dexDefeated.
+  ///
+  /// In ja, this message translates to:
+  /// **'撃破'**
+  String get dexDefeated;
+
+  /// No description provided for @dexNew.
+  ///
+  /// In ja, this message translates to:
+  /// **'NEW'**
+  String get dexNew;
+
+  /// No description provided for @dexCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'見つけた {found}/{total} ・ 撃破 {defeated}/{total}'**
+  String dexCount(int found, int defeated, int total);
+
+  /// No description provided for @dexNameNormal.
+  ///
+  /// In ja, this message translates to:
+  /// **'通常'**
+  String get dexNameNormal;
+
+  /// No description provided for @dexDescNormal.
+  ///
+  /// In ja, this message translates to:
+  /// **'壊すと点になる、ふつうのブロック'**
+  String get dexDescNormal;
+
+  /// No description provided for @dexNameTurret.
+  ///
+  /// In ja, this message translates to:
+  /// **'砲台'**
+  String get dexNameTurret;
+
+  /// No description provided for @dexDescTurret.
+  ///
+  /// In ja, this message translates to:
+  /// **'パリィで撃ち返すと稼げる'**
+  String get dexDescTurret;
+
+  /// No description provided for @dexNameSpread.
+  ///
+  /// In ja, this message translates to:
+  /// **'拡散砲台'**
+  String get dexNameSpread;
+
+  /// No description provided for @dexDescSpread.
+  ///
+  /// In ja, this message translates to:
+  /// **'扇状の弾をまとめてパリィで撃ち返せ'**
+  String get dexDescSpread;
+
+  /// No description provided for @dexNameGatling.
+  ///
+  /// In ja, this message translates to:
+  /// **'連射砲台'**
+  String get dexNameGatling;
+
+  /// No description provided for @dexDescGatling.
+  ///
+  /// In ja, this message translates to:
+  /// **'追いかけてくる連射。リズムよくパリィ'**
+  String get dexDescGatling;
+
+  /// No description provided for @dexNameRing.
+  ///
+  /// In ja, this message translates to:
+  /// **'全方位砲台'**
+  String get dexNameRing;
+
+  /// No description provided for @dexDescRing.
+  ///
+  /// In ja, this message translates to:
+  /// **'輪の弾の隙間をくぐれ'**
+  String get dexDescRing;
+
+  /// No description provided for @dexNameSpiral.
+  ///
+  /// In ja, this message translates to:
+  /// **'回転砲台'**
+  String get dexNameSpiral;
+
+  /// No description provided for @dexDescSpiral.
+  ///
+  /// In ja, this message translates to:
+  /// **'渦巻く弾幕。休む間に攻めろ'**
+  String get dexDescSpiral;
+
+  /// No description provided for @dexNameSniper.
+  ///
+  /// In ja, this message translates to:
+  /// **'狙撃砲台'**
+  String get dexNameSniper;
+
+  /// No description provided for @dexDescSniper.
+  ///
+  /// In ja, this message translates to:
+  /// **'照準線が固まったら速い弾が来る'**
+  String get dexDescSniper;
+
+  /// No description provided for @dexNameReflector.
+  ///
+  /// In ja, this message translates to:
+  /// **'反射板'**
+  String get dexNameReflector;
+
+  /// No description provided for @dexDescReflector.
+  ///
+  /// In ja, this message translates to:
+  /// **'当たるとボールの向きが変わる'**
+  String get dexDescReflector;
+
+  /// No description provided for @dexNameMagnet.
+  ///
+  /// In ja, this message translates to:
+  /// **'磁石'**
+  String get dexNameMagnet;
+
+  /// No description provided for @dexDescMagnet.
+  ///
+  /// In ja, this message translates to:
+  /// **'近くのボールを引き寄せる'**
+  String get dexDescMagnet;
+
+  /// No description provided for @dexNameSplitter.
+  ///
+  /// In ja, this message translates to:
+  /// **'分裂'**
+  String get dexNameSplitter;
+
+  /// No description provided for @dexDescSplitter.
+  ///
+  /// In ja, this message translates to:
+  /// **'壊すと小さなブロックが飛び散る'**
+  String get dexDescSplitter;
+
+  /// No description provided for @dexNameMirror.
+  ///
+  /// In ja, this message translates to:
+  /// **'鏡面'**
+  String get dexNameMirror;
+
+  /// No description provided for @dexDescMirror.
+  ///
+  /// In ja, this message translates to:
+  /// **'撃ち返した弾を跳ね返す。貫通弾で壊れる'**
+  String get dexDescMirror;
+
+  /// No description provided for @dexNameKeystone.
+  ///
+  /// In ja, this message translates to:
+  /// **'要石'**
+  String get dexNameKeystone;
+
+  /// No description provided for @dexDescKeystone.
+  ///
+  /// In ja, this message translates to:
+  /// **'壊すと支えていたブロックが崩れ落ちる'**
+  String get dexDescKeystone;
+
+  /// No description provided for @dexNameExplosive.
+  ///
+  /// In ja, this message translates to:
+  /// **'爆薬'**
+  String get dexNameExplosive;
+
+  /// No description provided for @dexDescExplosive.
+  ///
+  /// In ja, this message translates to:
+  /// **'周りを巻き込んで誘爆する'**
+  String get dexDescExplosive;
+
+  /// No description provided for @dexNameWall.
+  ///
+  /// In ja, this message translates to:
+  /// **'破壊不可'**
+  String get dexNameWall;
+
+  /// No description provided for @dexDescWall.
+  ///
+  /// In ja, this message translates to:
+  /// **'壊せない。FEVER TIME 中だけ壊せる'**
+  String get dexDescWall;
 }
 
 class _AppLocalizationsDelegate

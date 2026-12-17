@@ -350,5 +350,51 @@
         "type": "int"
       }
     }
-  }
+  },
+  "menuDex": "BLOCK DEX",
+  "dexUnknown": "???",
+  "dexDefeated": "BROKEN",
+  "dexNew": "NEW",
+  "dexCount": "FOUND {found}/{total} ・ BROKEN {defeated}/{total}",
+  "@dexCount": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "defeated": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dexNameNormal": "NORMAL",
+  "dexDescNormal": "Break it for points",
+  "dexNameTurret": "TURRET",
+  "dexDescTurret": "Parry its bullets back to score",
+  "dexNameSpread": "SPREAD TURRET",
+  "dexDescSpread": "Parry the whole fan of bullets at once",
+  "dexNameGatling": "GATLING",
+  "dexDescGatling": "A tracking burst. Parry in rhythm",
+  "dexNameRing": "RING TURRET",
+  "dexDescRing": "Slip through the gaps in the ring",
+  "dexNameSpiral": "SPIRAL TURRET",
+  "dexDescSpiral": "Attack while it rests",
+  "dexNameSniper": "SNIPER",
+  "dexDescSniper": "When the sight locks, a fast shot follows",
+  "dexNameReflector": "REFLECTOR",
+  "dexDescReflector": "Changes the ball's direction",
+  "dexNameMagnet": "MAGNET",
+  "dexDescMagnet": "Pulls the ball toward it",
+  "dexNameSplitter": "SPLITTER",
+  "dexDescSplitter": "Scatters small blocks when broken",
+  "dexNameMirror": "MIRROR",
+  "dexDescMirror": "Bounces returned bullets. Pierce breaks it",
+  "dexNameKeystone": "KEYSTONE",
+  "dexDescKeystone": "Break it and what it holds up collapses",
+  "dexNameExplosive": "EXPLOSIVE",
+  "dexDescExplosive": "Blows up its surroundings",
+  "dexNameWall": "WALL",
+  "dexDescWall": "Unbreakable. Only FEVER TIME breaks it"
 }
