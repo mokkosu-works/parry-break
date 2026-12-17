@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      issues: read # PR の元の Issue のラベル (auto) を読む
+      issues: write # PR の元の Issue のラベル (auto) を読み、マージしたら閉じる
     steps:
       - uses: actions/checkout@v4
         with:
