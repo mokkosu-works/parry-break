@@ -1,0 +1,108 @@
+# 毎朝、Claude がゲームの改善案を 1 つ考えて Issue にし (ラベル auto)、そのまま implement.yml で実装して dev 向けの PR を作る。
+# 何を作るかの決め方は .claude/skills/daily-idea/SKILL.md。
+# できた PR は人の Approve を待たず、チェックと Claude のレビューが通れば dev にマージされる (.github/scripts/merge-if-approved.sh)。
+# 要らない変更は、dev に入ったあとで戻す。閉じた PR と同じ方向の案は、次から出さない。
+# まだ閉じていない auto の Issue (実装中・マージ待ち・実装に失敗したもの) が MAX_OPEN 件以上あれば、その日は休む。
+# Issue は PR が dev (既定のブランチ) にマージされると閉じる。
+# 止めたいときは Actions → daily → Disable workflow。すぐに 1 回動かすときは Run workflow。
+name: daily
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 毎日 6:00 (日本時間)
+  workflow_dispatch:
+
+# GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      id-token: write
+    outputs:
+      issue: ${{ steps.create.outputs.issue }}
+    env:
+      MAX_OPEN: 2
+    steps:
+      - name: 片付いていない改善がたまっていれば休む
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label auto --state open --json number -q length)
+          echo "閉じていない auto の Issue: $open 件 (上限 $MAX_OPEN)"
+          if [ "$open" -ge "$MAX_OPEN" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "閉じていない auto の Issue が $open 件あるので、今日は休む (PR が止まっているか、実装に失敗している)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - if: steps.gate.outputs.run == 'true'
+        run: mkdir -p app/build/daily
+
+      - if: steps.gate.outputs.run == 'true'
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+
+            daily-idea スキル(.claude/skills/daily-idea/SKILL.md)の手順で、今日の改善案を 1 つ考え、
+            app/build/daily/title.txt と app/build/daily/body.md に書く。Issue は作らない(ワークフローが作る)。
+          # 読むことと、2 つのファイルを書くことだけを許す。Issue・PR への書き込みや push はさせない
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Skill,Read,Write,Glob,Grep,Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(git log:*),Bash(git show:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(wc:*),Bash(grep:*)"
+
+      - name: Issue を作る
+        if: steps.gate.outputs.run == 'true'
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title=$(head -n1 app/build/daily/title.txt 2>/dev/null | tr -d '\r')
+          body=app/build/daily/body.md
+          if [ -z "$title" ] || [ ! -s "$body" ]; then
+            echo "::error::改善案のファイルがない (Claude が書かずに終わった)。ログを確かめる"
+            exit 1
+          fi
+          case "$title" in "[要望]"*) ;; *) title="[要望] $title" ;; esac
+          printf '\n---\n毎朝の自動の改善 (daily.yml) が起票しました。このあと Claude が実装して PR を作ります。([実行](%s))\n' "$RUN_URL" >> "$body"
+          gh label create auto -R "$GITHUB_REPOSITORY" --color 5319e7 \
+            --description "毎朝の自動の改善 (daily.yml) が起票した" 2>/dev/null || true
+          url=$(gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$body" --label enhancement --label auto)
+          echo "起票した: $url"
+          echo "issue=${url##*/}" >> "$GITHUB_OUTPUT"
+          echo "今日の改善案: [$title]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+  implement:
+    needs: propose
+    if: needs.propose.outputs.issue != ''
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    uses: ./.github/workflows/implement.yml
+    with:
+      issue: ${{ fromJSON(needs.propose.outputs.issue) }}
+    secrets: inherit

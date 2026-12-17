@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # dev 向けの PR を、次がすべてそろっていれば squash でマージする。どれかが欠けていれば、理由を出して何もしない。
 #   - 人 (OWNER / MEMBER / COLLABORATOR) が、いまの先頭のコミットを Approve している
+#     ただし、毎朝の自動の改善 (daily.yml) が起票した Issue (ラベル auto) から Claude が作った PR (claude/issue-<番号>) は、Approve を待たない
 #   - pr.yml の check・review が、いまの先頭のコミットで成功している (e2e は main 向けの PR でしか動かないので見ない)
 #   - hold / needs-fix のラベルが付いていない
 # pr.yml (チェックが終わったとき) と merge.yml (人が Approve したとき) から呼ぶ。順番はどちらが先でもよい。
@@ -11,9 +12,10 @@ set -euo pipefail
 pr="$1"
 repo="$GITHUB_REPOSITORY"
 
-info=$(gh pr view "$pr" -R "$repo" --json baseRefName,headRefOid,isDraft,state,labels)
+info=$(gh pr view "$pr" -R "$repo" --json baseRefName,headRefName,headRefOid,isDraft,state,labels,author)
 base=$(jq -r .baseRefName <<<"$info")
 head=$(jq -r .headRefOid <<<"$info")
+head_ref=$(jq -r .headRefName <<<"$info")
 
 skip() {
   echo "::notice::#$pr はマージしない: $1"
@@ -29,6 +31,15 @@ if grep -qwE 'hold|needs-fix' <<<"$labels"; then
   skip "ラベル ($labels) が付いている"
 fi
 
+# daily.yml の Issue から Claude が作った PR か (作者が bot で、ブランチの Issue にラベル auto が付いている)
+auto=false
+if [[ "$head_ref" =~ ^claude/issue-([0-9]+)$ ]] && [ "$(jq -r .author.is_bot <<<"$info")" = true ]; then
+  issue_labels=$(gh issue view "${BASH_REMATCH[1]}" -R "$repo" --json labels -q '[.labels[].name] | join(" ")')
+  if grep -qw auto <<<"$issue_labels"; then
+    auto=true
+  fi
+fi
+
 # 人ごとの最後のレビューが、先頭のコミットへの Approve か
 approvers=$(gh api --paginate "repos/$repo/pulls/$pr/reviews" | jq -rs --arg head "$head" '
   add
@@ -38,7 +49,11 @@ approvers=$(gh api --paginate "repos/$repo/pulls/$pr/reviews" | jq -rs --arg hea
   | map(max_by(.submitted_at))
   | map(select(.state == "APPROVED" and .commit_id == $head) | .user.login)
   | join(" ")')
-[ -n "$approvers" ] || skip "先頭のコミット (${head:0:7}) を Approve した人がいない。push のあとは Approve し直す"
+if [ "$auto" = true ]; then
+  approvers="(毎朝の自動の改善なので Approve を待たない)"
+else
+  [ -n "$approvers" ] || skip "先頭のコミット (${head:0:7}) を Approve した人がいない。push のあとは Approve し直す"
+fi
 
 # pr.yml のジョブの結果 (同じ名前が何度も走っていれば、最後のもの)
 runs=$(gh api --paginate "repos/$repo/commits/$head/check-runs" | jq -s 'map(.check_runs) | add')
