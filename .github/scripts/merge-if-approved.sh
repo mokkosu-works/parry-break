@@ -5,6 +5,7 @@
 #   - pr.yml の check・review が、いまの先頭のコミットで成功している (e2e は main 向けの PR でしか動かないので見ない)
 #   - hold / needs-fix のラベルが付いていない
 # pr.yml (チェックが終わったとき) と merge.yml (人が Approve したとき) から呼ぶ。順番はどちらが先でもよい。
+# マージしたら、PR が閉じる Issue (Closes #N) を閉じる。
 #
 #   GH_TOKEN=... GITHUB_REPOSITORY=owner/repo merge-if-approved.sh <PR 番号>
 set -euo pipefail
@@ -65,3 +66,8 @@ done
 echo "Approve: $approvers"
 # 確かめたあとに push されていたらマージしない (その push の実行に任せる)
 gh pr merge "$pr" -R "$repo" --squash --delete-branch --match-head-commit "$head"
+
+# GITHUB_TOKEN でマージすると、本文の「Closes #N」で Issue が閉じないので、ここで閉じる
+for issue in $(gh pr view "$pr" -R "$repo" --json closingIssuesReferences -q '.closingIssuesReferences[].number'); do
+  gh issue close "$issue" -R "$repo" --reason completed --comment "#$pr で dev に入りました。" || true
+done
