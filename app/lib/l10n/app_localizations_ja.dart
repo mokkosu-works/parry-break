@@ -643,4 +643,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String questTagSemantics(int done, int total) {
     return '今日のお題、$done / $total 達成';
   }
+
+  @override
+  String get menuDex => 'ブロック図鑑';
+
+  @override
+  String get dexUnknown => '???';
+
+  @override
+  String get dexDefeated => '撃破';
+
+  @override
+  String get dexNew => 'NEW';
+
+  @override
+  String dexCount(int found, int defeated, int total) {
+    return '見つけた $found/$total ・ 撃破 $defeated/$total';
+  }
+
+  @override
+  String get dexNameNormal => '通常';
+
+  @override
+  String get dexDescNormal => '壊すと点になる、ふつうのブロック';
+
+  @override
+  String get dexNameTurret => '砲台';
+
+  @override
+  String get dexDescTurret => 'パリィで撃ち返すと稼げる';
+
+  @override
+  String get dexNameSpread => '拡散砲台';
+
+  @override
+  String get dexDescSpread => '扇状の弾をまとめてパリィで撃ち返せ';
+
+  @override
+  String get dexNameGatling => '連射砲台';
+
+  @override
+  String get dexDescGatling => '追いかけてくる連射。リズムよくパリィ';
+
+  @override
+  String get dexNameRing => '全方位砲台';
+
+  @override
+  String get dexDescRing => '輪の弾の隙間をくぐれ';
+
+  @override
+  String get dexNameSpiral => '回転砲台';
+
+  @override
+  String get dexDescSpiral => '渦巻く弾幕。休む間に攻めろ';
+
+  @override
+  String get dexNameSniper => '狙撃砲台';
+
+  @override
+  String get dexDescSniper => '照準線が固まったら速い弾が来る';
+
+  @override
+  String get dexNameReflector => '反射板';
+
+  @override
+  String get dexDescReflector => '当たるとボールの向きが変わる';
+
+  @override
+  String get dexNameMagnet => '磁石';
+
+  @override
+  String get dexDescMagnet => '近くのボールを引き寄せる';
+
+  @override
+  String get dexNameSplitter => '分裂';
+
+  @override
+  String get dexDescSplitter => '壊すと小さなブロックが飛び散る';
+
+  @override
+  String get dexNameMirror => '鏡面';
+
+  @override
+  String get dexDescMirror => '撃ち返した弾を跳ね返す。貫通弾で壊れる';
+
+  @override
+  String get dexNameKeystone => '要石';
+
+  @override
+  String get dexDescKeystone => '壊すと支えていたブロックが崩れ落ちる';
+
+  @override
+  String get dexNameExplosive => '爆薬';
+
+  @override
+  String get dexDescExplosive => '周りを巻き込んで誘爆する';
+
+  @override
+  String get dexNameWall => '破壊不可';
+
+  @override
+  String get dexDescWall => '壊せない。FEVER TIME 中だけ壊せる';
 }

@@ -577,5 +577,51 @@
         "type": "int"
       }
     }
-  }
+  },
+  "menuDex": "ブロック図鑑",
+  "dexUnknown": "???",
+  "dexDefeated": "撃破",
+  "dexNew": "NEW",
+  "dexCount": "見つけた {found}/{total} ・ 撃破 {defeated}/{total}",
+  "@dexCount": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "defeated": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dexNameNormal": "通常",
+  "dexDescNormal": "壊すと点になる、ふつうのブロック",
+  "dexNameTurret": "砲台",
+  "dexDescTurret": "パリィで撃ち返すと稼げる",
+  "dexNameSpread": "拡散砲台",
+  "dexDescSpread": "扇状の弾をまとめてパリィで撃ち返せ",
+  "dexNameGatling": "連射砲台",
+  "dexDescGatling": "追いかけてくる連射。リズムよくパリィ",
+  "dexNameRing": "全方位砲台",
+  "dexDescRing": "輪の弾の隙間をくぐれ",
+  "dexNameSpiral": "回転砲台",
+  "dexDescSpiral": "渦巻く弾幕。休む間に攻めろ",
+  "dexNameSniper": "狙撃砲台",
+  "dexDescSniper": "照準線が固まったら速い弾が来る",
+  "dexNameReflector": "反射板",
+  "dexDescReflector": "当たるとボールの向きが変わる",
+  "dexNameMagnet": "磁石",
+  "dexDescMagnet": "近くのボールを引き寄せる",
+  "dexNameSplitter": "分裂",
+  "dexDescSplitter": "壊すと小さなブロックが飛び散る",
+  "dexNameMirror": "鏡面",
+  "dexDescMirror": "撃ち返した弾を跳ね返す。貫通弾で壊れる",
+  "dexNameKeystone": "要石",
+  "dexDescKeystone": "壊すと支えていたブロックが崩れ落ちる",
+  "dexNameExplosive": "爆薬",
+  "dexDescExplosive": "周りを巻き込んで誘爆する",
+  "dexNameWall": "破壊不可",
+  "dexDescWall": "壊せない。FEVER TIME 中だけ壊せる"
 }

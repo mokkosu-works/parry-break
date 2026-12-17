@@ -21,6 +21,7 @@ import '../services/ads.dart';
 import '../services/content.dart';
 import '../services/daily.dart';
 import '../services/beginner_guard.dart';
+import '../services/dex.dart';
 import '../services/history.dart';
 import '../services/leaderboard.dart';
 import '../services/progress.dart';
@@ -147,6 +148,17 @@ class _GameScreenState extends ConsumerState<GameScreen>
         endless: stage == null && daily == null,
         onUnlock: _unlock,
       ),
+      // ブロック図鑑 (デバッグモードのプレイは数えない)
+      onBlocksSeen: (types) {
+        if (!ref.read(debugModeProvider)) {
+          ref.read(dexProvider.notifier).markSeen(types);
+        }
+      },
+      onBlockDefeated: (type) {
+        if (!ref.read(debugModeProvider)) {
+          ref.read(dexProvider.notifier).markDefeated(type);
+        }
+      },
     )..onFinished = _onFinished;
     GameScreen.debugLastController = _ctl;
     _ctl.addListener(_onControllerChange);
