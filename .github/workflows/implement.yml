@@ -3,26 +3,36 @@
 # PR は Claude の GitHub アプリ (claude[bot]) が作るので、pr.yml (チェック・レビュー) がそのまま動く (e2e は main 向けの PR だけ)。マージは人が Approve してから。
 # 同じ Issue でもう一度 @claude と書くと (質問への回答など)、同じブランチ・同じ PR で続きをする。
 # Claude がブランチに変更を残したのに PR を作らずに終わったときは、ワークフローが下書きの PR を作る。
+# daily.yml (毎朝の自動の改善) は、起票した Issue の番号を渡してこのワークフローを呼ぶ (workflow_call)。
 name: implement
 
 on:
   issue_comment:
     types: [created]
+  workflow_call:
+    inputs:
+      issue:
+        description: 実装する Issue の番号
+        type: number
+        required: true
 
 # GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
 permissions:
   contents: read
 
 concurrency:
-  group: implement-issue-${{ github.event.issue.number }}
+  group: implement-issue-${{ inputs.issue || github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
   implement:
+    # daily.yml から呼ばれたとき (inputs.issue がある) は、コメントの条件を見ない
     if: >-
-      !github.event.issue.pull_request &&
-      contains(github.event.comment.body, '@claude') &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      inputs.issue || (
+        !github.event.issue.pull_request &&
+        contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -31,8 +41,8 @@ jobs:
       issues: write
       id-token: write
     env:
-      ISSUE: ${{ github.event.issue.number }}
-      BRANCH: claude/issue-${{ github.event.issue.number }}
+      ISSUE: ${{ inputs.issue || github.event.issue.number }}
+      BRANCH: claude/issue-${{ inputs.issue || github.event.issue.number }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: 着手したことを Issue に書く
@@ -88,7 +98,7 @@ jobs:
           base_branch: dev
           prompt: |
             REPO: ${{ github.repository }}
-            ISSUE NUMBER: ${{ github.event.issue.number }}
+            ISSUE NUMBER: ${{ env.ISSUE }}
             BRANCH: ${{ env.BRANCH }} (チェックアウト済み。dev から切ってある)
             RUN URL: ${{ env.RUN_URL }}
             DEVICE: emulator-5554 (Android エミュレーター。起動済みで、アプリのデバッグビルドも済んでいる)

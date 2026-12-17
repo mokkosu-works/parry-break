@@ -4,6 +4,7 @@ iOS / Android のストアへ、小さな更新を続けて出すための運用
 
 ```
 Issue を書く ─▶ @claude とコメント ─▶ 🤖 実装・テスト・エミュレーターで確認 ─▶ 🤖 PR ─▶ ⚙️🤖 チェック・レビュー ─▶ 🧑 Approve ─▶ dev
+🤖 毎朝、改善案を Issue にする ─────────▶ (同じ)
 ```
 
 ## 1. ブランチ
@@ -71,7 +72,8 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | ワークフロー | きっかけ | 内容 |
 | --- | --- | --- |
 | `check.yml` | `pr.yml` と `release.yml` から呼ぶ | 整形のずれの確認(`dart format`。生成物の `lib/l10n/app_localizations*.dart` は除く)、`flutter analyze`、`flutter test` |
-| `implement.yml` | Issue のコメントの `@claude` | Android エミュレーターを起動し、Claude が Issue を実装・テストし、エミュレーターで確かめて `dev` 向けの PR を作る(`.claude/skills/implement-issue/SKILL.md`)。撮った画面は実行の Artifacts に残る |
+| `daily.yml` | 毎日 6:00(日本時間)・手動実行 | Claude が改善案を 1 つ考えて Issue(ラベル `auto`)にし、そのまま `implement.yml` を呼んで実装する。レビュー待ちの Claude の PR(`claude/issue-*`)が 2 件以上あれば、その日は休む |
+| `implement.yml` | Issue のコメントの `@claude`・`daily.yml` から呼ぶ | Android エミュレーターを起動し、Claude が Issue を実装・テストし、エミュレーターで確かめて `dev` 向けの PR を作る(`.claude/skills/implement-issue/SKILL.md`)。撮った画面は実行の Artifacts に残る |
 | `pr.yml` | PR の作成・更新(手動実行も可) | チェック、Claude のレビュー。エミュレーターでのスモークテスト(`e2e`、`integration_test/smoke_test.dart`)は `main` 向けの PR と手動実行だけで動かす。`dev` 向けで `needs-fix` が付けば、Claude が指摘を確かめて妥当なものを直す(`fix`)。`dev` 向けで、すべて通って人が Approve 済みなら squash でマージする |
 | `merge.yml` | `dev` 向けの PR の Approve | `pr.yml` の `check`・`review` が通っていれば squash でマージする |
 | `claude.yml` | PR のコメントの `@claude` | Claude が依頼に応える(レビューの指摘の修正など)。Flutter を入れてあり、Claude が `flutter analyze` / `flutter test` を回してから PR のブランチに push できる。同じ PR への依頼は 1 つずつ動き、上限は 60 分 |
@@ -132,6 +134,7 @@ App Store の名前・説明文・キーワード・URL などの掲載文は `a
 | 場面 | 仕組み | 内容 |
 | --- | --- | --- |
 | Issue の実装 | `implement.yml`(Issue に `@claude` とコメント)+ `.claude/skills/implement-issue/SKILL.md` | 実装・単体テスト・Android エミュレーターでの確認(スモークテストと、完了条件を確かめる `integration_test/<確かめる内容>_test.dart`、撮った画面を Claude が見る)をして、`dev` 向けの PR を作る。「先に聞いてほしい」項目が残っていれば、実装せずに Issue で質問する。手元でも `/implement-issue <番号>` で同じことができる |
+| 毎朝の自動の改善 | `daily.yml` + `.claude/skills/daily-idea/SKILL.md` | 新しいステージ・ブロック・機能・モード、手触りの磨き込みなどから、1 日で作り切れる案を 1 つ選び、テンプレートと同じ形で Issue を書く(「決めていないこと」はすべて「任せる」)。データの収集・広告・課金・ストアの設定・CI に触れる案、既存の遊びを難しくする案は出さない。Issue はすぐに `implement.yml` で実装され、人は PR を見て Approve するか閉じる。閉じた案と同じ方向の案は、次から出さない。止めるときは Actions → `daily` → Disable workflow |
 | PR のレビュー | `pr.yml`(`anthropics/claude-code-action`)+ `.claude/skills/pr-review/SKILL.md` | 不具合・テストの漏れ・設計書との食い違い・完了条件を満たしているかを見る。直すべき問題があれば `needs-fix` を付けて、マージを止める。観点と重さの基準はスキルに書く。手元でも `/pr-review <番号>` で同じレビューができる |
 | 指摘の自動修正 | `pr.yml` の `fix` + `.claude/skills/pr-fix/SKILL.md` | `needs-fix` が付いたら、`[要修正]` の指摘を 1 つずつ確かめる(コードを追う・落ちるテストを書く)。妥当なものだけ直してコミットし、ワークフローが `flutter analyze` / `flutter test` を通してから Claude の GitHub アプリのトークンで push する(再レビューが動く)。妥当でない・人の判断が要る指摘は、スレッドに理由を返して人に回す。続けて 2 回まで。`main` 向けの PR では動かない。手元でも `/pr-fix <番号>` で同じことができる |
 | PR での依頼 | `claude.yml`(PR に `@claude` を付けてコメント) | 指摘の修正、テストの実行など。Claude は `flutter analyze` / `flutter test` を回して確かめてから PR のブランチに push する(`@claude flutter test を回して` で結果だけを返させることもできる)。許すコマンドは `pr.yml` の `fix` に合わせ、ラベルの付け外し・マージはしない。エミュレーターはないので、画面での確認はできない。動いている間に同じ PR で `@claude` と書くと、終わるまで待つ(待てるのは 1 つで、さらに書くと前の待ちが取り消される) |
