@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../core/blocks/resonance.dart';
 import '../core/core.dart';
 import 'palette.dart';
 import 'pixel.dart';
@@ -46,6 +47,7 @@ class BlockPainterRegistry {
 
   static final Map<String, BlockPainterFn> _defaults = {
     'X': _mirror,
+    'Q': _resonance,
     '#': _wall,
     'K': _keystone,
     'B': _explosive,
@@ -150,6 +152,47 @@ void _mirror(BlockPaintContext ctx, Block b, Rect r) {
     final k = col + row - sx;
     if (k == 0 || k == 1) c.drawRect(Rect.fromLTWH(x, y, _d, _d), p);
   });
+}
+
+/// 共鳴ブロック: 暗い地に青緑の枠。中の波紋が脈打つ。ボールが当たると、当たった所から小さな波紋が広がる。
+void _resonance(BlockPaintContext ctx, Block b, Rect r) {
+  final c = ctx.canvas, i = _inner(r), col = Palette.blocks['Q']!;
+  bevelRect(c, i, Dot.dark(col));
+  pixelFrame(c, i, col);
+  // 中心から広がる輪 (段階的に半径が変わる。控えめ設定では止める)
+  final cx = r.center.dx, cy = r.center.dy;
+  final step = ctx.calm ? 1 : (ctx.time * 4 + b.x / 40).floor() % 3;
+  final rad = _d * (2.0 + step * 1.5);
+  c.save();
+  c.clipRect(i.deflate(_d));
+  _dotRing(c, cx, cy, rad, Dot.light(col));
+  _dotRing(c, cx, cy, rad + _d * 3, col);
+  // ボールが当たった所の波紋
+  if (b.ripple > 0) {
+    final k = 1 - b.ripple / ResonanceBlock.rippleTime;
+    final hx = (i.left + b.rippleX).clamp(i.left, i.right);
+    final hy = (i.top + b.rippleY).clamp(i.top, i.bottom);
+    final big = _d * (1 + (k * 5).floor());
+    _dotRing(c, hx, hy, big, Dot.white);
+  }
+  c.restore();
+}
+
+/// 中心 ([cx], [cy])・半径 [rad] の輪 (1 ドット幅)。
+void _dotRing(Canvas c, double cx, double cy, double rad, Color color) {
+  final p = pixelPaint(color);
+  final n = (rad / _d).ceil() + 1;
+  for (var gy = -n; gy <= n; gy++) {
+    for (var gx = -n; gx <= n; gx++) {
+      final d = math.sqrt((gx * gx + gy * gy).toDouble()) * _d;
+      if ((d - rad).abs() < _d * 0.5) {
+        c.drawRect(
+          Rect.fromLTWH(cx + gx * _d - _d / 2, cy + gy * _d - _d / 2, _d, _d),
+          p,
+        );
+      }
+    }
+  }
 }
 
 void _wall(BlockPaintContext ctx, Block b, Rect r) {

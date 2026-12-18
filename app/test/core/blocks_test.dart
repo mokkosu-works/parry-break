@@ -50,6 +50,7 @@ List<GameEvent> untilHit(World w, Block b, {int limit = 30}) {
 double degFromDown(Ball b) => (math.atan2(b.vx, b.vy) / deg).abs();
 
 void main() {
+  resonanceTests();
   group('反射ブロック', () {
     (double, double) reflect() {
       final w = ready(['......R......N']);
@@ -539,5 +540,75 @@ void main() {
     }
     expect(w.lowest, greaterThanOrEqualTo(Field.warnY));
     expect(events.whereType<GameOver>().single.reason, 'BLOCKS BREACHED');
+  });
+}
+
+// Issue #304: 共鳴ブロック (ボールは効かず、撃ち返した弾・爆風・貫通・FEVER TIME で壊れる)
+void resonanceTests() {
+  group('共鳴ブロック', () {
+    test('ボールが当たっても HP は減らず、跳ね返って波紋が出る', () {
+      final w = ready(['......Q......N']);
+      final q = cell(w, 0, 6);
+      expect(q.hp, 2);
+      aimUp(w, w.ball, q);
+      final events = untilHit(w, q);
+      expect(events.whereType<BlockDeflected>(), hasLength(1));
+      expect(q.hp, 2);
+      expect(q.removed, isFalse);
+      expect(q.ripple, greaterThan(0));
+      expect(w.ball.vy, greaterThan(0));
+    });
+
+    test('撃ち返した弾で壊れる (撃ち返しボーナスが乗る)', () {
+      final w = ready(['......Q......N']);
+      final q = cell(w, 0, 6);
+      w.fireBullet(
+        q.x + w.form.ox + q.w / 2,
+        q.y + w.form.oy + q.h + 40,
+        -math.pi / 2,
+        600,
+      );
+      w.bullets.single.hostile = false;
+      final events = run(w, 0.1);
+      expect(q.removed, isTrue);
+      expect(
+        events.whereType<BlockDestroyed>().single.cause,
+        DestroyCause.bullet,
+      );
+    });
+
+    test('爆風で壊れる', () {
+      final w = ready(['BQ...........N']);
+      final q = cell(w, 0, 1);
+      w.destroyBlock(cell(w, 0, 0), DestroyCause.ball);
+      run(w, 0.3);
+      expect(q.removed, isTrue);
+    });
+
+    test('FEVER TIME 中のボールで壊れる', () {
+      final w = ready(['......Q......N']);
+      w.addCombo(w.tuning.odCombo);
+      final q = cell(w, 0, 6);
+      aimUp(w, w.ball, q);
+      untilHit(w, q);
+      expect(q.removed, isTrue);
+    });
+
+    test('貫通弾のボールで壊れて、貫通する', () {
+      final w = ready(['......Q......N']);
+      final q = cell(w, 0, 6);
+      w.ball.pierce = 1;
+      aimUp(w, w.ball, q);
+      untilHit(w, q);
+      expect(q.removed, isTrue);
+      expect(w.ball.vy, lessThan(0));
+    });
+
+    test('全消しに数える (残っているとクリアにならない)', () {
+      final w = ready(['......Q......N']);
+      w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
+      final events = run(w, World.dt);
+      expect(events.whereType<RoundCleared>(), isEmpty);
+    });
   });
 }

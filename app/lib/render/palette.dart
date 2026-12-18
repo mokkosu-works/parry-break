@@ -42,6 +42,7 @@ abstract final class Palette {
     'S': Dot.rose,
     's': Dot.blush,
     'X': Dot.steel,
+    'Q': Dot.teal,
     '#': Dot.edge,
     'C': Dot.mustard,
     'K': Dot.white,
@@ -69,7 +70,7 @@ abstract final class Palette {
   ];
 }
 
-/// 盤面のドット絵の色 (16 色)。陰影は [Dot.light] / [Dot.dark] で作る。
+/// 盤面のドット絵の色 (16 色 + 共鳴ブロックの青緑)。陰影は [Dot.light] / [Dot.dark] で作る。
 abstract final class Dot {
   static const ink = Color(0xFF07060A);
   static const night = Color(0xFF15111C);
@@ -81,6 +82,9 @@ abstract final class Dot {
   static const mustard = Color(0xFFFFC414);
   static const mint = Color(0xFF14E08A);
   static const sky = Color(0xFF2E7BFF);
+
+  /// 共鳴ブロックの青緑。
+  static const teal = Color(0xFF18C8D0);
   static const violet = Color(0xFF9A45FF);
   static const steel = Color(0xFFA6A2BC);
   static const orange = Color(0xFFFF7A0F);

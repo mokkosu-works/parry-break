@@ -764,6 +764,12 @@ abstract class AppLocalizations {
   /// **'NEW: 鏡 — 撃ち返した弾をさらに跳ね返す。貫通弾でしか壊れない'**
   String get introMirror;
 
+  /// No description provided for @introResonance.
+  ///
+  /// In ja, this message translates to:
+  /// **'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる'**
+  String get introResonance;
+
   /// No description provided for @introWall.
   ///
   /// In ja, this message translates to:
@@ -1315,6 +1321,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'周りを巻き込んで誘爆する'**
   String get dexDescExplosive;
+
+  /// No description provided for @dexNameResonance.
+  ///
+  /// In ja, this message translates to:
+  /// **'共鳴ブロック'**
+  String get dexNameResonance;
+
+  /// No description provided for @dexDescResonance.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボールは効かない。撃ち返した弾で壊れる'**
+  String get dexDescResonance;
 
   /// No description provided for @dexNameWall.
   ///

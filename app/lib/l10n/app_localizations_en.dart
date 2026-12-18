@@ -424,6 +424,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'NEW: MIRROR — REFLECTS RETURNED BULLETS. ONLY PIERCE BREAKS IT';
 
   @override
+  String get introResonance =>
+      'NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT';
+
+  @override
   String get introWall =>
       'NEW: WALL — UNBREAKABLE, NOT NEEDED TO CLEAR. FEVER TIME BREAKS IT';
 
@@ -765,6 +769,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dexDescExplosive => 'Blows up its surroundings';
+
+  @override
+  String get dexNameResonance => 'Resonance Block';
+
+  @override
+  String get dexDescResonance =>
+      'Balls bounce off. Only returned shots break it.';
 
   @override
   String get dexNameWall => 'WALL';

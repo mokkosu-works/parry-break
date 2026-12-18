@@ -158,6 +158,7 @@
   "introMagnet": "NEW: MAGNET — ATTRACTS THE BALL",
   "introSplitter": "NEW: SPLITTER — SCATTERS SMALL BLOCKS",
   "introMirror": "NEW: MIRROR — REFLECTS RETURNED BULLETS. ONLY PIERCE BREAKS IT",
+  "introResonance": "NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT",
   "introWall": "NEW: WALL — UNBREAKABLE, NOT NEEDED TO CLEAR. FEVER TIME BREAKS IT",
   "introSpread": "NEW: SPREAD TURRET — PARRY THE WHOLE FAN AT ONCE",
   "introGatling": "NEW: GATLING — A TRACKING BURST; PARRY IN RHYTHM",
@@ -395,6 +396,8 @@
   "dexDescKeystone": "Break it and what it holds up collapses",
   "dexNameExplosive": "EXPLOSIVE",
   "dexDescExplosive": "Blows up its surroundings",
+  "dexNameResonance": "Resonance Block",
+  "dexDescResonance": "Balls bounce off. Only returned shots break it.",
   "dexNameWall": "WALL",
   "dexDescWall": "Unbreakable. Only FEVER TIME breaks it"
 }
