@@ -162,6 +162,7 @@ extension _RoundSystem on World {
     }
     for (final b in blocks) {
       if (b.flash > 0) b.flash -= dt;
+      if (b.ripple > 0) b.ripple -= dt;
       if (b.fall > 0) {
         final d = math.min(b.fall, 180 * dt);
         b.y += d;

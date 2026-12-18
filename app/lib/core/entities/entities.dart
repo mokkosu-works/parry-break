@@ -22,6 +22,9 @@ class Block {
   /// 被弾時の白い明滅の残り時間 (描画用)。
   double flash = 0;
 
+  /// 共鳴ブロックに出る波紋の残り時間と、起点 (ブロックの左上からの位置)。描画用。
+  double ripple = 0, rippleX = 0, rippleY = 0;
+
   // 攻撃ブロック (砲台など)
   double fireT = 0;
   bool telegraph = false;

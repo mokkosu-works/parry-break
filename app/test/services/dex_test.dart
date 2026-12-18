@@ -21,7 +21,7 @@ void main() {
     return (c, sp);
   }
 
-  test('14 枠の ID が、実装が持つブロックの種類と食い違わない', () {
+  test('15 枠の ID が、実装が持つブロックの種類と食い違わない', () {
     final all = standardBlocks().all.map((b) => b.id).toSet();
     // 分裂の子とボスのコアは図鑑に載せない。それ以外は、足したら図鑑にも足す
     expect(
@@ -29,7 +29,7 @@ void main() {
       all,
       reason: 'ブロックを足したら dexBlockIds にも足す',
     );
-    expect(dexBlockIds.toSet().length, 14);
+    expect(dexBlockIds.toSet().length, 15);
     expect(dexBlockIds.every(all.contains), isTrue);
   });
 

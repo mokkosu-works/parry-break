@@ -31,6 +31,7 @@ String? introText(
   'intro.magnet' => l10n.introMagnet,
   'intro.splitter' => l10n.introSplitter,
   'intro.mirror' => l10n.introMirror,
+  'intro.resonance' => l10n.introResonance,
   'intro.wall' => l10n.introWall,
   'intro.spread' => l10n.introSpread,
   'intro.gatling' => l10n.introGatling,

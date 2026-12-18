@@ -77,14 +77,14 @@ void main() {
     );
     await wait(t, 3);
 
-    // 保存データが空: 14 枠すべて ???、0/14
+    // 保存データが空: 15 枠すべて ???、0/15
     final menu = find.text('BLOCK DEX');
     await t.ensureVisible(menu);
     await t.tap(menu);
     await wait(t, 1.5);
     expect(find.byType(DexScreen), findsOneWidget);
-    expect(find.text('???'), findsNWidgets(14));
-    expect(countText(t), 'FOUND 0/14 ・ BROKEN 0/14');
+    expect(find.text('???'), findsNWidgets(15));
+    expect(countText(t), 'FOUND 0/15 ・ BROKEN 0/15');
     await shot(t, 'issue301_01_empty');
     await back(t);
 

@@ -11,6 +11,8 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parry_break/core/blocks/explosive.dart';
+import 'package:parry_break/core/blocks/resonance.dart';
+import 'package:parry_break/core/blocks/turret.dart';
 import 'package:parry_break/core/core.dart';
 import 'package:parry_break/l10n/app_localizations.dart';
 import 'package:parry_break/render/field_painter.dart' show introText;
@@ -264,6 +266,19 @@ List<String> stageProblems(
         );
       }
       out.addAll(_placeProblems(where, w));
+      // 共鳴ブロックは撃ち返した弾か爆風でしか壊せないので、砲台系か爆薬が同じ面にないと詰む
+      if (w.content case final LayoutContent c) {
+        final kinds = [
+          for (var r = 0; r < c.rows.length; r++)
+            for (var k = 0; k < c.rows[r].length; k++)
+              if (c.rows[r][k] != '.' && reg.contains(c.blockIdAt(r, k)))
+                reg[c.blockIdAt(r, k)],
+        ];
+        if (kinds.any((b) => b is ResonanceBlock) &&
+            !kinds.any((b) => b is GunBlock || b is ExplosiveBlock)) {
+          out.add('$where: 共鳴ブロックがあるのに、砲台系も爆薬もない');
+        }
+      }
     }
 
     // 連鎖爆発の星: どれかのラウンドに、目標の数以上の爆薬がある (連鎖の数は爆薬の爆発だけを数える)
@@ -408,6 +423,10 @@ void main() {
         expect(stageProblems(campaignJson, e), contains(contains(expected)));
       });
     }
+
+    campaignBreaks('共鳴ブロックだけで、砲台系も爆薬もない面', (c) {
+      roundOf(c, '7-1', 0)['rows'] = ['......Q.......', '......N.......'];
+    }, '7-1 の 1 ラウンド目: 共鳴ブロックがあるのに、砲台系も爆薬もない');
 
     test('"items": false と、アイテムの数値の tuning を認める (#252)', () {
       final c = _copy(campaignJson);

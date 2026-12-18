@@ -1892,6 +1892,108 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ch07",
+   "title": {
+    "ja": "第7章 共鳴",
+    "en": "CHAPTER 7  RESONANCE"
+   },
+   "stages": [
+    {
+     "id": "7-1",
+     "title": {
+      "ja": "響きを返せ",
+      "en": "ECHO BACK"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "......Q.......",
+        "......Q......."
+       ],
+       "difficulty": 48,
+       "intro": "intro.resonance",
+       "tuning": {
+        "descentBase": 3
+       }
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "returnKills",
+       "value": 2
+      },
+      {
+       "type": "time",
+       "value": 60
+      }
+     ]
+    },
+    {
+     "id": "7-2",
+     "title": {
+      "ja": "響きの通り道",
+      "en": "ECHO LANE"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "..T........T..",
+        "NNNNNNNNNNNNNN",
+        "NNQNNNQQNNNQNN"
+       ],
+       "difficulty": 50
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "returnKills",
+       "value": 5
+      },
+      {
+       "type": "noHit"
+      }
+     ]
+    },
+    {
+     "id": "7-3",
+     "title": {
+      "ja": "誘爆の響き",
+      "en": "BLAST ECHO"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NNQBQNNNNQBQNN",
+        "NNNNNNNNNNNNNN"
+       ],
+       "difficulty": 52
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "chainBlast",
+       "value": 2
+      },
+      {
+       "type": "time",
+       "value": 75
+      }
+     ]
+    }
+   ]
   }
  ]
 }

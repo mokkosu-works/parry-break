@@ -15,6 +15,7 @@ const blockIntros = {
   'M': 'intro.magnet',
   'S': 'intro.splitter',
   'X': 'intro.mirror',
+  'Q': 'intro.resonance',
   '#': 'intro.wall',
   'F': 'intro.spread',
   'G': 'intro.gatling',

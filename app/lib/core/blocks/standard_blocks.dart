@@ -5,6 +5,7 @@ import 'keystone.dart';
 import 'mirror.dart';
 import 'normal.dart';
 import 'reflector.dart';
+import 'resonance.dart';
 import 'splitter.dart';
 import 'turret.dart';
 import 'wall.dart';
@@ -26,5 +27,6 @@ BlockRegistry standardBlocks() => BlockRegistry(const [
   WallBlock(),
   KeystoneBlock(),
   ExplosiveBlock(),
+  ResonanceBlock(),
   CoreBlock(),
 ]);

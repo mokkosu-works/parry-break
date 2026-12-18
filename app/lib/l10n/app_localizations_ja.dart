@@ -404,6 +404,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introMirror => 'NEW: 鏡 — 撃ち返した弾をさらに跳ね返す。貫通弾でしか壊れない';
 
   @override
+  String get introResonance => 'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる';
+
+  @override
   String get introWall => 'NEW: 壊せない壁 — 全消しには数えない。FEVER TIME 中だけ壊せる';
 
   @override
@@ -738,6 +741,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dexDescExplosive => '周りを巻き込んで誘爆する';
+
+  @override
+  String get dexNameResonance => '共鳴ブロック';
+
+  @override
+  String get dexDescResonance => 'ボールは効かない。撃ち返した弾で壊れる';
 
   @override
   String get dexNameWall => '破壊不可';
