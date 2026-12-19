@@ -1992,6 +1992,97 @@
        "value": 75
       }
      ]
+    },
+    {
+     "id": "7-4",
+     "title": {
+      "ja": "共鳴の回廊",
+      "en": "RESONANT HALL"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "..T........T..",
+        "QQQQQQ..QQQQQQ",
+        "QQQQQQ..QQQQQQ",
+        "NNNNNNNNNNNNNN"
+       ],
+       "difficulty": 54
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "returnKills",
+       "value": 6
+      },
+      {
+       "type": "noHit"
+      }
+     ]
+    },
+    {
+     "id": "7-5",
+     "title": {
+      "ja": "鏡の反響",
+      "en": "MIRROR ECHO"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "..T........T..",
+        "QXQNQXQNNQXQNQ",
+        "NNNNNNNNNNNNNN"
+       ],
+       "difficulty": 56
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "returnKills",
+       "value": 5
+      },
+      {
+       "type": "time",
+       "value": 80
+      }
+     ]
+    },
+    {
+     "id": "7-6",
+     "title": {
+      "ja": "連鎖の共鳴",
+      "en": "CHAIN RESONANCE"
+     },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NNNN......NNNN",
+        "NNBB......BBNN",
+        "NNQQNNKKNNQQNN"
+       ],
+       "difficulty": 58
+      }
+     ],
+     "stars": [
+      {
+       "type": "clear"
+      },
+      {
+       "type": "chainBlast",
+       "value": 3
+      },
+      {
+       "type": "time",
+       "value": 90
+      }
+     ]
     }
    ]
   }
