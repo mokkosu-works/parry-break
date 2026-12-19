@@ -27,11 +27,11 @@ void main() {
     }
   });
 
-  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-3 だけ', () {
+  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6', () {
     expect(campaign.chapters, hasLength(7));
     expect(
       [for (final s in campaign.chapters[6].stages) s.id],
-      ['7-1', '7-2', '7-3'],
+      ['7-1', '7-2', '7-3', '7-4', '7-5', '7-6'],
     );
     for (final (i, ch) in campaign.chapters.take(6).indexed) {
       expect(ch.stages, hasLength(10), reason: ch.id);
@@ -47,6 +47,37 @@ void main() {
         reason: ch.id,
       );
     }
+  });
+
+  test('第 7 章 7-4〜7-6 は 14 幅の配置で、共鳴ブロックを含み、難易度が 7-3 から上がっていく (#306)', () {
+    var prev = campaign.stage('7-3')!.rounds.single.difficulty;
+    for (final (id, letters) in [
+      ('7-4', 'QN'),
+      ('7-5', 'QXN'),
+      ('7-6', 'QBKN'),
+    ]) {
+      final s = campaign.stage(id)!;
+      final w = s.rounds.single;
+      final rows = (w.content as LayoutContent).rows;
+      for (final r in rows) {
+        expect(r.length, 14, reason: id);
+      }
+      final used = rows
+          .join()
+          .replaceAll('.', '')
+          .replaceAll('T', '')
+          .split('')
+          .toSet();
+      expect(used, letters.split('').toSet(), reason: id);
+      expect(w.difficulty, greaterThan(prev), reason: id);
+      prev = w.difficulty;
+      expect(s.stars[0], isA<ClearStar>(), reason: id);
+      expect(s.stars[2] is NoHitStar || s.stars[2] is TimeStar, isTrue);
+    }
+    expect(
+      (campaign.stage('7-6')!.stars[1] as StatStar).kind,
+      StatKind.chainBlast,
+    );
   });
 
   test('ステージ名が章名と同じ文字列にならない (ステージ選択で見分けられるように)', () {
@@ -146,7 +177,7 @@ void main() {
       final first = stages.first;
       final prevMax = prev.map(level).reduce(math.max);
       if (ch.id == 'ch07') {
-        // 第 7 章 (共鳴) は 7-1〜7-3 だけの作りかけ。新しいブロックを覚える面なので、
+        // 第 7 章 (共鳴) は 7-1〜7-6 だけの作りかけ。新しいブロックを覚える面なので、
         // 第 6 章の最大より少し下 (10 以内) から始めてよい
         expect(level(first), greaterThanOrEqualTo(prevMax - 10));
         continue;
@@ -195,7 +226,7 @@ void main() {
   });
 
   test('スコア・耐久のクリア条件の面は各章に 1 つずつ (第4章にはスコアの面を置かない)', () {
-    // 第 7 章 (共鳴) は作りかけの 3 ステージだけなので数えない
+    // 第 7 章 (共鳴) は作りかけの 6 ステージだけなので数えない
     for (final ch in campaign.chapters.take(6)) {
       int count(bool Function(ClearCondition) f) =>
           ch.stages.where((s) => s.rounds.any((w) => f(w.clear))).length;
