@@ -1223,13 +1223,15 @@ class FieldPainter extends CustomPainter {
       pixelPaint(withAlpha(Dot.ink, (k * 3).ceil() / 3 * 0.8)),
     );
     if (k < 1) return;
-    final last = w.mode.roundAt(w.round.number + 1) == null;
+    final last = w.mode.roundAfter(w.round) == null;
     final title = w.round.ending
         ? 'ALL ROUNDS CLEAR'
         : last && w.mode is StageMode
         ? 'STAGE CLEAR'
         : last && w.mode is DailyMode
         ? 'DAILY CLEAR'
+        : last && w.mode is BossRushMode
+        ? 'BOSS RUSH CLEAR'
         : w.boss != null
         ? 'BOSS DESTROYED'
         : w.mode is StageMode

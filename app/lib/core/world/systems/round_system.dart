@@ -233,11 +233,13 @@ extension _RoundSystem on World {
   void _updateClear(double dt) {
     clearT += dt;
     if (clearT <= (round.ending ? 5 : 2.8)) return;
-    final next = mode.roundAt(round.number + 1);
+    final next = mode.roundAfter(round);
     if (next == null) {
       phase = WorldPhase.completed;
       emit(StageCompleted(score: score));
     } else {
+      // ボスラッシュは、次のボスをコンボ 0 から始める (アイテムの効果はクリアで消えている)
+      if (mode is BossRushMode) combo = 0;
       _loadRound(next);
     }
   }

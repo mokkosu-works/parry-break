@@ -285,6 +285,54 @@ void main() {
       expect(r.endlessOf(Difficulty.normal).bestScore, 5000);
     });
 
+    test('bossRush のない古いデータは記録なしとして読み、既存の記録は変わらない', () async {
+      final (c, sp) = await load(
+        '{"version":1,"endless":{"bestScore":5000,"plays":2},"stages":{}}',
+      );
+      final r = c.read(recordsProvider);
+      expect(r.bossRush.played, isFalse);
+      expect(r.bossRush.bestBosses, 0);
+      expect(r.endless.bestScore, 5000);
+      expect(sp.getString('records.broken'), isNull, reason: '退避しない');
+      expect(r.toJson().containsKey('bossRush'), isFalse);
+    });
+
+    test('bossRush の記録は保存 → 読み込みで同じになり、下がらない', () async {
+      final (c, sp) = await load();
+      final n = c.read(recordsProvider.notifier);
+      expect(n.submitBossRush(bosses: 1, score: 5000), isTrue);
+      expect(
+        n.submitBossRush(bosses: 2, score: 100),
+        isTrue,
+        reason: '数が多いほうが上',
+      );
+      expect(n.submitBossRush(bosses: 1, score: 9999), isFalse);
+      expect(n.submitBossRush(bosses: 2, score: 50), isFalse);
+      expect(
+        n.submitBossRush(bosses: 2, score: 300),
+        isTrue,
+        reason: '同じ数ならスコア',
+      );
+      final c2 = ProviderContainer(
+        overrides: [sharedPrefsProvider.overrideWithValue(sp)],
+      );
+      addTearDown(c2.dispose);
+      final r = c2.read(recordsProvider);
+      expect(r.bossRush.bestBosses, 2);
+      expect(r.bossRush.bestScore, 300);
+      expect(sp.getString('records.broken'), isNull);
+    });
+
+    test('bossRush を足しても、エンドレス・ステージの記録の保存は変わらない', () async {
+      final (c, _) = await load();
+      final n = c.read(recordsProvider.notifier);
+      n.submitEndless(score: 900, round: 5, stats: RunStats());
+      n.submitBossRush(bosses: 3, score: 1);
+      final r = c.read(recordsProvider);
+      expect(r.endless.bestScore, 900);
+      expect(r.bossRush.bestBosses, 3);
+    });
+
     test('EASY の記録は NORMAL と混ざらない', () async {
       final (c, sp) = await load();
       final n = c.read(recordsProvider.notifier);

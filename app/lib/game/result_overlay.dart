@@ -32,6 +32,7 @@ class ResultData {
     this.rank,
     this.over,
     this.daily,
+    this.bossRush,
     this.gain,
     this.quest,
   });
@@ -55,11 +56,25 @@ class ResultData {
   /// デイリーチャレンジなら、その日の記録をどうしたかと連続日数。[bestScore] はその日の最高得点。
   final DailyResult? daily;
 
+  /// ボスラッシュなら、倒したボスの数 (ランクは出さない)。[bestScore] は最高の倒した数のときのスコア。
+  final BossRushResult? bossRush;
+
   /// 今回入った XP とレベルの変化 (デバッグモードのプレイでは null で、何も出さない)。
   final LevelGain? gain;
 
   /// 今回新しく達成した今日のお題 (その XP は [gain] に含まれる)。なければ null か空。
   final QuestResult? quest;
+}
+
+/// 結果画面に出す、ボスラッシュの成績。
+class BossRushResult {
+  const BossRushResult({required this.bosses, required this.total});
+
+  /// 倒したボスの数。
+  final int bosses;
+
+  /// ボスの数 (全部)。
+  final int total;
 }
 
 /// デイリーの 1 回のプレイが、その日の記録 (その日の最高得点) をどうしたか。
@@ -266,8 +281,11 @@ class _ResultOverlayState extends State<ResultOverlay>
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final d = widget.data, stage = d.stage;
-    final win = (stage != null || d.daily != null) && d.cleared;
-    final title = stage == null
+    final win =
+        (stage != null || d.daily != null || d.bossRush != null) && d.cleared;
+    final title = d.bossRush != null
+        ? (win ? l.bossRushClear : 'GAME OVER')
+        : stage == null
         ? (win ? 'DAILY CLEAR' : 'GAME OVER')
         : (win ? 'STAGE CLEAR' : 'STAGE FAILED');
     // 勝ちはメインカラー (黄)、負けはアクセントカラー (赤)
@@ -386,9 +404,13 @@ class _ResultOverlayState extends State<ResultOverlay>
         PixelTag(d.difficulty.label, color: difficultyColor(d.difficulty)),
       ],
       // エンドレスは EASY のときだけ札を出す (NORMAL は札なし。ステージの難易度の札と同じ形)
-      if (stage == null && d.daily == null && d.difficulty != Difficulty.normal)
+      if (stage == null &&
+          d.daily == null &&
+          d.bossRush == null &&
+          d.difficulty != Difficulty.normal)
         PixelTag(d.difficulty.label, color: difficultyColor(d.difficulty)),
       if (d.daily != null) const PixelTag('DAILY', color: Palette.accent),
+      if (d.bossRush != null) PixelTag(l.bossRushName, color: Palette.accent),
       if (!win) PixelTag(cause, color: Palette.sub),
     ];
     if (compact) {
@@ -482,7 +504,9 @@ class _ResultOverlayState extends State<ResultOverlay>
 
   RunGap? _runGapOf(ResultData d) {
     final daily = d.daily;
-    if (d.stage != null || d.cleared || d.over == null) return null;
+    if (d.stage != null || d.cleared || d.over == null || d.bossRush != null) {
+      return null;
+    }
     final g = runGap(
       score: d.score,
       round: d.round,
@@ -1155,12 +1179,17 @@ class _ResultOverlayState extends State<ResultOverlay>
   /// エンドレスの成績 (計器風のタイルが順に出る)。
   Widget _stats(ResultData d, {bool compact = false}) {
     final s = d.stats;
+    final rush = d.bossRush;
+    final l = AppLocalizations.of(context);
     final items = <(String, String, bool)>[
-      (
-        'ROUND',
-        '${d.round}',
-        d.daily == null && d.round >= d.bestRound && d.round > 1,
-      ),
+      if (rush != null)
+        (l.bossRushBosses, '${rush.bosses}/${rush.total}', d.newBest)
+      else
+        (
+          'ROUND',
+          '${d.round}',
+          d.daily == null && d.round >= d.bestRound && d.round > 1,
+        ),
       ('MAX CHAIN', '${d.maxChain}', false),
       ('JUST', '${s.just}', false),
       ('GRAZE', '${s.graze}', false),

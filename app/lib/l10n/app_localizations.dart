@@ -1004,6 +1004,30 @@ abstract class AppLocalizations {
   /// **'今日の記録を更新しました・{n}日連続プレイ中'**
   String dailyUpdated(int n);
 
+  /// No description provided for @bossRushName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスラッシュ'**
+  String get bossRushName;
+
+  /// No description provided for @bossRushDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボス 3 体を続けて倒す。ミスしたら終わり'**
+  String get bossRushDesc;
+
+  /// No description provided for @bossRushClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスラッシュ クリア'**
+  String get bossRushClear;
+
+  /// No description provided for @bossRushBosses.
+  ///
+  /// In ja, this message translates to:
+  /// **'倒したボス'**
+  String get bossRushBosses;
+
   /// No description provided for @dailyKept.
   ///
   /// In ja, this message translates to:

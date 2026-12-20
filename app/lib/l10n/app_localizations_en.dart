@@ -574,6 +574,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bossRushName => 'BOSS RUSH';
+
+  @override
+  String get bossRushDesc => 'BEAT 3 BOSSES IN A ROW. ONE MISS ENDS IT';
+
+  @override
+  String get bossRushClear => 'BOSS RUSH CLEAR';
+
+  @override
+  String get bossRushBosses => 'BOSSES';
+
+  @override
   String dailyKept(int n) {
     return 'Today\'s record stands · $n-day streak';
   }

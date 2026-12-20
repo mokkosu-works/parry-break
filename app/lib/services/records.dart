@@ -63,6 +63,15 @@ class _Reader {
     stars: bools(j['stars']),
   );
 
+  /// `bossRush` がない古いデータは、記録なしとして読む。
+  BossRushRecord bossRush(Object? v) {
+    final j = map(v);
+    return BossRushRecord(
+      bestBosses: int_(j['bestBosses']),
+      bestScore: int_(j['bestScore']),
+    );
+  }
+
   Records records(Map<String, Object?> j) {
     final v = j['version'];
     // version がない古いデータは 1 として読む。今より新しい版のデータは、知っている項目だけを読む
@@ -81,8 +90,37 @@ class _Reader {
       endless: endless(j['endless']),
       endlessEasy: endless(j['endlessEasy']),
       stages: stages,
+      bossRush: bossRush(j['bossRush']),
     );
   }
+}
+
+/// ボスラッシュの記録 (端末の中だけ。ランキング・実績・履歴には載せない)。
+/// 倒したボスの数が多いほど上で、同じ数ならスコアが高いほう。
+class BossRushRecord {
+  const BossRushRecord({this.bestBosses = 0, this.bestScore = 0});
+
+  /// これまでで最高の、倒したボスの数。
+  final int bestBosses;
+
+  /// [bestBosses] を出したときのスコア (同じ数ならスコアの高いほうに更新する)。
+  final int bestScore;
+
+  /// 記録があるか (1 度でも遊んで、得点があった)。
+  bool get played => bestBosses > 0 || bestScore > 0;
+
+  /// 今回の [bosses] 体・[score] が、この記録を超えるか。
+  bool isBeatenBy(int bosses, int score) =>
+      bosses > bestBosses || (bosses == bestBosses && score > bestScore);
+
+  Map<String, Object?> toJson() => {
+    'bestBosses': bestBosses,
+    'bestScore': bestScore,
+  };
+
+  /// 型の違う項目は 0 として読む。
+  factory BossRushRecord.fromJson(Map<String, Object?> j) =>
+      _Reader().bossRush(j);
 }
 
 class EndlessRecord {
@@ -147,6 +185,7 @@ class Records {
     this.endless = const EndlessRecord(),
     this.endlessEasy = const EndlessRecord(),
     this.stages = const {},
+    this.bossRush = const BossRushRecord(),
   });
 
   /// エンドレス NORMAL の記録 (キーは以前のまま `endless`)。
@@ -155,6 +194,9 @@ class Records {
   /// エンドレス EASY の記録 (`endlessEasy`)。この項目を足す前のデータにはないので、空として読む。
   final EndlessRecord endlessEasy;
   final Map<String, StageRecord> stages;
+
+  /// ボスラッシュの記録 (`bossRush`)。この項目を足す前のデータにはないので、記録なしとして読む。
+  final BossRushRecord bossRush;
 
   static const version = 1;
 
@@ -208,6 +250,8 @@ class Records {
     'endless': endless.toJson(),
     'endlessEasy': endlessEasy.toJson(),
     'stages': {for (final e in stages.entries) e.key: e.value.toJson()},
+    // 遊ぶまでは書かない (遊んでいない人の保存データは今までと同じ形のまま)
+    if (bossRush.played) 'bossRush': bossRush.toJson(),
   };
 
   /// 壊れた項目 (形の違うステージの 1 件、型の違う値) だけを捨て、読める項目は残す。
@@ -276,9 +320,25 @@ class RecordsNotifier extends Notifier<Records> {
         endless: easy ? state.endless : updated,
         endlessEasy: easy ? updated : state.endlessEasy,
         stages: state.stages,
+        bossRush: state.bossRush,
       ),
     );
     return newBest;
+  }
+
+  /// ボスラッシュの結果を記録する。倒した数が増えた (同じ数ならスコアが上がった) ら true。
+  bool submitBossRush({required int bosses, required int score}) {
+    final old = state.bossRush;
+    if (!old.isBeatenBy(bosses, score)) return false;
+    _save(
+      Records(
+        endless: state.endless,
+        endlessEasy: state.endlessEasy,
+        stages: state.stages,
+        bossRush: BossRushRecord(bestBosses: bosses, bestScore: score),
+      ),
+    );
+    return true;
   }
 
   /// ステージの結果を記録する。最高スコアを更新したら true。
@@ -307,6 +367,7 @@ class RecordsNotifier extends Notifier<Records> {
             stars: merged,
           ),
         },
+        bossRush: state.bossRush,
       ),
     );
     return newBest;

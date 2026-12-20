@@ -38,8 +38,12 @@ class _MenuEntry {
     this.primary = false,
     this.side = false,
     this.badge = '',
+    this.hint,
   });
   final String label, meta;
+
+  /// 読み上げ用の 1 行の説明 (なければ付けない)。
+  final String? hint;
 
   /// 名前の横に出す目立つ印 (デイリーを今日まだ遊んでいないときの NEW)。空なら出さない。
   final String badge;
@@ -124,6 +128,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
       0,
       (s, st) => s + st.stars.length,
     );
+    final bossRush = records.bossRush;
     final daily = ref.watch(dailyProvider);
     final today = DailyChallenge.of(ref.read(dailyClockProvider)()).day;
     final streak = daily.streakOn(today);
@@ -191,6 +196,15 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
           }
         }),
       _MenuEntry('BLOCK DEX', () => push(const DexScreen())),
+      // 背の低い画面では BLOCK DEX と同じく入りきらず、メニューを送って開く (Issue #308)
+      _MenuEntry(
+        'BOSS RUSH',
+        () => push(const GameScreen(bossRush: true)),
+        hint: AppLocalizations.of(context).bossRushDesc,
+        meta: bossRush.played
+            ? 'BEST ${bossRush.bestBosses}/${BossRushMode.bosses}'
+            : '',
+      ),
       _MenuEntry(
         'DAILY',
         () => push(const GameScreen(daily: true)),
@@ -558,6 +572,7 @@ class _MenuItem extends StatelessWidget {
     return Semantics(
       button: true,
       label: entry.label,
+      hint: entry.hint,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => onHover(),
