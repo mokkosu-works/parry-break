@@ -546,6 +546,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get bossRushName => 'ボスラッシュ';
+
+  @override
+  String get bossRushDesc => 'ボス 3 体を続けて倒す。ミスしたら終わり';
+
+  @override
+  String get bossRushClear => 'ボスラッシュ クリア';
+
+  @override
+  String get bossRushBosses => '倒したボス';
+
+  @override
   String dailyKept(int n) {
     return '今日の記録は更新ならず・$n日連続プレイ中';
   }

@@ -16,6 +16,9 @@ abstract class GameMode {
 
   /// 最初に遊ぶラウンドの番号。
   int get firstRound => 1;
+
+  /// ラウンド [current] の次のラウンド。モードが終わりなら null。
+  RoundSpec? roundAfter(RoundSpec current) => roundAt(current.number + 1);
 }
 
 /// エンドレス (アーケード): 60 ラウンドを繰り返し、1 周ごとに速くなる。10 ラウンドごとにボス。
@@ -110,6 +113,36 @@ class DailyMode extends GameMode {
       number >= challenge.startRound && number <= challenge.lastRound
       ? content.round(number)
       : null;
+}
+
+/// ボスラッシュ (BOSS RUSH): エンドレスのボス 3 体 (R10 → R20 → R30) を続けて倒す。
+/// ミスしたらそこで終わり。ボスの形・攻撃・HP・制限時間はエンドレスの該当ボスと同じ。難易度は NORMAL 固定。
+///
+/// [roundAt] の番号は、何体目か (1 始まり)。返すラウンドの `number` は、エンドレスのボスの番号 (10 / 20 / 30)。
+class BossRushMode extends GameMode {
+  const BossRushMode(this.content);
+  final EndlessContent content;
+
+  /// 戦うボスの数。
+  static const bosses = 3;
+
+  /// [index] 体目 (1 始まり) のエンドレスのラウンド番号。
+  int numberOf(int index) => index * content.bossEvery;
+
+  @override
+  String get recordKey => 'bossRush';
+
+  @override
+  RoundSpec? roundAt(int number) =>
+      number >= 1 && number <= bosses ? content.round(numberOf(number)) : null;
+
+  @override
+  RoundSpec? roundAfter(RoundSpec current) =>
+      roundAt(current.number ~/ content.bossEvery + 1);
+
+  /// [round] (ラウンドの番号) まで進んだときに、倒したボスの数 ([cleared] なら全部)。
+  int defeated(int round, {required bool cleared}) =>
+      cleared ? bosses : (round ~/ content.bossEvery - 1).clamp(0, bosses);
 }
 
 /// 練習場のボールの速さ。

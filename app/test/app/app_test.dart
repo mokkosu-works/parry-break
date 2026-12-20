@@ -1929,6 +1929,8 @@ void main() {
           'RANKING',
           // BLOCK DEX は最後。667x375 では入りきらず、メニューを送って開く (Issue #301)
           if (size.height >= 393) 'BLOCK DEX',
+          // BOSS RUSH はその次 (Issue #308)。393 では入りきらず、メニューを送って開く
+          if (size.height >= 440) 'BOSS RUSH',
           'DAILY',
           'PRACTICE',
         ]) {
