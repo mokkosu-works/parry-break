@@ -1,6 +1,6 @@
 # アナリティクス: 収集 → 蓄積 → 分析 → レポート
 
-YouTube・Google Play・App Store の数字を、GitHub Actions が毎日取り、**日次の事実を時系列で蓄積**する。レポートは毎日、取得日の 3 日前(対象日)の数字と、対象日までの直近 7 日の推移を出す。その推移から決まった規則で事実(`facts.json`)を作り、Claude が分析と提案を書き、規則で検証してから、Discord に要約と HTML のレポートを送る。動画の制作やゲームの改修を進める AI(作業セッション)は、引き渡しファイルを読んで動く。
+YouTube・Google Play・App Store の数字を、GitHub Actions が毎日取り、**日次の事実を時系列で蓄積**する。レポートは毎日、取得日の 3 日前(対象日)の数字と、対象日までの直近 7 日の推移を出す。その推移から決まった規則で事実(`facts.json`)を作り、Claude が分析と提案を書き、規則で検証してから、HTML のレポートをデータ用リポジトリに残す(Discord への送信は、手動実行で `notify` を付けたときだけ)。動画の制作やゲームの改修を進める AI(作業セッション)は、引き渡しファイルを読んで動く。
 
 ```
 cron(毎日 9:30 JST) ▶ 収集 ─────────▶ 事実 ──────▶ 分析 ─────▶ 検証 ─────▶ レポート
@@ -55,8 +55,8 @@ cron(毎日 9:30 JST) ▶ 収集 ─────────▶ 事実 ───
 | 分析 | claude-code-action。`tools/analytics/prompt.md` の指示で `work/` を読み(Read だけ)、JSON を返す。**ログに出さない** | Claude のトークンだけ |
 | 検証・レポート | `extract.py` → `validate.py` → `report.py html` | なし |
 | 保存 | データ用リポジトリに commit・push(途中で失敗しても、取れた分は保存する) | deploy key |
-| Discord に送る | `report.py send` | Webhook |
-| 失敗の通知 | レポートを送れずに止まったときだけ、別ジョブで知らせる | Webhook |
+| Discord に送る | `report.py send`。**手動実行で `notify` を付けたときだけ**(毎日の自動実行では送らない) | Webhook |
+| 失敗の通知 | `notify` を付けた手動実行で、レポートを送れずに止まったときだけ、別ジョブで知らせる | Webhook |
 
 ### 動画の伸びと投稿内容
 - **伸び**: 公開日を 1 日目にして、1・3・7・14・28 日目までの累計の再生数を出す。公開日が違う動画を、同じ日数で比べるため。3 日目・7 日目は、全動画の中央値に対する倍率も出す。ストアに公開日からのデータが無い動画は、比較から外す(`backfill` で埋まる)。
@@ -90,7 +90,7 @@ Claude の出力が読めなくても止めない(提案なし・事実だけの
 - **HTML(保存用)**: `reports/<日付>.html` に残す。対象日の数字 → 直近 7 日と 7 日ごとの推移 → 動画の伸びと投稿内容(グラフ・表)→ 動画別 → Play・App Store → 提案 → データの状態。Discord には添付しない。
 - **HTML**: 1 ファイルで完結(外部を読み込まない、スクリプトなし、CSP で禁止)。値はすべてエスケープ。ダークモード対応。推移は SVG の折れ線。
 - `@` のメンションは無効。動画のタイトルや Claude の文章からリンクやコードができないよう、`[ ]` と `` ` `` は除いて載せる。Webhook の URL はログに出さない。送信に失敗したら、ジョブが赤になる。
-- 失敗の通知は、レポートを送れずにジョブが失敗したときだけ。`notify` を外した手動実行では送らない。
+- 失敗の通知は、`notify` を付けた手動実行で、レポートを送れずにジョブが失敗したときだけ。毎日の自動実行では送らない。
 
 ## 5. 鍵と設定(environment `analytics`)
 
@@ -152,9 +152,9 @@ App Store の数字は、App Store Connect API の **Analytics Reports** で取�
 
 - 自動: 毎日 9:30 JST(`analytics.yml` の cron)。時刻を変えるときは cron を直す(UTC で書く。遅いほど対象日の数字がそろいやすい)
 - 対象日を変えるとき: `collect.py` と `facts.py` の `LAG`(取得日の何日前を対象日にするか)をそろえて直す
-- 手動で動かす: Actions の analytics → Run workflow(ブランチは dev。`notify` を外すと Discord に送らない。`backfill_since` で過去分)
+- 手動で動かす: Actions の analytics → Run workflow(ブランチは dev。`notify` を付けたときだけ Discord に送る。`backfill_since` で過去分)
 - Claude の分析も毎日動く(`CLAUDE_CODE_OAUTH_TOKEN` の使用量になる)
-- **公開リポジトリの schedule は、60 日リポジトリに活動がないと止まる**。朝に Discord が来なければ、Actions の画面を確認する
+- **公開リポジトリの schedule は、60 日リポジトリに活動がないと止まる**。自動実行は Discord に知らせないので、動いているかは Actions の画面で確認する
 - 実験の記録: [`.claude/skills/analytics-handoff/SKILL.md`](../.claude/skills/analytics-handoff/SKILL.md) の 3 章
 
 ## 8. 既知の問題と、これから

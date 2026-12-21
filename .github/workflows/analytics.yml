@@ -17,7 +17,7 @@ on:
       notify:
         description: 'Discord に送る'
         type: boolean
-        default: true
+        default: false
 
 # GITHUB_TOKEN は既定で読み取りだけにする
 permissions:
@@ -164,7 +164,8 @@ jobs:
 
       - name: Discord に送る
         id: send
-        if: github.event_name == 'schedule' || inputs.notify
+        # 通知は切ってある。毎日の自動実行では送らず、手動実行で notify を付けたときだけ送る
+        if: inputs.notify
         working-directory: tools/analytics
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -184,8 +185,8 @@ jobs:
   # (収集の一部失敗でジョブが赤でも、レポートが届いていれば、そちらの「データの状態」に出るので重ねて送らない)
   notify-failure:
     needs: daily
-    # notify を外した手動実行では、レポートを送らないので、失敗も知らせない
-    if: failure() && needs.daily.outputs.sent != 'true' && (github.event_name == 'schedule' || inputs.notify)
+    # 自動実行と notify なしの手動実行では、レポートを送らないので、失敗も知らせない
+    if: failure() && needs.daily.outputs.sent != 'true' && inputs.notify
     runs-on: ubuntu-latest
     environment: analytics
     steps:
