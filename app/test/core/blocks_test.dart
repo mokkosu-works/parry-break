@@ -301,6 +301,19 @@ void main() {
       expect(shrapnel.every((u) => u.hostile && u.vy > 0), isTrue);
     });
 
+    test('誘爆の連鎖の何発目かが chainIndex で出て、間を空けると 0 に戻る', () {
+      final w = ready(['BBBB....B....N']);
+      List<int> idx() => run(
+        w,
+        0.6,
+      ).whereType<BlastExploded>().map((e) => e.chainIndex).toList();
+      w.destroyBlock(cell(w, 0, 0), DestroyCause.ball);
+      expect(idx(), [0, 1, 2, 3]);
+      run(w, 1.0); // 0.7 秒途切れる
+      w.destroyBlock(cell(w, 0, 8), DestroyCause.ball);
+      expect(idx(), [0]);
+    });
+
     test('範囲内の爆薬は誘爆し、範囲外の爆薬は誘爆しない', () {
       final chain = ready(['BB...........N']);
       chain.destroyBlock(cell(chain, 0, 0), DestroyCause.ball);

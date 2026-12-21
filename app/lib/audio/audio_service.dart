@@ -42,6 +42,18 @@ abstract class AudioService {
   void setAppActive(bool active);
 }
 
+/// 誘爆の連鎖で爆発音の音程が上がる段の数 (0〜[blastPitchSteps])。9 発目以降は頭打ち。
+const blastPitchSteps = 7;
+
+/// 連鎖の [chainIndex] 発目 (0 始まり) の音程の段。8 段目 (7) で頭打ち。
+int blastPitchStep(int chainIndex) => chainIndex.clamp(0, blastPitchSteps);
+
+/// 段ごとに 1.5 半音ずつ上げたときの再生速度。
+double blastPlaySpeed(int step) => math.pow(2, step * 1.5 / 12).toDouble();
+
+/// 高い段ほど少し小さくして、連鎖が長くても耳に刺さらないようにする。
+double blastVolume(int step) => 1 - 0.04 * step;
+
 /// 音を出さない実装 (Web のプレビューやテスト)。
 class SilentAudio implements AudioService {
   @override
@@ -81,6 +93,7 @@ abstract class AudioBackend {
     double volume = 1,
     bool looping = false,
     bool paused = false,
+    double speed = 1,
   });
   void stop(SoundHandle h);
   void setPause(SoundHandle h, bool paused);
@@ -109,12 +122,18 @@ class SoLoudBackend implements AudioBackend {
     double volume = 1,
     bool looping = false,
     bool paused = false,
-  }) => _sl.play(
-    source as AudioSource,
-    volume: volume,
-    looping: looping,
-    paused: paused,
-  );
+    double speed = 1,
+  }) {
+    final h = _sl.play(
+      source as AudioSource,
+      volume: volume,
+      looping: looping,
+      paused: paused,
+    );
+    if (speed != 1) _sl.setRelativePlaySpeed(h, speed);
+    return h;
+  }
+
   @override
   void stop(SoundHandle h) => _sl.stop(h);
   @override
@@ -185,11 +204,16 @@ class SoLoudAudio implements AudioService {
   }
 
   @override
-  void play(String name, {double gap = 0}) {
+  void play(
+    String name, {
+    double gap = 0,
+    double speed = 1,
+    double volume = 1,
+  }) {
     if (!_ready || _sfx <= 0) return;
     if (gap > 0 && !_throttle(name, gap)) return;
     final s = _src[name];
-    if (s != null) _sl.play(s, volume: _sfx);
+    if (s != null) _sl.play(s, volume: _sfx * volume, speed: speed);
   }
 
   @override
@@ -251,11 +275,17 @@ class SoLoudAudio implements AudioService {
         play('crumble', gap: 0.1);
       case KeystoneBroken():
         play('keystone');
-      case BlastExploded(:final kind):
+      case BlastExploded(:final kind, :final chainIndex):
         if (kind == BlastKind.breaker) {
           play('breaker');
         } else {
-          play('blast', gap: 0.05);
+          final step = blastPitchStep(chainIndex);
+          play(
+            'blast',
+            gap: 0.05,
+            speed: blastPlaySpeed(step),
+            volume: blastVolume(step),
+          );
         }
       case Grazed():
         play('graze', gap: 0.04);

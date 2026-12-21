@@ -94,7 +94,15 @@ extension _BlockSystem on World {
 
   void _explode(PendingBlast e) {
     final breaker = e.kind == BlastKind.breaker;
-    emit(BlastExploded(e.x, e.y, e.r, e.kind));
+    emit(
+      BlastExploded(
+        e.x,
+        e.y,
+        e.r,
+        e.kind,
+        e.kind == BlastKind.bomb ? blastChain.n : 0,
+      ),
+    );
     if (phase == WorldPhase.playing) {
       final hits = blocks
           .where(
