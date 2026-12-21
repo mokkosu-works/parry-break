@@ -12,11 +12,13 @@ class _Voice {
     required this.volume,
     required this.looping,
     required this.paused,
+    this.speed = 1,
   });
   final String name;
   double volume;
   final bool looping;
   bool paused;
+  final double speed;
   bool stopped = false;
 
   bool get playing => !stopped && !paused;
@@ -43,6 +45,7 @@ class _FakeBackend implements AudioBackend {
     double volume = 1,
     bool looping = false,
     bool paused = false,
+    double speed = 1,
   }) {
     final id = _next++;
     voices[id] = _Voice(
@@ -50,6 +53,7 @@ class _FakeBackend implements AudioBackend {
       volume: volume,
       looping: looping,
       paused: paused,
+      speed: speed,
     );
     return SoundHandle(id);
   }
@@ -230,5 +234,39 @@ void main() {
       ..leaveGame();
     expect(be.voices, isEmpty);
     expect(be.globalVolume, 1);
+  });
+
+  group('誘爆の音階', () {
+    test('音程の段は 8 段目で頭打ちになり、段ごとに速く・小さくなる', () {
+      expect(
+        [for (var i = 0; i < 12; i++) blastPitchStep(i)],
+        [
+          0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 7, //
+        ],
+      );
+      expect(blastPitchStep(100), 7);
+      expect(blastPlaySpeed(0), 1);
+      expect(blastPlaySpeed(1), greaterThan(1));
+      expect(blastPlaySpeed(7), greaterThan(blastPlaySpeed(6)));
+      expect(blastVolume(7), lessThan(blastVolume(0)));
+    });
+
+    test('爆発音は chainIndex の段で再生速度が変わり、ブレイカーは変わらない', () async {
+      final be2 = _FakeBackend();
+      final a = SoLoudAudio(
+        backend: be2,
+        bank: () async => {'blast': Uint8List(0), 'breaker': Uint8List(0)},
+      );
+      await a.init();
+      a.handle(const BlastExploded(0, 0, 84, BlastKind.bomb, 0));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      a.handle(const BlastExploded(0, 0, 84, BlastKind.bomb, 3));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      a.handle(const BlastExploded(0, 0, 84, BlastKind.bomb, 20));
+      a.handle(const BlastExploded(0, 0, 84, BlastKind.breaker, 5));
+      final speeds = be2.live('blast').map((v) => v.speed).toList();
+      expect(speeds, [1, blastPlaySpeed(3), blastPlaySpeed(7)]);
+      expect(be2.live('breaker').single.speed, 1);
+    });
   });
 }

@@ -223,10 +223,13 @@ final class BlockFell extends GameEvent {
   final int noteIndex;
 }
 
+/// 爆発した。[chainIndex] は誘爆の連鎖の何発目か (0 始まり。連鎖ボーナスの爆発数 n と同じ数え方で、
+/// 爆薬以外の爆発は 0)。
 final class BlastExploded extends GameEvent {
-  const BlastExploded(this.x, this.y, this.r, this.kind);
+  const BlastExploded(this.x, this.y, this.r, this.kind, [this.chainIndex = 0]);
   final double x, y, r;
   final BlastKind kind;
+  final int chainIndex;
 }
 
 final class BreakerTriggered extends GameEvent {
