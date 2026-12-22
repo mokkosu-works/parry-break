@@ -11,6 +11,7 @@ import 'cosmetics.dart';
 import 'fx.dart';
 import 'item_painter.dart';
 import 'palette.dart';
+import 'parry_marker.dart';
 import 'pixel.dart';
 import 'text_cache.dart';
 
@@ -89,6 +90,9 @@ class FieldPainter extends CustomPainter {
   /// 発射とパリィを PARRY ボタンでする操作方式 (レール方式) か。
   /// 案内を「TAP」ではなく PARRY ボタンを指す文にする。設定の変更に合わせて書き換える。
   bool parryButton;
+
+  /// 落ちてくるボールの着地位置の目印を描くか (設定の「パリィの目印」)。描くだけで、判定には関わらない。
+  bool showParryMarker = true;
 
   /// 選んだパドルの色と、ボールの軌跡の色 (design.md 9.9。null は今までのボールの色)。描くだけで、判定には関わらない。
   /// パリィ中・クールダウン・スタン・被弾後の点滅の色と、FEVER TIME・貫通・ブレイカーの軌跡の色は入れ替えない。
@@ -688,6 +692,7 @@ class FieldPainter extends CustomPainter {
     final dark = pixelPaint(Dot.dark(col));
     _c.drawRect(Rect.fromLTWH(x + _d * 2, y + _d, _d, _d), dark);
     _c.drawRect(Rect.fromLTWH(x + pw - _d * 3, y + _d, _d, _d), dark);
+    if (showParryMarker && !attract) _parryMarker();
     if (pr.active && w.phase == WorldPhase.playing) {
       // パリィの受付: 広がるドットの弧
       final k = ((w.t - pr.press) / w.tuning.parryWindow).clamp(0.0, 1.0);
@@ -721,6 +726,30 @@ class FieldPainter extends CustomPainter {
         ),
         pixelPaint(Dot.brick),
       );
+    }
+  }
+
+  /// パドルの線の上に、メインのボールが届く位置の目印 (下向きの三角) を出す。
+  /// 残り 0.5 秒を切ると現れ、パリィの受付時間に入ると明るくなる。
+  void _parryMarker() {
+    final w = world, b = w.ball;
+    if (w.phase != WorldPhase.playing ||
+        !w.ballInPlay ||
+        b.attached ||
+        b.lost) {
+      return;
+    }
+    final land = parryLanding(b.x, b.y, b.vx, b.vy);
+    if (land == null || land.time > 0.5) return;
+    final inWindow = land.time <= w.tuning.parryWindow;
+    final col = !inWindow
+        ? Dot.steel
+        : (_blink(10, calm: false) ? Dot.white : Dot.mustard);
+    final paint = pixelPaint(col);
+    final y = Field.paddleY - _d * 4;
+    for (var i = 0; i < 3; i++) {
+      final hw = _d * (2 - i) + _d / 2;
+      _c.drawRect(Rect.fromLTWH(land.x - hw, y + i * _d, hw * 2, _d), paint);
     }
   }
 

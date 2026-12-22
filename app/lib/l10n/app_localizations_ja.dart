@@ -325,6 +325,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsShowTiming => 'タイミングの表示';
 
   @override
+  String get settingsParryMarker => 'パリィの目印';
+
+  @override
+  String get settingsParryMarkerHelp => 'ボールが届く位置を、パドルの線に出す';
+
+  @override
   String get settingsShowTimingHelp =>
       'パリィの判定の下に、早い (EARLY)・遅い (LATE) とずれ (ms) を出します';
 

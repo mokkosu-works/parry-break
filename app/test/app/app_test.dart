@@ -1591,6 +1591,13 @@ void main() {
       expect(s().showTiming, isFalse);
       await key(LogicalKeyboardKey.arrowRight);
       expect(s().showTiming, isTrue);
+      // パリィの目印 (#314): 既定は ON、← で OFF、→ で ON
+      await key(LogicalKeyboardKey.arrowDown);
+      expect(s().showParryMarker, isTrue);
+      await key(LogicalKeyboardKey.arrowLeft);
+      expect(s().showParryMarker, isFalse);
+      await key(LogicalKeyboardKey.arrowRight);
+      expect(s().showParryMarker, isTrue);
       await key(LogicalKeyboardKey.arrowDown);
       await key(LogicalKeyboardKey.arrowLeft);
       expect(s().language, 'ja');

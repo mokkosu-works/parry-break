@@ -32,6 +32,7 @@ class Settings {
     this.quality = GraphicsQuality.high,
     this.reduceEffects = false,
     this.showTiming = true,
+    this.showParryMarker = true,
     this.language,
     this.debugMode = false,
     this.difficulty = Difficulty.normal,
@@ -60,6 +61,9 @@ class Settings {
 
   /// パリィの判定の下に、接触とのずれ (EARLY / LATE と ms) を出す。
   final bool showTiming;
+
+  /// 落ちてくるボールが届く位置を、パドルの線に出す。
+  final bool showParryMarker;
 
   /// 'ja' / 'en'。null なら端末の言語。
   final String? language;
@@ -92,6 +96,7 @@ class Settings {
     GraphicsQuality? quality,
     bool? reduceEffects,
     bool? showTiming,
+    bool? showParryMarker,
     String? Function()? language,
     bool? debugMode,
     Difficulty? difficulty,
@@ -109,6 +114,7 @@ class Settings {
     quality: quality ?? this.quality,
     reduceEffects: reduceEffects ?? this.reduceEffects,
     showTiming: showTiming ?? this.showTiming,
+    showParryMarker: showParryMarker ?? this.showParryMarker,
     language: language != null ? language() : this.language,
     debugMode: debugMode ?? this.debugMode,
     difficulty: difficulty ?? this.difficulty,
@@ -128,6 +134,7 @@ class Settings {
     'quality': quality.name,
     'reduceEffects': reduceEffects,
     'showTiming': showTiming,
+    'showParryMarker': showParryMarker,
     'language': language,
     'debugMode': debugMode,
     'difficulty': difficulty.name,
@@ -159,6 +166,7 @@ class Settings {
       quality: pick(GraphicsQuality.values, j['quality'], d.quality),
       reduceEffects: bool_(j['reduceEffects'], d.reduceEffects),
       showTiming: bool_(j['showTiming'], d.showTiming),
+      showParryMarker: bool_(j['showParryMarker'], d.showParryMarker),
       language: switch (j['language']) {
         'ja' => 'ja',
         'en' => 'en',

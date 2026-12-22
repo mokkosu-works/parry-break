@@ -341,6 +341,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsShowTiming => 'Show timing';
 
   @override
+  String get settingsParryMarker => 'Parry marker';
+
+  @override
+  String get settingsParryMarkerHelp =>
+      'Shows where the ball will reach the paddle line.';
+
+  @override
   String get settingsShowTimingHelp =>
       'Shows EARLY / LATE and how many ms you were off under each parry';
 
