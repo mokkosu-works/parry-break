@@ -4,6 +4,19 @@ import 'package:parry_break/render/cosmetics.dart';
 import 'package:parry_break/services/settings.dart';
 
 void main() {
+  group('パリィの目印 (showParryMarker)', () {
+    test('初期値は ON。項目のない古い保存データも ON', () {
+      expect(const Settings().showParryMarker, isTrue);
+      expect(Settings.fromJson(const {'haptics': false}).showParryMarker, true);
+    });
+
+    test('OFF にすると保存され、読み戻される', () {
+      final j = const Settings().copyWith(showParryMarker: false).toJson();
+      expect(j['showParryMarker'], false);
+      expect(Settings.fromJson(j).showParryMarker, isFalse);
+    });
+  });
+
   group('エンドレスの難易度 (endlessDifficulty)', () {
     test('初期値は NORMAL。項目のない古い保存データも NORMAL として読む', () {
       expect(const Settings().endlessDifficulty, Difficulty.normal);

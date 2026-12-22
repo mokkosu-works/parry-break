@@ -263,6 +263,8 @@
   "settingsReduceEffects": "演出を控えめにする",
   "settingsReduceEffectsHelp": "フラッシュ・点滅・画面の揺れと、メニューの動きを抑えます",
   "settingsShowTiming": "タイミングの表示",
+  "settingsParryMarker": "パリィの目印",
+  "settingsParryMarkerHelp": "ボールが届く位置を、パドルの線に出す",
   "settingsShowTimingHelp": "パリィの判定の下に、早い (EARLY)・遅い (LATE) とずれ (ms) を出します",
   "practiceHelp": "ボールは落としても 1 秒で出直します。ここでのプレイは記録に残りません",
   "settingsLanguage": "言語",

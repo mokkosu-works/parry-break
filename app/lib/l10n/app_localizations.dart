@@ -620,6 +620,18 @@ abstract class AppLocalizations {
   /// **'タイミングの表示'**
   String get settingsShowTiming;
 
+  /// No description provided for @settingsParryMarker.
+  ///
+  /// In ja, this message translates to:
+  /// **'パリィの目印'**
+  String get settingsParryMarker;
+
+  /// No description provided for @settingsParryMarkerHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボールが届く位置を、パドルの線に出す'**
+  String get settingsParryMarkerHelp;
+
   /// No description provided for @settingsShowTimingHelp.
   ///
   /// In ja, this message translates to:

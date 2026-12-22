@@ -512,6 +512,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
         _Row(
+          label: l.settingsParryMarker,
+          help: l.settingsParryMarkerHelp,
+          child: _OnOff(
+            color: color,
+            value: s.showParryMarker,
+            onChanged: (v) => n.update((x) => x.copyWith(showParryMarker: v)),
+          ),
+        ),
+        _Row(
           label: l.settingsLanguage,
           child: _Choice<String>(
             color: color,

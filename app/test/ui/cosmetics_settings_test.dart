@@ -194,7 +194,7 @@ void main() {
     // 表示の分類へ入り、見た目の最初の項目 (パドル) まで ↓
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     await t.pump();
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await t.pump();
     }

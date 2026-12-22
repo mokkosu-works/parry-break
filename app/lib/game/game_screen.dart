@@ -586,6 +586,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
       repaint: _ctl.frame,
     );
     _painter!.parryButton = settings.controls != ControlScheme.zones;
+    _painter!.showParryMarker = settings.showParryMarker;
     // 選んだ見た目 (まだ解放されていない色は既定)。描くだけで、遊びには関わらない
     final level = ref.watch(progressProvider.select((p) => p.level));
     _painter!.paddleColor = Cosmetics.resolve(
