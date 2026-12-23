@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../core/blocks/blink.dart';
 import '../core/blocks/resonance.dart';
 import '../core/core.dart';
 import 'palette.dart';
@@ -48,6 +49,8 @@ class BlockPainterRegistry {
   static final Map<String, BlockPainterFn> _defaults = {
     'X': _mirror,
     'Q': _resonance,
+    'L': _blink,
+    'l': _blink,
     '#': _wall,
     'K': _keystone,
     'B': _explosive,
@@ -176,6 +179,32 @@ void _resonance(BlockPaintContext ctx, Block b, Rect r) {
     _dotRing(c, hx, hy, big, Dot.white);
   }
   c.restore();
+}
+
+/// 明滅ブロック: 実体ありは明るい水色のはっきりした枠。実体なしは半透明の点線の枠だけ。
+/// 入れ替わる 0.5 秒前から枠が点滅する (控えめ設定では点滅させない)。
+void _blink(BlockPaintContext ctx, Block b, Rect r) {
+  final c = ctx.canvas, i = _inner(r), col = Palette.blocks['L']!;
+  final bb = b.behavior as BlinkBlock;
+  final solid = bb.isSolid(b);
+  final flick = !ctx.calm && bb.isWarning(b) && (b.blinkT * 12).floor().isEven;
+  if (solid) {
+    bevelRect(c, i, col);
+    pixelFrame(c, i, Dot.white);
+    if (flick) pixelFrame(c, i.deflate(_d), Dot.dark(col));
+    return;
+  }
+  // 点線の枠 (1 ドットおきに塗る)
+  final p = pixelPaint(withAlpha(col, flick ? 0.9 : 0.45));
+  final cols = (i.width / _d).floor(), rows = (i.height / _d).floor();
+  for (var gy = 0; gy < rows; gy++) {
+    for (var gx = 0; gx < cols; gx++) {
+      final edge = gx == 0 || gy == 0 || gx == cols - 1 || gy == rows - 1;
+      if (edge && (gx + gy).isEven) {
+        c.drawRect(Rect.fromLTWH(i.left + gx * _d, i.top + gy * _d, _d, _d), p);
+      }
+    }
+  }
 }
 
 /// 中心 ([cx], [cy])・半径 [rad] の輪 (1 ドット幅)。

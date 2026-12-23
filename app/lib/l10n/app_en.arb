@@ -161,6 +161,7 @@
   "introSplitter": "NEW: SPLITTER — SCATTERS SMALL BLOCKS",
   "introMirror": "NEW: MIRROR — REFLECTS RETURNED BULLETS. ONLY PIERCE BREAKS IT",
   "introResonance": "NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT",
+  "introBlink": "Blink Block: passes through while faded. Parried shots still break it",
   "introWall": "NEW: WALL — UNBREAKABLE, NOT NEEDED TO CLEAR. FEVER TIME BREAKS IT",
   "introSpread": "NEW: SPREAD TURRET — PARRY THE WHOLE FAN AT ONCE",
   "introGatling": "NEW: GATLING — A TRACKING BURST; PARRY IN RHYTHM",
@@ -404,6 +405,8 @@
   "dexDescExplosive": "Blows up its surroundings",
   "dexNameResonance": "Resonance Block",
   "dexDescResonance": "Balls bounce off. Only returned shots break it.",
+  "dexNameBlink": "Blink Block",
+  "dexDescBlink": "Fades every 2 seconds. Passes through while faded. Returned shots still break it.",
   "dexNameWall": "WALL",
   "dexDescWall": "Unbreakable. Only FEVER TIME breaks it"
 }

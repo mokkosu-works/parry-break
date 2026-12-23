@@ -179,6 +179,7 @@ extension _BallSystem on World {
     for (var k = blocks.length - 1; k >= 0; k--) {
       if (k >= blocks.length) continue; // 破壊で配列が縮んだ
       final bl = blocks[k];
+      if (!bl.behavior.isCollidable(bl)) continue;
       final ax = bl.x + form.ox, ay = bl.y + form.oy;
       final nx = clampD(b.x, ax, ax + bl.w), ny = clampD(b.y, ay, ay + bl.h);
       final dx = b.x - nx, dy = b.y - ny;

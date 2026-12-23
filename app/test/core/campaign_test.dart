@@ -27,8 +27,12 @@ void main() {
     }
   });
 
-  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6', () {
-    expect(campaign.chapters, hasLength(7));
+  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3', () {
+    expect(campaign.chapters, hasLength(8));
+    expect(
+      [for (final s in campaign.chapters[7].stages) s.id],
+      ['8-1', '8-2', '8-3'],
+    );
     expect(
       [for (final s in campaign.chapters[6].stages) s.id],
       ['7-1', '7-2', '7-3', '7-4', '7-5', '7-6'],
@@ -226,7 +230,7 @@ void main() {
   });
 
   test('スコア・耐久のクリア条件の面は各章に 1 つずつ (第4章にはスコアの面を置かない)', () {
-    // 第 7 章 (共鳴) は作りかけの 6 ステージだけなので数えない
+    // 第 7 章 (共鳴)・第 8 章 (明滅) は作りかけなので数えない
     for (final ch in campaign.chapters.take(6)) {
       int count(bool Function(ClearCondition) f) =>
           ch.stages.where((s) => s.rounds.any((w) => f(w.clear))).length;

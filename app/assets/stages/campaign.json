@@ -2085,6 +2085,73 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ch08",
+   "title": { "ja": "第8章 明滅", "en": "CHAPTER 8  BLINK" },
+   "stages": [
+    {
+     "id": "8-1",
+     "title": { "ja": "ちかちか", "en": "FLICKER" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NNNNNNNNNNNNNN",
+        "NLNNLNNNNLNNLN",
+        "NNNLNNNNNNLNNN"
+       ],
+       "difficulty": 60,
+       "intro": "intro.blink"
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 2 },
+      { "type": "time", "value": 70 }
+     ]
+    },
+    {
+     "id": "8-2",
+     "title": { "ja": "ずれる光", "en": "OFFSET LIGHT" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NNNNNNNNNNNNNN",
+        "LLLLNNNNNNllll",
+        "NLLNNNNNNNNllN"
+       ],
+       "difficulty": 62
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 3 },
+      { "type": "noHit" }
+     ]
+    },
+    {
+     "id": "8-3",
+     "title": { "ja": "撃ち返せ", "en": "RETURN FIRE" },
+     "rounds": [
+      {
+       "rows": [
+        "..T........T..",
+        "NLLNNNNNNNNLLN",
+        "NNLlNNNNNNlLNN",
+        "NNNNNNNNNNNNNN"
+       ],
+       "difficulty": 64
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 3 },
+      { "type": "time", "value": 85 }
+     ]
+    }
+   ]
   }
  ]
 }

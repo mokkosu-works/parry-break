@@ -413,6 +413,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introResonance => 'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる';
 
   @override
+  String get introBlink => '明滅ブロック: 消えている間は素通り。撃ち返した弾なら壊せる';
+
+  @override
   String get introWall => 'NEW: 壊せない壁 — 全消しには数えない。FEVER TIME 中だけ壊せる';
 
   @override
@@ -765,6 +768,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dexDescResonance => 'ボールは効かない。撃ち返した弾で壊れる';
+
+  @override
+  String get dexNameBlink => '明滅ブロック';
+
+  @override
+  String get dexDescBlink => '2 秒ごとに消える。消えている間は素通り。撃ち返した弾なら壊せる';
 
   @override
   String get dexNameWall => '破壊不可';

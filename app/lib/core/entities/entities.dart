@@ -25,6 +25,9 @@ class Block {
   /// 共鳴ブロックに出る波紋の残り時間と、起点 (ブロックの左上からの位置)。描画用。
   double ripple = 0, rippleX = 0, rippleY = 0;
 
+  /// 明滅ブロックの経過時間 (秒)。ラウンドが始まって進んだ時間だけ数える。
+  double blinkT = 0;
+
   // 攻撃ブロック (砲台など)
   double fireT = 0;
   bool telegraph = false;

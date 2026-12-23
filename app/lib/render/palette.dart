@@ -43,6 +43,8 @@ abstract final class Palette {
     's': Dot.blush,
     'X': Dot.steel,
     'Q': Dot.teal,
+    'L': Dot.aqua,
+    'l': Dot.aqua,
     '#': Dot.edge,
     'C': Dot.mustard,
     'K': Dot.white,
@@ -85,6 +87,9 @@ abstract final class Dot {
 
   /// 共鳴ブロックの青緑。
   static const teal = Color(0xFF18C8D0);
+
+  /// 明滅ブロックの明るい水色。
+  static const aqua = Color(0xFF5CE8FF);
   static const violet = Color(0xFF9A45FF);
   static const steel = Color(0xFFA6A2BC);
   static const orange = Color(0xFFFF7A0F);

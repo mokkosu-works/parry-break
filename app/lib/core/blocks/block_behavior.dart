@@ -53,6 +53,9 @@ abstract class BlockBehavior {
   /// 崩落の支点か (要石・ボスのコア)。
   bool get anchor => false;
 
+  /// ボールが当たる (跳ね返る・壊れる) 実体があるか。false の間はボールが素通りする。
+  bool isCollidable(Block b) => true;
+
   /// ボールが当たった。
   HitResult onBall(World w, Block b, BallHit hit) {
     if (hit.pierce) {
