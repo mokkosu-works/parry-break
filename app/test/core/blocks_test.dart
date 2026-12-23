@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:parry_break/core/blocks/blink.dart';
 import 'package:parry_break/core/core.dart';
 
 import 'helpers.dart';
@@ -51,6 +52,7 @@ double degFromDown(Ball b) => (math.atan2(b.vx, b.vy) / deg).abs();
 
 void main() {
   resonanceTests();
+  blinkTests();
   group('反射ブロック', () {
     (double, double) reflect() {
       final w = ready(['......R......N']);
@@ -619,6 +621,134 @@ void resonanceTests() {
 
     test('全消しに数える (残っているとクリアにならない)', () {
       final w = ready(['......Q......N']);
+      w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
+      final events = run(w, World.dt);
+      expect(events.whereType<RoundCleared>(), isEmpty);
+    });
+  });
+}
+
+// Issue #316: 明滅ブロック (2.0 秒ごとに実体あり/なしが入れ替わる。実体なしは素通りで、撃ち返した弾だけ壊せる)
+void blinkTests() {
+  BlinkBlock beh(Block b) => b.behavior as BlinkBlock;
+  group('明滅ブロック', () {
+    test('2.0 秒の境界で実体あり/なしが入れ替わる。l は逆位相', () {
+      final w = ready(['......L.....l.']);
+      final a = cell(w, 0, 6), b = cell(w, 0, 12);
+      a.blinkT = 0;
+      b.blinkT = 0;
+      expect(beh(a).isSolid(a), isTrue);
+      expect(beh(b).isSolid(b), isFalse);
+      a.blinkT = 1.99;
+      expect(beh(a).isSolid(a), isTrue);
+      a.blinkT = 2.0;
+      expect(beh(a).isSolid(a), isFalse);
+      a.blinkT = 3.99;
+      expect(beh(a).isSolid(a), isFalse);
+      a.blinkT = 4.0;
+      expect(beh(a).isSolid(a), isTrue);
+      b.blinkT = 2.0;
+      expect(beh(b).isSolid(b), isTrue);
+    });
+
+    test('入れ替わる 0.5 秒前から予告する', () {
+      final w = ready(['......L.......']);
+      final b = cell(w, 0, 6);
+      b.blinkT = 1.4;
+      expect(beh(b).isWarning(b), isFalse);
+      b.blinkT = 1.6;
+      expect(beh(b).isWarning(b), isTrue);
+      b.blinkT = 2.1;
+      expect(beh(b).isWarning(b), isFalse);
+      b.blinkT = 3.6;
+      expect(beh(b).isWarning(b), isTrue);
+    });
+
+    test('時間はステップで進み、同じ入力なら同じ結果になる', () {
+      List<bool> trace() {
+        final w = ready(['......L.....l.N']);
+        final b = cell(w, 0, 6);
+        final out = <bool>[];
+        for (var k = 0; k < 600; k++) {
+          w.step(World.dt);
+          out.add(beh(b).isSolid(b));
+        }
+        return out;
+      }
+
+      final x = trace();
+      expect(x, trace());
+      expect(x.contains(true) && x.contains(false), isTrue);
+    });
+
+    test('実体ありなら、ボールで壊れる (100 点)', () {
+      final w = ready(['......L......N']);
+      final b = cell(w, 0, 6);
+      aimUp(w, w.ball, b);
+      final s0 = w.score;
+      untilHit(w, b);
+      expect(b.removed, isTrue);
+      expect(w.score - s0, 100 * w.mult);
+    });
+
+    test('実体なしの間は、ボールが素通りして壊れない・跳ね返らない', () {
+      final w = ready(['......l......N']);
+      final b = cell(w, 0, 6);
+      aimUp(w, w.ball, b);
+      final events = <GameEvent>[];
+      var through = false;
+      for (var k = 0; k < 60 && beh(b).isSolid(b) == false; k++) {
+        w.step(World.dt);
+        events.addAll(w.drainEvents());
+        if (w.ball.y < b.y + w.form.oy) through = true;
+      }
+      expect(through, isTrue, reason: 'ボールがブロックの上まで抜けた');
+      expect(b.removed, isFalse);
+      expect(b.hp, 1);
+      expect(events.whereType<BlockDeflected>(), isEmpty);
+    });
+
+    test('実体なしのブロックは、貫通弾・爆風・SHOT でも壊れない', () {
+      final w = ready(['Bl...........N']);
+      final l = cell(w, 0, 1);
+      w.destroyBlock(cell(w, 0, 0), DestroyCause.ball);
+      run(w, 0.3);
+      expect(l.removed, isFalse);
+      expect(beh(l).onShot(w, l), isFalse);
+      expect(l.removed, isFalse);
+    });
+
+    test('実体ありなら、爆風でも壊れる', () {
+      final w = ready(['BL...........N']);
+      final l = cell(w, 0, 1);
+      w.destroyBlock(cell(w, 0, 0), DestroyCause.ball);
+      run(w, 0.3);
+      expect(l.removed, isTrue);
+    });
+
+    test('実体なしでも、撃ち返した弾で壊れて 200 点入る', () {
+      final w = ready(['......l......N']);
+      final b = cell(w, 0, 6);
+      expect(beh(b).isSolid(b), isFalse);
+      final s0 = w.score;
+      w.fireBullet(
+        b.x + w.form.ox + b.w / 2,
+        b.y + w.form.oy + b.h + 40,
+        -math.pi / 2,
+        600,
+      );
+      w.bullets.single.hostile = false;
+      final events = run(w, 0.1);
+      expect(b.removed, isTrue);
+      expect(
+        events.whereType<BlockDestroyed>().single.cause,
+        DestroyCause.bullet,
+      );
+      expect(w.score - s0, 200 * w.mult);
+    });
+
+    test('全消しに数える (残っているとクリアにならない)', () {
+      final w = ready(['......l......N']);
       w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
       final events = run(w, World.dt);
       expect(events.whereType<RoundCleared>(), isEmpty);

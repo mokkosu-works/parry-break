@@ -1,4 +1,5 @@
 import 'block_behavior.dart';
+import 'blink.dart';
 import 'core_block.dart';
 import 'explosive.dart';
 import 'keystone.dart';
@@ -28,5 +29,7 @@ BlockRegistry standardBlocks() => BlockRegistry(const [
   KeystoneBlock(),
   ExplosiveBlock(),
   ResonanceBlock(),
+  BlinkBlock(),
+  BlinkBlock(shifted: true),
   CoreBlock(),
 ]);
