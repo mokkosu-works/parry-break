@@ -1262,6 +1262,8 @@ class FieldPainter extends CustomPainter {
         ? 'DAILY CLEAR'
         : last && w.mode is BossRushMode
         ? 'BOSS RUSH CLEAR'
+        : last && w.mode is BossDrillMode
+        ? 'BOSS DRILL CLEAR'
         : w.boss != null
         ? 'BOSS DESTROYED'
         : w.mode is StageMode

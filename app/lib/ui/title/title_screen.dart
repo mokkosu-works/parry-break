@@ -20,6 +20,7 @@ import '../../services/records.dart';
 import '../../services/settings.dart';
 import '../help_screen.dart';
 import '../quest_panel.dart';
+import '../boss_drill_panel.dart';
 import '../dex_screen.dart';
 import '../history_screen.dart';
 import '../settings_screen.dart';
@@ -205,6 +206,14 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
             ? 'BEST ${bossRush.bestBosses}/${BossRushMode.bosses}'
             : '',
       ),
+      _MenuEntry('BOSS DRILL', () async {
+        final boss = await showBossDrillPanel(
+          context,
+          ref.read(recordsProvider),
+        );
+        if (boss == null || !mounted) return;
+        push(GameScreen(bossDrill: boss));
+      }, hint: AppLocalizations.of(context).bossDrillDesc),
       _MenuEntry(
         'DAILY',
         () => push(const GameScreen(daily: true)),

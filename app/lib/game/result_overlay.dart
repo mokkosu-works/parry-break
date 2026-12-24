@@ -9,6 +9,7 @@ import '../render/pixel.dart';
 import '../services/progress.dart';
 import '../services/quests.dart';
 import '../ui/arcade.dart';
+import '../ui/boss_drill_panel.dart';
 import '../ui/quest_text.dart';
 import '../ui/stage_text.dart';
 import '../ui/widgets.dart';
@@ -33,6 +34,7 @@ class ResultData {
     this.over,
     this.daily,
     this.bossRush,
+    this.bossDrill,
     this.gain,
     this.quest,
   });
@@ -59,6 +61,9 @@ class ResultData {
   /// ボスラッシュなら、倒したボスの数 (ランクは出さない)。[bestScore] は最高の倒した数のときのスコア。
   final BossRushResult? bossRush;
 
+  /// ボス稽古なら、選んだボスと最短クリア時間 (ランクは出さない)。[bestScore] は最短時間のときのスコア。
+  final BossDrillResult? bossDrill;
+
   /// 今回入った XP とレベルの変化 (デバッグモードのプレイでは null で、何も出さない)。
   final LevelGain? gain;
 
@@ -75,6 +80,17 @@ class BossRushResult {
 
   /// ボスの数 (全部)。
   final int total;
+}
+
+/// 結果画面に出す、ボス稽古の成績。
+class BossDrillResult {
+  const BossDrillResult({required this.boss, required this.best});
+
+  /// 選んだボスの番号 (10 / 20 / 30)。
+  final int boss;
+
+  /// このボスの最短クリア時間 (秒。クリアしていなければ 0)。
+  final double best;
 }
 
 /// デイリーの 1 回のプレイが、その日の記録 (その日の最高得点) をどうしたか。
@@ -282,8 +298,14 @@ class _ResultOverlayState extends State<ResultOverlay>
     final l = AppLocalizations.of(context);
     final d = widget.data, stage = d.stage;
     final win =
-        (stage != null || d.daily != null || d.bossRush != null) && d.cleared;
-    final title = d.bossRush != null
+        (stage != null ||
+            d.daily != null ||
+            d.bossRush != null ||
+            d.bossDrill != null) &&
+        d.cleared;
+    final title = d.bossDrill != null
+        ? (win ? l.bossDrillClear : 'GAME OVER')
+        : d.bossRush != null
         ? (win ? l.bossRushClear : 'GAME OVER')
         : stage == null
         ? (win ? 'DAILY CLEAR' : 'GAME OVER')
@@ -407,10 +429,13 @@ class _ResultOverlayState extends State<ResultOverlay>
       if (stage == null &&
           d.daily == null &&
           d.bossRush == null &&
+          d.bossDrill == null &&
           d.difficulty != Difficulty.normal)
         PixelTag(d.difficulty.label, color: difficultyColor(d.difficulty)),
       if (d.daily != null) const PixelTag('DAILY', color: Palette.accent),
       if (d.bossRush != null) PixelTag(l.bossRushName, color: Palette.accent),
+      if (d.bossDrill case final drill?)
+        PixelTag(bossDrillName(drill.boss), color: Palette.accent),
       if (!win) PixelTag(cause, color: Palette.sub),
     ];
     if (compact) {
@@ -504,7 +529,11 @@ class _ResultOverlayState extends State<ResultOverlay>
 
   RunGap? _runGapOf(ResultData d) {
     final daily = d.daily;
-    if (d.stage != null || d.cleared || d.over == null || d.bossRush != null) {
+    if (d.stage != null ||
+        d.cleared ||
+        d.over == null ||
+        d.bossRush != null ||
+        d.bossDrill != null) {
       return null;
     }
     final g = runGap(
@@ -1179,12 +1208,13 @@ class _ResultOverlayState extends State<ResultOverlay>
   /// エンドレスの成績 (計器風のタイルが順に出る)。
   Widget _stats(ResultData d, {bool compact = false}) {
     final s = d.stats;
-    final rush = d.bossRush;
+    final rush = d.bossRush, drill = d.bossDrill;
     final l = AppLocalizations.of(context);
     final items = <(String, String, bool)>[
+      // ボス稽古のボスの名前は、タイトル横の札に出す (タイルには長くて入らない)
       if (rush != null)
         (l.bossRushBosses, '${rush.bosses}/${rush.total}', d.newBest)
-      else
+      else if (drill == null)
         (
           'ROUND',
           '${d.round}',
@@ -1196,7 +1226,12 @@ class _ResultOverlayState extends State<ResultOverlay>
       ('COLLAPSE', '×${s.bestCollapse}', false),
       ('BLAST', '×${s.bestBlast}', false),
       ('RICOCHET', '×${s.bestRicochet}', false),
-      ('TIME', _time(s.playTime), false),
+      if (drill != null) ...[
+        // 倒したときだけ最短時間を更新する。時間は 1:23.4 の形
+        ('TIME', drillTime(s.playTime), d.cleared && d.newBest),
+        (l.bossDrillBest, drillTime(drill.best), false),
+      ] else
+        ('TIME', _time(s.playTime), false),
     ];
     // 狭い画面では 3 列に並べる (2 列だと縦に入らない)
     return LayoutBuilder(

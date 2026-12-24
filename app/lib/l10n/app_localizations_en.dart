@@ -597,6 +597,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bossRushBosses => 'BOSSES';
 
   @override
+  String get bossDrillDesc => 'Pick one boss and take it on';
+
+  @override
+  String get bossDrillClear => 'BOSS DRILL CLEAR';
+
+  @override
+  String get bossDrillBest => 'BEST TIME';
+
+  @override
   String dailyKept(int n) {
     return 'Today\'s record stands · $n-day streak';
   }

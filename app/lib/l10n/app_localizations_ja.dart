@@ -567,6 +567,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bossRushBosses => '倒したボス';
 
   @override
+  String get bossDrillDesc => 'ボスを 1 体選んで挑む';
+
+  @override
+  String get bossDrillClear => 'BOSS DRILL CLEAR';
+
+  @override
+  String get bossDrillBest => '最短';
+
+  @override
   String dailyKept(int n) {
     return '今日の記録は更新ならず・$n日連続プレイ中';
   }
