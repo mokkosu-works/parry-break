@@ -418,6 +418,9 @@
   "bossRushDesc": "ボス 3 体を続けて倒す。ミスしたら終わり",
   "bossRushClear": "ボスラッシュ クリア",
   "bossRushBosses": "倒したボス",
+  "bossDrillDesc": "ボスを 1 体選んで挑む",
+  "bossDrillClear": "BOSS DRILL CLEAR",
+  "bossDrillBest": "最短",
   "dailyKept": "今日の記録は更新ならず・{n}日連続プレイ中",
   "@dailyFirst": {
     "placeholders": {

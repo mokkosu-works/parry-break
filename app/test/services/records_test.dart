@@ -333,6 +333,75 @@ void main() {
       expect(r.bossRush.bestBosses, 3);
     });
 
+    test('bossDrill のない古いデータは記録なしとして読み、既存の記録は変わらない', () async {
+      final (c, sp) = await load(
+        '{"version":1,"endless":{"bestScore":5000,"plays":2},"stages":{}}',
+      );
+      final r = c.read(recordsProvider);
+      expect(r.bossDrill, isEmpty);
+      expect(r.drillOf(10).cleared, isFalse);
+      expect(r.endless.bestScore, 5000);
+      expect(sp.getString('records.broken'), isNull, reason: '退避しない');
+      expect(r.toJson().containsKey('bossDrill'), isFalse, reason: '遊ぶまで書かない');
+    });
+
+    test('bossDrill の記録は、クリアしたときだけ、短いほうに更新される', () async {
+      final (c, sp) = await load();
+      final n = c.read(recordsProvider.notifier);
+      expect(n.submitBossDrill(boss: 20, time: 90.5, score: 1000), isTrue);
+      expect(n.submitBossDrill(boss: 20, time: 95, score: 9999), isFalse);
+      expect(n.submitBossDrill(boss: 20, time: 90.5, score: 900), isFalse);
+      expect(n.submitBossDrill(boss: 20, time: 90.5, score: 1100), isTrue);
+      expect(n.submitBossDrill(boss: 20, time: 80.1, score: 10), isTrue);
+      expect(n.submitBossDrill(boss: 10, time: 50, score: 5), isTrue);
+      expect(
+        n.submitBossDrill(boss: 40, time: 1, score: 1),
+        isFalse,
+        reason: '選べないボス',
+      );
+      expect(n.submitBossDrill(boss: 30, time: 0, score: 1), isFalse);
+      final c2 = ProviderContainer(
+        overrides: [sharedPrefsProvider.overrideWithValue(sp)],
+      );
+      addTearDown(c2.dispose);
+      final r = c2.read(recordsProvider);
+      expect(r.drillOf(20).bestTime, 80.1);
+      expect(r.drillOf(20).bestScore, 10);
+      expect(r.drillOf(10).bestTime, 50);
+      expect(r.drillOf(30).cleared, isFalse);
+      expect(sp.getString('records.broken'), isNull);
+    });
+
+    test('bossDrill の壊れた値・負の値は記録なしとして読み、ほかは残す', () async {
+      final (c, sp) = await load(
+        '{"version":1,"endless":{"bestScore":5000},"stages":{},'
+        '"bossDrill":{"10":{"bestTime":-3,"bestScore":5},'
+        '"20":{"bestTime":"x","bestScore":5},'
+        '"30":{"bestTime":61.5,"bestScore":700},'
+        '"99":{"bestTime":1,"bestScore":1}}}',
+      );
+      final r = c.read(recordsProvider);
+      expect(r.drillOf(10).cleared, isFalse);
+      expect(r.drillOf(20).cleared, isFalse);
+      expect(r.drillOf(30).bestTime, 61.5);
+      expect(r.drillOf(30).bestScore, 700);
+      expect(r.endless.bestScore, 5000);
+      expect(sp.getString('records.broken'), isNotNull, reason: '元を退避する');
+      final (c2, _) = await load('{"version":1,"bossDrill":"x"}');
+      expect(c2.read(recordsProvider).bossDrill, isEmpty);
+    });
+
+    test('bossDrill を足しても、ボスラッシュ・エンドレスの保存で消えない', () async {
+      final (c, _) = await load();
+      final n = c.read(recordsProvider.notifier);
+      n.submitBossDrill(boss: 10, time: 40, score: 7);
+      n.submitEndless(score: 900, round: 5, stats: RunStats());
+      n.submitBossRush(bosses: 1, score: 1);
+      final r = c.read(recordsProvider);
+      expect(r.drillOf(10).bestTime, 40);
+      expect(r.endless.bestScore, 900);
+    });
+
     test('EASY の記録は NORMAL と混ざらない', () async {
       final (c, sp) = await load();
       final n = c.read(recordsProvider.notifier);

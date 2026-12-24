@@ -1046,6 +1046,24 @@ abstract class AppLocalizations {
   /// **'倒したボス'**
   String get bossRushBosses;
 
+  /// No description provided for @bossDrillDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスを 1 体選んで挑む'**
+  String get bossDrillDesc;
+
+  /// No description provided for @bossDrillClear.
+  ///
+  /// In ja, this message translates to:
+  /// **'BOSS DRILL CLEAR'**
+  String get bossDrillClear;
+
+  /// No description provided for @bossDrillBest.
+  ///
+  /// In ja, this message translates to:
+  /// **'最短'**
+  String get bossDrillBest;
+
   /// No description provided for @dailyKept.
   ///
   /// In ja, this message translates to:

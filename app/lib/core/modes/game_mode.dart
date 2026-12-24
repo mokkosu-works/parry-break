@@ -145,6 +145,29 @@ class BossRushMode extends GameMode {
       cleared ? bosses : (round ~/ content.bossEvery - 1).clamp(0, bosses);
 }
 
+/// ボス稽古 (BOSS DRILL): エンドレスのボスを 1 体だけ選んで、何度でも挑む。
+/// ミスか時間切れで終わり、倒すとそこで終わり (次のラウンドはない)。難易度は NORMAL 固定。
+/// ボスの形・攻撃・HP・制限時間・アイテムはエンドレスの該当ボスと同じ。
+///
+/// [boss] は選んだボスのエンドレスのラウンド番号 (10 / 20 / 30)。[roundAt] の 1 が、そのボスの戦い。
+class BossDrillMode extends GameMode {
+  const BossDrillMode(this.content, this.boss);
+  final EndlessContent content;
+  final int boss;
+
+  /// 選べるボスのエンドレスのラウンド番号 (R10 / R20 / R30。ボスラッシュの 1〜3 体目と同じ)。
+  static const bosses = [10, 20, 30];
+
+  @override
+  String get recordKey => 'bossDrill';
+
+  @override
+  RoundSpec? roundAt(int number) => number == 1 ? content.round(boss) : null;
+
+  @override
+  RoundSpec? roundAfter(RoundSpec current) => null;
+}
+
 /// 練習場のボールの速さ。
 enum PracticeSpeed {
   /// コンボ段階 1 の速さ。

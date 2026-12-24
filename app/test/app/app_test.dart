@@ -1938,6 +1938,8 @@ void main() {
           if (size.height >= 393) 'BLOCK DEX',
           // BOSS RUSH はその次 (Issue #308)。393 では入りきらず、メニューを送って開く
           if (size.height >= 440) 'BOSS RUSH',
+          // BOSS DRILL は BOSS RUSH の下 (Issue #318)
+          if (size.height >= 480) 'BOSS DRILL',
           'DAILY',
           'PRACTICE',
         ]) {

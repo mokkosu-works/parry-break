@@ -72,6 +72,37 @@ class _Reader {
     );
   }
 
+  double time_(Object? v) {
+    if (v == null) return 0;
+    if (v is num && v.isFinite && v >= 0) return v.toDouble();
+    lossy = true; // 負の値・型の違う値は記録なし
+    return 0;
+  }
+
+  /// `bossDrill` がない古いデータは、記録なしとして読む。キーは 10 / 20 / 30 だけ。
+  Map<int, BossDrillRecord> bossDrill(Object? v) {
+    final out = <int, BossDrillRecord>{};
+    for (final e in map(v).entries) {
+      final boss = int.tryParse(e.key);
+      final j = e.value;
+      if (boss == null || !BossDrillMode.bosses.contains(boss) || j is! Map) {
+        lossy = true; // 知らないキー・形の違う 1 件だけを捨てる
+        continue;
+      }
+      final r = BossDrillRecord(
+        bestTime: time_(j['bestTime']),
+        bestScore: int_(j['bestScore']),
+      );
+      // 負のスコアは記録なし
+      if (r.bestScore < 0) {
+        lossy = true;
+      } else if (r.cleared) {
+        out[boss] = r;
+      }
+    }
+    return out;
+  }
+
   Records records(Map<String, Object?> j) {
     final v = j['version'];
     // version がない古いデータは 1 として読む。今より新しい版のデータは、知っている項目だけを読む
@@ -91,8 +122,32 @@ class _Reader {
       endlessEasy: endless(j['endlessEasy']),
       stages: stages,
       bossRush: bossRush(j['bossRush']),
+      bossDrill: bossDrill(j['bossDrill']),
     );
   }
+}
+
+/// ボス稽古の、ボス 1 体ぶんの記録 (端末の中だけ。ランキング・実績・履歴には載せない)。
+/// 最短のクリア時間 (秒) が短いほど上で、同じならスコアが高いほう。クリアしたときだけ更新する。
+class BossDrillRecord {
+  const BossDrillRecord({this.bestTime = 0, this.bestScore = 0});
+
+  /// 最短のクリア時間 (秒)。0 ならまだクリアしていない。
+  final double bestTime;
+
+  /// [bestTime] を出したときのスコア。
+  final int bestScore;
+
+  bool get cleared => bestTime > 0;
+
+  /// 今回の [time] 秒・[score] が、この記録を超えるか。
+  bool isBeatenBy(double time, int score) =>
+      !cleared || time < bestTime || (time == bestTime && score > bestScore);
+
+  Map<String, Object?> toJson() => {
+    'bestTime': bestTime,
+    'bestScore': bestScore,
+  };
 }
 
 /// ボスラッシュの記録 (端末の中だけ。ランキング・実績・履歴には載せない)。
@@ -186,6 +241,7 @@ class Records {
     this.endlessEasy = const EndlessRecord(),
     this.stages = const {},
     this.bossRush = const BossRushRecord(),
+    this.bossDrill = const {},
   });
 
   /// エンドレス NORMAL の記録 (キーは以前のまま `endless`)。
@@ -197,6 +253,13 @@ class Records {
 
   /// ボスラッシュの記録 (`bossRush`)。この項目を足す前のデータにはないので、記録なしとして読む。
   final BossRushRecord bossRush;
+
+  /// ボス稽古の記録 (`bossDrill`。キーはボスの番号 10 / 20 / 30)。足す前のデータにはないので、記録なしとして読む。
+  final Map<int, BossDrillRecord> bossDrill;
+
+  /// ボス [boss] (10 / 20 / 30) のボス稽古の記録。
+  BossDrillRecord drillOf(int boss) =>
+      bossDrill[boss] ?? const BossDrillRecord();
 
   static const version = 1;
 
@@ -252,6 +315,10 @@ class Records {
     'stages': {for (final e in stages.entries) e.key: e.value.toJson()},
     // 遊ぶまでは書かない (遊んでいない人の保存データは今までと同じ形のまま)
     if (bossRush.played) 'bossRush': bossRush.toJson(),
+    if (bossDrill.isNotEmpty)
+      'bossDrill': {
+        for (final e in bossDrill.entries) '${e.key}': e.value.toJson(),
+      },
   };
 
   /// 壊れた項目 (形の違うステージの 1 件、型の違う値) だけを捨て、読める項目は残す。
@@ -321,6 +388,7 @@ class RecordsNotifier extends Notifier<Records> {
         endlessEasy: easy ? updated : state.endlessEasy,
         stages: state.stages,
         bossRush: state.bossRush,
+        bossDrill: state.bossDrill,
       ),
     );
     return newBest;
@@ -336,6 +404,31 @@ class RecordsNotifier extends Notifier<Records> {
         endlessEasy: state.endlessEasy,
         stages: state.stages,
         bossRush: BossRushRecord(bestBosses: bosses, bestScore: score),
+        bossDrill: state.bossDrill,
+      ),
+    );
+    return true;
+  }
+
+  /// ボス稽古でボス [boss] を倒した結果を記録する (倒したときだけ呼ぶ)。
+  /// 最短時間を更新した (同じ時間ならスコアが上がった) ら true。
+  bool submitBossDrill({
+    required int boss,
+    required double time,
+    required int score,
+  }) {
+    if (!(time > 0) || !BossDrillMode.bosses.contains(boss)) return false;
+    if (!state.drillOf(boss).isBeatenBy(time, score)) return false;
+    _save(
+      Records(
+        endless: state.endless,
+        endlessEasy: state.endlessEasy,
+        stages: state.stages,
+        bossRush: state.bossRush,
+        bossDrill: {
+          ...state.bossDrill,
+          boss: BossDrillRecord(bestTime: time, bestScore: score),
+        },
       ),
     );
     return true;
@@ -368,6 +461,7 @@ class RecordsNotifier extends Notifier<Records> {
           ),
         },
         bossRush: state.bossRush,
+        bossDrill: state.bossDrill,
       ),
     );
     return newBest;

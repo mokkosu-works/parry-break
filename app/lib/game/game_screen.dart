@@ -39,6 +39,7 @@ import '../ui/pixel_icons.dart';
 /// プレイ画面。[stage] があればステージモード、なければエンドレス (エンドレスは NORMAL か EASY。[difficulty] で渡す)。
 /// [practice] なら練習場 (記録・ランキング・履歴・広告の回数・評価の依頼に数えない)。
 /// [daily] ならデイリーチャレンジ (NORMAL 固定。その日の最高得点を記録にし、ランキングには毎回送る)。
+/// [bossDrill] (10 / 20 / 30) ならボス稽古 (そのボスだけと戦う。ボスラッシュと同じ扱い)。
 /// [bossRush] ならボスラッシュ (NORMAL 固定。端末の中の記録だけに残し、ランキング・実績・履歴・広告の回数には数えない)。
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({
@@ -48,12 +49,14 @@ class GameScreen extends ConsumerStatefulWidget {
     this.practice = false,
     this.daily = false,
     this.bossRush = false,
+    this.bossDrill,
   });
   final StageDef? stage;
 
   /// ステージモードとエンドレスの難易度 (エンドレスで HARD は NORMAL として扱う)。DAILY・練習場は常に NORMAL。
   final Difficulty difficulty;
   final bool practice, daily, bossRush;
+  final int? bossDrill;
 
   /// このプレイで実際に使う難易度。ステージはそのまま、エンドレスは NORMAL / EASY、DAILY・練習場は NORMAL。
   static Difficulty effectiveDifficulty({
@@ -61,10 +64,11 @@ class GameScreen extends ConsumerStatefulWidget {
     bool practice = false,
     bool daily = false,
     bool bossRush = false,
+    bool bossDrill = false,
     Difficulty difficulty = Difficulty.normal,
   }) {
     if (stage != null) return difficulty;
-    if (practice || daily || bossRush) return Difficulty.normal;
+    if (practice || daily || bossRush || bossDrill) return Difficulty.normal;
     return difficulty == Difficulty.easy ? Difficulty.easy : Difficulty.normal;
   }
 
@@ -74,6 +78,7 @@ class GameScreen extends ConsumerStatefulWidget {
     practice: practice,
     daily: daily,
     bossRush: bossRush,
+    bossDrill: bossDrill != null,
     difficulty: difficulty,
   );
 
@@ -127,6 +132,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _ => null,
   };
 
+  /// ボス稽古のとき、そのモード。
+  BossDrillMode? get _bossDrill => switch (_ctl.mode) {
+    final BossDrillMode m => m,
+    _ => null,
+  };
+
   int _bossesDefeated(BossRushMode m, World w) =>
       m.defeated(w.round.number, cleared: w.phase == WorldPhase.completed);
 
@@ -143,6 +154,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
         ? PracticeMode()
         : daily != null
         ? DailyMode(content.endless, daily)
+        : widget.bossDrill != null && stage == null
+        ? BossDrillMode(content.endless, widget.bossDrill!)
         : widget.bossRush && stage == null
         ? BossRushMode(content.endless)
         : stage != null
@@ -160,7 +173,11 @@ class _GameScreenState extends ConsumerState<GameScreen>
       achievements: AchievementTracker.forPlay(
         practice: widget.practice,
         debug: () => ref.read(debugModeProvider),
-        endless: stage == null && daily == null && !widget.bossRush,
+        endless:
+            stage == null &&
+            daily == null &&
+            !widget.bossRush &&
+            widget.bossDrill == null,
         onUnlock: _unlock,
       ),
       // ブロック図鑑 (デバッグモードのプレイは数えない)
@@ -239,12 +256,28 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (ref.read(debugModeProvider)) {
       // デバッグモードのプレイは記録にもランキングにも残さない
       final cleared =
-          (stage != null || _daily != null || widget.bossRush) &&
+          (stage != null ||
+              _daily != null ||
+              widget.bossRush ||
+              widget.bossDrill != null) &&
           w.phase == WorldPhase.completed;
       final stars = stage?.evaluate(
         StageResult(cleared: cleared, score: w.score, stats: w.stats),
       );
       _outcome = _Outcome(newBest: false, stars: stars, cleared: cleared);
+      return;
+    }
+    if (_bossDrill case final drill? when stage == null) {
+      // ボス稽古も端末の中の記録だけ (クリアしたときだけ更新)。ランキング・実績・履歴・広告の回数・XP には数えない
+      final cleared = w.phase == WorldPhase.completed;
+      final newBest =
+          cleared &&
+          records.submitBossDrill(
+            boss: drill.boss,
+            time: w.stats.playTime,
+            score: w.score,
+          );
+      _outcome = _Outcome(newBest: newBest, cleared: cleared);
       return;
     }
     if (_bossRush case final rush? when stage == null) {
@@ -492,7 +525,9 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _leaving = true;
     // デバッグモードのプレイでは出さない (開発者が本番の広告を表示・クリックしないように)
     // ボスラッシュは広告の回数に数えない (出さない)
-    if (!ref.read(debugModeProvider) && !widget.bossRush) {
+    if (!ref.read(debugModeProvider) &&
+        !widget.bossRush &&
+        widget.bossDrill == null) {
       _ctl.audio.setPaused(true);
       try {
         // ステージを星 3 つでクリアして戻るときは、評価の依頼を出す (出したときは、続けて広告は出さない)
@@ -812,6 +847,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             ? daily.dailyRecord.lastScore
             : _bossRush != null
             ? records.bossRush.bestScore
+            : _bossDrill != null
+            ? records.drillOf(_bossDrill!.boss).bestScore
             : stage == null
             ? records.endlessOf(widget.playDifficulty).bestScore
             : records.stage(stage.id, widget.difficulty).bestScore,
@@ -824,9 +861,15 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 bosses: _bossesDefeated(_bossRush!, w),
                 total: BossRushMode.bosses,
               ),
+        bossDrill: _bossDrill == null
+            ? null
+            : BossDrillResult(
+                boss: _bossDrill!.boss,
+                best: records.drillOf(_bossDrill!.boss).bestTime,
+              ),
         cleared: cleared,
         achieved: o?.stars,
-        rank: _bossRush != null
+        rank: _bossRush != null || _bossDrill != null
             ? null
             : stage == null
             ? RankTable.standard.endless(score: w.score, round: w.round.number)
