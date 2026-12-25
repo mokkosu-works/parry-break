@@ -362,6 +362,29 @@
       }
     }
   },
+  "titlesCount": "{earned}/{total}",
+  "@titlesCount": {
+    "placeholders": {
+      "earned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "titleFirstStepName": "FIRST STEP",
+  "titleFirstStepDesc": "Clear a stage",
+  "titleStarCollectorName": "STAR COLLECTOR",
+  "titleStarCollectorDesc": "Earn 30 stars in total",
+  "titleRound10Name": "ROUND 10",
+  "titleRound10Desc": "Reach round 10 in ENDLESS",
+  "titleChainMasterName": "CHAIN MASTER",
+  "titleChainMasterDesc": "Set off a chain of 5 or more blasts",
+  "titleCollapseKingName": "COLLAPSE KING",
+  "titleCollapseKingDesc": "Bring down 5 or more blocks in one collapse",
+  "titleRicochetAceName": "RICOCHET ACE",
+  "titleRicochetAceDesc": "Ricochet 5 or more times in one shot",
+  "titleBossHunterName": "BOSS HUNTER",
+  "titleBossHunterDesc": "Defeat 3 bosses in BOSS RUSH",
+  "titleMillionName": "MILLION",
+  "titleMillionDesc": "Score 1,000,000 in ENDLESS",
   "menuDex": "BLOCK DEX",
   "dexUnknown": "???",
   "dexDefeated": "BROKEN",

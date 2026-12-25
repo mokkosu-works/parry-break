@@ -678,6 +678,59 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String titlesCount(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get titleFirstStepName => 'はじめの一歩';
+
+  @override
+  String get titleFirstStepDesc => 'ステージを 1 つクリアする';
+
+  @override
+  String get titleStarCollectorName => '星あつめ';
+
+  @override
+  String get titleStarCollectorDesc => 'ステージの星を合計 30 個とる';
+
+  @override
+  String get titleRound10Name => '10 ラウンドへ';
+
+  @override
+  String get titleRound10Desc => 'エンドレスで 10 ラウンドに届く';
+
+  @override
+  String get titleChainMasterName => '連鎖の達人';
+
+  @override
+  String get titleChainMasterDesc => '誘爆を 5 連鎖以上つなげる';
+
+  @override
+  String get titleCollapseKingName => '崩落の王';
+
+  @override
+  String get titleCollapseKingDesc => '1 度の崩落で 5 個以上崩す';
+
+  @override
+  String get titleRicochetAceName => '跳弾の名手';
+
+  @override
+  String get titleRicochetAceDesc => '1 発の跳弾を 5 回以上つなげる';
+
+  @override
+  String get titleBossHunterName => 'ボスハンター';
+
+  @override
+  String get titleBossHunterDesc => 'ボスラッシュで 3 体を倒す';
+
+  @override
+  String get titleMillionName => 'ミリオン';
+
+  @override
+  String get titleMillionDesc => 'エンドレスで 1,000,000 点に届く';
+
+  @override
   String get menuDex => 'ブロック図鑑';
 
   @override
