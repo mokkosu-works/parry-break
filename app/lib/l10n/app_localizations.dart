@@ -1196,6 +1196,108 @@ abstract class AppLocalizations {
   /// **'今日のお題、{done} / {total} 達成'**
   String questTagSemantics(int done, int total);
 
+  /// No description provided for @titlesCount.
+  ///
+  /// In ja, this message translates to:
+  /// **'{earned}/{total}'**
+  String titlesCount(int earned, int total);
+
+  /// No description provided for @titleFirstStepName.
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめの一歩'**
+  String get titleFirstStepName;
+
+  /// No description provided for @titleFirstStepDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'ステージを 1 つクリアする'**
+  String get titleFirstStepDesc;
+
+  /// No description provided for @titleStarCollectorName.
+  ///
+  /// In ja, this message translates to:
+  /// **'星あつめ'**
+  String get titleStarCollectorName;
+
+  /// No description provided for @titleStarCollectorDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'ステージの星を合計 30 個とる'**
+  String get titleStarCollectorDesc;
+
+  /// No description provided for @titleRound10Name.
+  ///
+  /// In ja, this message translates to:
+  /// **'10 ラウンドへ'**
+  String get titleRound10Name;
+
+  /// No description provided for @titleRound10Desc.
+  ///
+  /// In ja, this message translates to:
+  /// **'エンドレスで 10 ラウンドに届く'**
+  String get titleRound10Desc;
+
+  /// No description provided for @titleChainMasterName.
+  ///
+  /// In ja, this message translates to:
+  /// **'連鎖の達人'**
+  String get titleChainMasterName;
+
+  /// No description provided for @titleChainMasterDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'誘爆を 5 連鎖以上つなげる'**
+  String get titleChainMasterDesc;
+
+  /// No description provided for @titleCollapseKingName.
+  ///
+  /// In ja, this message translates to:
+  /// **'崩落の王'**
+  String get titleCollapseKingName;
+
+  /// No description provided for @titleCollapseKingDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 度の崩落で 5 個以上崩す'**
+  String get titleCollapseKingDesc;
+
+  /// No description provided for @titleRicochetAceName.
+  ///
+  /// In ja, this message translates to:
+  /// **'跳弾の名手'**
+  String get titleRicochetAceName;
+
+  /// No description provided for @titleRicochetAceDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'1 発の跳弾を 5 回以上つなげる'**
+  String get titleRicochetAceDesc;
+
+  /// No description provided for @titleBossHunterName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスハンター'**
+  String get titleBossHunterName;
+
+  /// No description provided for @titleBossHunterDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'ボスラッシュで 3 体を倒す'**
+  String get titleBossHunterDesc;
+
+  /// No description provided for @titleMillionName.
+  ///
+  /// In ja, this message translates to:
+  /// **'ミリオン'**
+  String get titleMillionName;
+
+  /// No description provided for @titleMillionDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'エンドレスで 1,000,000 点に届く'**
+  String get titleMillionDesc;
+
   /// No description provided for @menuDex.
   ///
   /// In ja, this message translates to:

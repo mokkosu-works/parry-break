@@ -708,6 +708,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String titlesCount(int earned, int total) {
+    return '$earned/$total';
+  }
+
+  @override
+  String get titleFirstStepName => 'FIRST STEP';
+
+  @override
+  String get titleFirstStepDesc => 'Clear a stage';
+
+  @override
+  String get titleStarCollectorName => 'STAR COLLECTOR';
+
+  @override
+  String get titleStarCollectorDesc => 'Earn 30 stars in total';
+
+  @override
+  String get titleRound10Name => 'ROUND 10';
+
+  @override
+  String get titleRound10Desc => 'Reach round 10 in ENDLESS';
+
+  @override
+  String get titleChainMasterName => 'CHAIN MASTER';
+
+  @override
+  String get titleChainMasterDesc => 'Set off a chain of 5 or more blasts';
+
+  @override
+  String get titleCollapseKingName => 'COLLAPSE KING';
+
+  @override
+  String get titleCollapseKingDesc =>
+      'Bring down 5 or more blocks in one collapse';
+
+  @override
+  String get titleRicochetAceName => 'RICOCHET ACE';
+
+  @override
+  String get titleRicochetAceDesc => 'Ricochet 5 or more times in one shot';
+
+  @override
+  String get titleBossHunterName => 'BOSS HUNTER';
+
+  @override
+  String get titleBossHunterDesc => 'Defeat 3 bosses in BOSS RUSH';
+
+  @override
+  String get titleMillionName => 'MILLION';
+
+  @override
+  String get titleMillionDesc => 'Score 1,000,000 in ENDLESS';
+
+  @override
   String get menuDex => 'BLOCK DEX';
 
   @override

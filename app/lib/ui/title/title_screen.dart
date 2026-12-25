@@ -22,6 +22,7 @@ import '../help_screen.dart';
 import '../quest_panel.dart';
 import '../boss_drill_panel.dart';
 import '../dex_screen.dart';
+import '../titles_screen.dart';
 import '../history_screen.dart';
 import '../settings_screen.dart';
 import '../difficulty_picker.dart';
@@ -197,6 +198,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
           }
         }),
       _MenuEntry('BLOCK DEX', () => push(const DexScreen())),
+      _MenuEntry('TITLES', () => push(const TitlesScreen())),
       // 背の低い画面では BLOCK DEX と同じく入りきらず、メニューを送って開く (Issue #308)
       _MenuEntry(
         'BOSS RUSH',

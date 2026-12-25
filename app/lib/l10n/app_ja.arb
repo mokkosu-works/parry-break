@@ -589,6 +589,29 @@
       }
     }
   },
+  "titlesCount": "{earned}/{total}",
+  "@titlesCount": {
+    "placeholders": {
+      "earned": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "titleFirstStepName": "はじめの一歩",
+  "titleFirstStepDesc": "ステージを 1 つクリアする",
+  "titleStarCollectorName": "星あつめ",
+  "titleStarCollectorDesc": "ステージの星を合計 30 個とる",
+  "titleRound10Name": "10 ラウンドへ",
+  "titleRound10Desc": "エンドレスで 10 ラウンドに届く",
+  "titleChainMasterName": "連鎖の達人",
+  "titleChainMasterDesc": "誘爆を 5 連鎖以上つなげる",
+  "titleCollapseKingName": "崩落の王",
+  "titleCollapseKingDesc": "1 度の崩落で 5 個以上崩す",
+  "titleRicochetAceName": "跳弾の名手",
+  "titleRicochetAceDesc": "1 発の跳弾を 5 回以上つなげる",
+  "titleBossHunterName": "ボスハンター",
+  "titleBossHunterDesc": "ボスラッシュで 3 体を倒す",
+  "titleMillionName": "ミリオン",
+  "titleMillionDesc": "エンドレスで 1,000,000 点に届く",
   "menuDex": "ブロック図鑑",
   "dexUnknown": "???",
   "dexDefeated": "撃破",
