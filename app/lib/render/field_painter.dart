@@ -934,7 +934,18 @@ class FieldPainter extends CustomPainter {
       Dot.white,
     );
     final clear = w.round.clear;
-    if (boss != null) {
+    if (w.sprint != null) {
+      // スプリント: 残り時間を大きく (残り 10 秒からは赤)
+      final left = w.sprintTime.ceil();
+      _txt('TIME', 530, _labelY, _label, Dot.dim);
+      _bigTxt(
+        sprintTimeText(w.sprintTime),
+        530,
+        34,
+        32,
+        left <= SprintMode.warnSeconds ? Dot.bulletRed : Dot.white,
+      );
+    } else if (boss != null) {
       final tm = boss.time.ceil();
       _txt('TIME', 530, _labelY, _label, Dot.dim);
       _txt('$tm', 530, 38, 24, tm <= 10 ? Dot.bulletRed : Dot.white);

@@ -17,6 +17,8 @@ extension _BallSystem on World {
     if (ball.lost) {
       if (practice != null) {
         _losePracticeBall();
+      } else if (sprint != null) {
+        _loseSprintBall();
       } else {
         _gameOver('BALL LOST');
       }

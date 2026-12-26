@@ -40,6 +40,7 @@ import '../ui/pixel_icons.dart';
 /// [practice] なら練習場 (記録・ランキング・履歴・広告の回数・評価の依頼に数えない)。
 /// [daily] ならデイリーチャレンジ (NORMAL 固定。その日の最高得点を記録にし、ランキングには毎回送る)。
 /// [bossDrill] (10 / 20 / 30) ならボス稽古 (そのボスだけと戦う。ボスラッシュと同じ扱い)。
+/// [sprint] ならスプリント (90 秒の制限時間。NORMAL 固定。ボスラッシュと同じく端末の中の記録だけに残す)。
 /// [bossRush] ならボスラッシュ (NORMAL 固定。端末の中の記録だけに残し、ランキング・実績・履歴・広告の回数には数えない)。
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({
@@ -50,12 +51,13 @@ class GameScreen extends ConsumerStatefulWidget {
     this.daily = false,
     this.bossRush = false,
     this.bossDrill,
+    this.sprint = false,
   });
   final StageDef? stage;
 
   /// ステージモードとエンドレスの難易度 (エンドレスで HARD は NORMAL として扱う)。DAILY・練習場は常に NORMAL。
   final Difficulty difficulty;
-  final bool practice, daily, bossRush;
+  final bool practice, daily, bossRush, sprint;
   final int? bossDrill;
 
   /// このプレイで実際に使う難易度。ステージはそのまま、エンドレスは NORMAL / EASY、DAILY・練習場は NORMAL。
@@ -65,10 +67,13 @@ class GameScreen extends ConsumerStatefulWidget {
     bool daily = false,
     bool bossRush = false,
     bool bossDrill = false,
+    bool sprint = false,
     Difficulty difficulty = Difficulty.normal,
   }) {
     if (stage != null) return difficulty;
-    if (practice || daily || bossRush || bossDrill) return Difficulty.normal;
+    if (practice || daily || bossRush || bossDrill || sprint) {
+      return Difficulty.normal;
+    }
     return difficulty == Difficulty.easy ? Difficulty.easy : Difficulty.normal;
   }
 
@@ -79,6 +84,7 @@ class GameScreen extends ConsumerStatefulWidget {
     daily: daily,
     bossRush: bossRush,
     bossDrill: bossDrill != null,
+    sprint: sprint,
     difficulty: difficulty,
   );
 
@@ -138,6 +144,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _ => null,
   };
 
+  /// スプリントのとき、そのモード。
+  SprintMode? get _sprint => switch (_ctl.mode) {
+    final SprintMode m => m,
+    _ => null,
+  };
+
   int _bossesDefeated(BossRushMode m, World w) =>
       m.defeated(w.round.number, cleared: w.phase == WorldPhase.completed);
 
@@ -154,6 +166,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
         ? PracticeMode()
         : daily != null
         ? DailyMode(content.endless, daily)
+        : widget.sprint && stage == null
+        ? SprintMode(content.endless)
         : widget.bossDrill != null && stage == null
         ? BossDrillMode(content.endless, widget.bossDrill!)
         : widget.bossRush && stage == null
@@ -177,6 +191,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
             stage == null &&
             daily == null &&
             !widget.bossRush &&
+            !widget.sprint &&
             widget.bossDrill == null,
         onUnlock: _unlock,
       ),
@@ -259,12 +274,20 @@ class _GameScreenState extends ConsumerState<GameScreen>
           (stage != null ||
               _daily != null ||
               widget.bossRush ||
+              widget.sprint ||
               widget.bossDrill != null) &&
           w.phase == WorldPhase.completed;
       final stars = stage?.evaluate(
         StageResult(cleared: cleared, score: w.score, stats: w.stats),
       );
       _outcome = _Outcome(newBest: false, stars: stars, cleared: cleared);
+      return;
+    }
+    if (_sprint case final sprint? when stage == null) {
+      // スプリントも端末の中の記録だけ。ランキング・実績・履歴・広告の回数・XP・お題には数えない
+      final rounds = sprint.clearedAt(w.round.number);
+      final newBest = records.submitSprint(score: w.score, rounds: rounds);
+      _outcome = _Outcome(newBest: newBest);
       return;
     }
     if (_bossDrill case final drill? when stage == null) {
@@ -527,6 +550,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     // ボスラッシュは広告の回数に数えない (出さない)
     if (!ref.read(debugModeProvider) &&
         !widget.bossRush &&
+        !widget.sprint &&
         widget.bossDrill == null) {
       _ctl.audio.setPaused(true);
       try {
@@ -847,6 +871,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             ? daily.dailyRecord.lastScore
             : _bossRush != null
             ? records.bossRush.bestScore
+            : _sprint != null
+            ? records.sprint.bestScore
             : _bossDrill != null
             ? records.drillOf(_bossDrill!.boss).bestScore
             : stage == null
@@ -867,9 +893,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
                 boss: _bossDrill!.boss,
                 best: records.drillOf(_bossDrill!.boss).bestTime,
               ),
+        sprint: _sprint == null
+            ? null
+            : SprintResult(rounds: _sprint!.clearedAt(w.round.number)),
         cleared: cleared,
         achieved: o?.stars,
-        rank: _bossRush != null || _bossDrill != null
+        rank: _bossRush != null || _bossDrill != null || _sprint != null
             ? null
             : stage == null
             ? RankTable.standard.endless(score: w.score, round: w.round.number)

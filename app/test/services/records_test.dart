@@ -402,6 +402,61 @@ void main() {
       expect(r.endless.bestScore, 900);
     });
 
+    test('sprint の記録は、スコアが高いほう (同点ならラウンド数が多いほう) に更新される', () async {
+      final (c, sp) = await load();
+      final n = c.read(recordsProvider.notifier);
+      expect(c.read(recordsProvider).toJson().containsKey('sprint'), isFalse);
+      expect(n.submitSprint(score: 12000, rounds: 4), isTrue);
+      expect(n.submitSprint(score: 9000, rounds: 9), isFalse);
+      expect(n.submitSprint(score: 12000, rounds: 3), isFalse);
+      expect(n.submitSprint(score: 12000, rounds: 5), isTrue);
+      expect(n.submitSprint(score: -1, rounds: 9), isFalse);
+      final c2 = ProviderContainer(
+        overrides: [sharedPrefsProvider.overrideWithValue(sp)],
+      );
+      addTearDown(c2.dispose);
+      final r = c2.read(recordsProvider);
+      expect(r.sprint.bestScore, 12000);
+      expect(r.sprint.bestRounds, 5);
+      expect(sp.getString('records.broken'), isNull);
+    });
+
+    test('sprint がない古いデータ・壊れた値・負の値は記録なしとして読む', () async {
+      final (c, _) = await load('{"version":1,"endless":{"bestScore":5000}}');
+      expect(c.read(recordsProvider).sprint.played, isFalse);
+      expect(c.read(recordsProvider).endless.bestScore, 5000);
+      for (final bad in [
+        '"x"',
+        '{"bestScore":"a","bestRounds":2}',
+        '{"bestScore":-5,"bestRounds":2}',
+        '{"bestScore":100,"bestRounds":-1}',
+      ]) {
+        final (c2, sp) = await load(
+          '{"version":1,"endless":{"bestScore":5000},"sprint":$bad}',
+        );
+        final r = c2.read(recordsProvider);
+        expect(r.sprint.played, isFalse, reason: bad);
+        expect(r.endless.bestScore, 5000, reason: bad);
+        expect(sp.getString('records.broken'), isNotNull, reason: bad);
+      }
+    });
+
+    test('sprint を足しても、ほかの記録の保存で消えない (逆も同じ)', () async {
+      final (c, _) = await load();
+      final n = c.read(recordsProvider.notifier);
+      n.submitSprint(score: 700, rounds: 2);
+      n.submitEndless(score: 900, round: 5, stats: RunStats());
+      n.submitBossRush(bosses: 1, score: 1);
+      n.submitBossDrill(boss: 10, time: 40, score: 7);
+      var r = c.read(recordsProvider);
+      expect(r.sprint.bestScore, 700);
+      n.submitSprint(score: 800, rounds: 3);
+      r = c.read(recordsProvider);
+      expect(r.endless.bestScore, 900);
+      expect(r.bossRush.bestBosses, 1);
+      expect(r.drillOf(10).bestTime, 40);
+    });
+
     test('EASY の記録は NORMAL と混ざらない', () async {
       final (c, sp) = await load();
       final n = c.read(recordsProvider.notifier);

@@ -111,6 +111,11 @@ extension _RoundSystem on World {
       if (launched) roundTime += dt;
       stats.playTime += dt;
       stats.maxTier = math.max(stats.maxTier, stage + 1);
+      if (sprint != null) {
+        _updateSprintRespawn(dt);
+        _updateSprint(dt);
+        if (phase != WorldPhase.playing) return;
+      }
       if (practice != null) {
         _updatePractice(dt);
       } else if (boss != null) {
@@ -213,6 +218,12 @@ extension _RoundSystem on World {
       score += x.points;
     }
     bonuses = bon;
+    if (sprint != null) {
+      sprintTime = math.min(
+        SprintMode.limit,
+        sprintTime + SprintMode.clearBonus,
+      );
+    }
     // 残ったブロック (破壊不可など) は崩れ落ちる演出だけ
     final remaining = blocks;
     for (final r in remaining) {

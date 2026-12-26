@@ -24,6 +24,7 @@ part 'systems/boss_system.dart';
 part 'systems/round_system.dart';
 part 'systems/item_system.dart';
 part 'systems/practice_system.dart';
+part 'systems/sprint_system.dart';
 
 enum WorldPhase {
   /// ラウンド進行中。
@@ -187,6 +188,15 @@ class World {
     practice?.log.observe(e);
   }
 
+  /// スプリントの残り時間 (秒)。スプリントでなければ 0。
+  double sprintTime = 0;
+
+  /// スプリントなら、そのモード。
+  SprintMode? get sprint => switch (mode) {
+    final SprintMode m => m,
+    _ => null,
+  };
+
   /// 練習場なら、そのモード。
   PracticeMode? get practice => switch (mode) {
     final PracticeMode m => m,
@@ -237,6 +247,7 @@ class World {
     _actions.clear();
     practice?.log.clear();
     practiceRespawn = practiceBulletT = 0;
+    sprintTime = sprint == null ? 0 : SprintMode.limit;
     final first = mode.roundAt(fromRound ?? mode.firstRound);
     if (first == null) throw StateError('mode has no rounds');
     _loadRound(first);

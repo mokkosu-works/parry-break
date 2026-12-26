@@ -50,6 +50,17 @@ final class CountdownFinished extends GameEvent {
   const CountdownFinished();
 }
 
+/// スプリントの残りが、警告の秒数以下で 1 秒を切るたびに (整数の [secondsLeft] 秒になったとき)。
+final class SprintTick extends GameEvent {
+  const SprintTick(this.secondsLeft);
+  final int secondsLeft;
+}
+
+/// スプリントでボールを落とした (残り時間が減り、ボールが出し直される)。
+final class SprintBallLost extends GameEvent {
+  const SprintBallLost();
+}
+
 final class RoundCleared extends GameEvent {
   const RoundCleared({
     required this.bonuses,

@@ -35,6 +35,7 @@ class ResultData {
     this.daily,
     this.bossRush,
     this.bossDrill,
+    this.sprint,
     this.gain,
     this.quest,
   });
@@ -64,6 +65,9 @@ class ResultData {
   /// ボス稽古なら、選んだボスと最短クリア時間 (ランクは出さない)。[bestScore] は最短時間のときのスコア。
   final BossDrillResult? bossDrill;
 
+  /// スプリントなら、クリアしたラウンドの数 (ランクは出さない)。[bestScore] は記録の最高スコア。
+  final SprintResult? sprint;
+
   /// 今回入った XP とレベルの変化 (デバッグモードのプレイでは null で、何も出さない)。
   final LevelGain? gain;
 
@@ -80,6 +84,14 @@ class BossRushResult {
 
   /// ボスの数 (全部)。
   final int total;
+}
+
+/// 結果画面に出す、スプリントの成績。
+class SprintResult {
+  const SprintResult({required this.rounds});
+
+  /// クリアしたラウンドの数。
+  final int rounds;
 }
 
 /// 結果画面に出す、ボス稽古の成績。
@@ -303,7 +315,9 @@ class _ResultOverlayState extends State<ResultOverlay>
             d.bossRush != null ||
             d.bossDrill != null) &&
         d.cleared;
-    final title = d.bossDrill != null
+    final title = d.sprint != null
+        ? l.sprintTimeUp
+        : d.bossDrill != null
         ? (win ? l.bossDrillClear : 'GAME OVER')
         : d.bossRush != null
         ? (win ? l.bossRushClear : 'GAME OVER')
@@ -430,13 +444,15 @@ class _ResultOverlayState extends State<ResultOverlay>
           d.daily == null &&
           d.bossRush == null &&
           d.bossDrill == null &&
+          d.sprint == null &&
           d.difficulty != Difficulty.normal)
         PixelTag(d.difficulty.label, color: difficultyColor(d.difficulty)),
       if (d.daily != null) const PixelTag('DAILY', color: Palette.accent),
       if (d.bossRush != null) PixelTag(l.bossRushName, color: Palette.accent),
       if (d.bossDrill case final drill?)
         PixelTag(bossDrillName(drill.boss), color: Palette.accent),
-      if (!win) PixelTag(cause, color: Palette.sub),
+      if (d.sprint != null) const PixelTag('SPRINT', color: Palette.accent),
+      if (!win && d.sprint == null) PixelTag(cause, color: Palette.sub),
     ];
     if (compact) {
       // 札は縮めると読めなくなるので、見出しの下に折り返して並べる
@@ -533,7 +549,8 @@ class _ResultOverlayState extends State<ResultOverlay>
         d.cleared ||
         d.over == null ||
         d.bossRush != null ||
-        d.bossDrill != null) {
+        d.bossDrill != null ||
+        d.sprint != null) {
       return null;
     }
     final g = runGap(
@@ -1208,30 +1225,37 @@ class _ResultOverlayState extends State<ResultOverlay>
   /// エンドレスの成績 (計器風のタイルが順に出る)。
   Widget _stats(ResultData d, {bool compact = false}) {
     final s = d.stats;
-    final rush = d.bossRush, drill = d.bossDrill;
+    final rush = d.bossRush, drill = d.bossDrill, sprint = d.sprint;
     final l = AppLocalizations.of(context);
     final items = <(String, String, bool)>[
-      // ボス稽古のボスの名前は、タイトル横の札に出す (タイルには長くて入らない)
-      if (rush != null)
-        (l.bossRushBosses, '${rush.bosses}/${rush.total}', d.newBest)
-      else if (drill == null)
-        (
-          'ROUND',
-          '${d.round}',
-          d.daily == null && d.round >= d.bestRound && d.round > 1,
-        ),
-      ('MAX CHAIN', '${d.maxChain}', false),
-      ('JUST', '${s.just}', false),
-      ('GRAZE', '${s.graze}', false),
-      ('COLLAPSE', '×${s.bestCollapse}', false),
-      ('BLAST', '×${s.bestBlast}', false),
-      ('RICOCHET', '×${s.bestRicochet}', false),
-      if (drill != null) ...[
-        // 倒したときだけ最短時間を更新する。時間は 1:23.4 の形
-        ('TIME', drillTime(s.playTime), d.cleared && d.newBest),
-        (l.bossDrillBest, drillTime(drill.best), false),
-      ] else
-        ('TIME', _time(s.playTime), false),
+      if (sprint != null) ...[
+        (l.sprintRounds, '${sprint.rounds}', d.newBest),
+        ('MAX CHAIN', '${d.maxChain}', false),
+        ('JUST', '${s.just}', false),
+        (l.sprintBest, formatScore(d.bestScore), d.newBest),
+      ] else ...[
+        // ボス稽古のボスの名前は、タイトル横の札に出す (タイルには長くて入らない)
+        if (rush != null)
+          (l.bossRushBosses, '${rush.bosses}/${rush.total}', d.newBest)
+        else if (drill == null)
+          (
+            'ROUND',
+            '${d.round}',
+            d.daily == null && d.round >= d.bestRound && d.round > 1,
+          ),
+        ('MAX CHAIN', '${d.maxChain}', false),
+        ('JUST', '${s.just}', false),
+        ('GRAZE', '${s.graze}', false),
+        ('COLLAPSE', '×${s.bestCollapse}', false),
+        ('BLAST', '×${s.bestBlast}', false),
+        ('RICOCHET', '×${s.bestRicochet}', false),
+        if (drill != null) ...[
+          // 倒したときだけ最短時間を更新する。時間は 1:23.4 の形
+          ('TIME', drillTime(s.playTime), d.cleared && d.newBest),
+          (l.bossDrillBest, drillTime(drill.best), false),
+        ] else
+          ('TIME', _time(s.playTime), false),
+      ],
     ];
     // 狭い画面では 3 列に並べる (2 列だと縦に入らない)
     return LayoutBuilder(
