@@ -131,6 +131,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
       (s, st) => s + st.stars.length,
     );
     final bossRush = records.bossRush;
+    final sprint = records.sprint;
     final daily = ref.watch(dailyProvider);
     final today = DailyChallenge.of(ref.read(dailyClockProvider)()).day;
     final streak = daily.streakOn(today);
@@ -216,6 +217,12 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
         if (boss == null || !mounted) return;
         push(GameScreen(bossDrill: boss));
       }, hint: AppLocalizations.of(context).bossDrillDesc),
+      _MenuEntry(
+        'SPRINT',
+        () => push(const GameScreen(sprint: true)),
+        hint: AppLocalizations.of(context).sprintDesc,
+        meta: sprint.played ? 'BEST ${sprint.bestScore}' : '',
+      ),
       _MenuEntry(
         'DAILY',
         () => push(const GameScreen(daily: true)),

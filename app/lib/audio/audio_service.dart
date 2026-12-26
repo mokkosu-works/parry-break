@@ -265,6 +265,8 @@ class SoLoudAudio implements AudioService {
         play('over');
       case CountdownFinished():
         play('count');
+      case SprintTick():
+        play('count');
       case BallLaunched():
         play('launch');
       case BlockFell(:final noteIndex):

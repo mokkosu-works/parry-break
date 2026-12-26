@@ -421,6 +421,10 @@
   "bossDrillDesc": "ボスを 1 体選んで挑む",
   "bossDrillClear": "BOSS DRILL CLEAR",
   "bossDrillBest": "最短",
+  "sprintDesc": "90 秒で稼ぐ。クリアで +5 秒、ミスで -5 秒",
+  "sprintTimeUp": "タイムアップ",
+  "sprintRounds": "ROUNDS",
+  "sprintBest": "BEST",
   "dailyKept": "今日の記録は更新ならず・{n}日連続プレイ中",
   "@dailyFirst": {
     "placeholders": {

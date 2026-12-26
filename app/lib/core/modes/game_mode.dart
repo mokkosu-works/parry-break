@@ -168,6 +168,51 @@ class BossDrillMode extends GameMode {
   RoundSpec? roundAfter(RoundSpec current) => null;
 }
 
+/// スプリント (SPRINT): エンドレスのラウンドを R1 から順に、[limit] 秒の制限時間で遊ぶ。
+/// ボスのラウンドは飛ばして、次のラウンドに進む。難易度は NORMAL 固定。
+///
+/// ラウンドをクリアすると残り時間が [clearBonus] 秒増え ([limit] まで)、ボールを落とすと [missPenalty] 秒減って
+/// ボールが出し直される (ゲームオーバーにならない)。残りが 0 になったら終わり。
+/// [roundAt] の番号は、何ラウンド目か (1 始まり)。返すラウンドの `number` は、エンドレスのラウンド番号。
+class SprintMode extends GameMode {
+  const SprintMode(this.content);
+  final EndlessContent content;
+
+  /// 制限時間の最大 (秒)。はじめの残り時間でもある。
+  static const limit = 90.0;
+
+  /// ラウンドをクリアしたときに増える時間 (秒)。
+  static const clearBonus = 5.0;
+
+  /// ボールを落としたときに減る時間 (秒)。
+  static const missPenalty = 5.0;
+
+  /// 残りがこの秒数以下になると、赤く出して 1 秒ごとに鳴らす。
+  static const warnSeconds = 10;
+
+  /// [index] ラウンド目 (1 始まり) のエンドレスのラウンド番号 (ボスの番号を飛ばす)。
+  int numberOf(int index) => index + (index - 1) ~/ (content.bossEvery - 1);
+
+  /// エンドレスのラウンド番号 [number] まで進んだときの、クリアしたラウンドの数。
+  int clearedAt(int number) => number - 1 - (number - 1) ~/ content.bossEvery;
+
+  @override
+  String get recordKey => 'sprint';
+
+  @override
+  RoundSpec roundAt(int number) => content.round(numberOf(number));
+
+  @override
+  RoundSpec roundAfter(RoundSpec current) =>
+      roundAt(clearedAt(current.number) + 2);
+}
+
+/// スプリントの残り時間 [seconds] を `1:30` の形にする (秒は切り上げ)。
+String sprintTimeText(double seconds) {
+  final s = math.max(0, seconds.ceil());
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
 /// 練習場のボールの速さ。
 enum PracticeSpeed {
   /// コンボ段階 1 の速さ。

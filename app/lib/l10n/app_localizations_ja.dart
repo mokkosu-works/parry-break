@@ -576,6 +576,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bossDrillBest => '最短';
 
   @override
+  String get sprintDesc => '90 秒で稼ぐ。クリアで +5 秒、ミスで -5 秒';
+
+  @override
+  String get sprintTimeUp => 'タイムアップ';
+
+  @override
+  String get sprintRounds => 'ROUNDS';
+
+  @override
+  String get sprintBest => 'BEST';
+
+  @override
   String dailyKept(int n) {
     return '今日の記録は更新ならず・$n日連続プレイ中';
   }

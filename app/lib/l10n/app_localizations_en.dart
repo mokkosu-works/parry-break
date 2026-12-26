@@ -606,6 +606,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bossDrillBest => 'BEST TIME';
 
   @override
+  String get sprintDesc => 'EARN IN 90 SECONDS. CLEAR +5S, MISS -5S';
+
+  @override
+  String get sprintTimeUp => 'TIME UP';
+
+  @override
+  String get sprintRounds => 'ROUNDS';
+
+  @override
+  String get sprintBest => 'BEST';
+
+  @override
   String dailyKept(int n) {
     return 'Today\'s record stands · $n-day streak';
   }

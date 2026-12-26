@@ -1064,6 +1064,30 @@ abstract class AppLocalizations {
   /// **'最短'**
   String get bossDrillBest;
 
+  /// No description provided for @sprintDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'90 秒で稼ぐ。クリアで +5 秒、ミスで -5 秒'**
+  String get sprintDesc;
+
+  /// No description provided for @sprintTimeUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムアップ'**
+  String get sprintTimeUp;
+
+  /// No description provided for @sprintRounds.
+  ///
+  /// In ja, this message translates to:
+  /// **'ROUNDS'**
+  String get sprintRounds;
+
+  /// No description provided for @sprintBest.
+  ///
+  /// In ja, this message translates to:
+  /// **'BEST'**
+  String get sprintBest;
+
   /// No description provided for @dailyKept.
   ///
   /// In ja, this message translates to:

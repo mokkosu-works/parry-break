@@ -72,6 +72,18 @@ class _Reader {
     );
   }
 
+  /// `sprint` がない古いデータは、記録なしとして読む。負の値は記録なし (どちらも 0) にする。
+  SprintRecord sprint(Object? v) {
+    final wasLossy = lossy;
+    final j = map(v);
+    final score = int_(j['bestScore']), rounds = int_(j['bestRounds']);
+    if (lossy && !wasLossy || score < 0 || rounds < 0) {
+      lossy = true;
+      return const SprintRecord(); // 壊れた値が 1 つでもあれば、記録なし
+    }
+    return SprintRecord(bestScore: score, bestRounds: rounds);
+  }
+
   double time_(Object? v) {
     if (v == null) return 0;
     if (v is num && v.isFinite && v >= 0) return v.toDouble();
@@ -123,6 +135,7 @@ class _Reader {
       stages: stages,
       bossRush: bossRush(j['bossRush']),
       bossDrill: bossDrill(j['bossDrill']),
+      sprint: sprint(j['sprint']),
     );
   }
 }
@@ -147,6 +160,30 @@ class BossDrillRecord {
   Map<String, Object?> toJson() => {
     'bestTime': bestTime,
     'bestScore': bestScore,
+  };
+}
+
+/// スプリントの記録 (端末の中だけ。ランキング・実績・履歴には載せない)。
+/// スコアが高いほど上で、同じスコアならクリアしたラウンドの数が多いほう。
+class SprintRecord {
+  const SprintRecord({this.bestScore = 0, this.bestRounds = 0});
+
+  /// これまでで最高のスコア。
+  final int bestScore;
+
+  /// [bestScore] を出したときの、クリアしたラウンドの数。
+  final int bestRounds;
+
+  /// 記録があるか (1 度でも遊んで、得点かクリアがあった)。
+  bool get played => bestScore > 0 || bestRounds > 0;
+
+  /// 今回の [score]・[rounds] が、この記録を超えるか。
+  bool isBeatenBy(int score, int rounds) =>
+      score > bestScore || (score == bestScore && rounds > bestRounds);
+
+  Map<String, Object?> toJson() => {
+    'bestScore': bestScore,
+    'bestRounds': bestRounds,
   };
 }
 
@@ -242,6 +279,7 @@ class Records {
     this.stages = const {},
     this.bossRush = const BossRushRecord(),
     this.bossDrill = const {},
+    this.sprint = const SprintRecord(),
   });
 
   /// エンドレス NORMAL の記録 (キーは以前のまま `endless`)。
@@ -256,6 +294,9 @@ class Records {
 
   /// ボス稽古の記録 (`bossDrill`。キーはボスの番号 10 / 20 / 30)。足す前のデータにはないので、記録なしとして読む。
   final Map<int, BossDrillRecord> bossDrill;
+
+  /// スプリントの記録 (`sprint`)。足す前のデータにはないので、記録なしとして読む。
+  final SprintRecord sprint;
 
   /// ボス [boss] (10 / 20 / 30) のボス稽古の記録。
   BossDrillRecord drillOf(int boss) =>
@@ -319,6 +360,7 @@ class Records {
       'bossDrill': {
         for (final e in bossDrill.entries) '${e.key}': e.value.toJson(),
       },
+    if (sprint.played) 'sprint': sprint.toJson(),
   };
 
   /// 壊れた項目 (形の違うステージの 1 件、型の違う値) だけを捨て、読める項目は残す。
@@ -389,6 +431,7 @@ class RecordsNotifier extends Notifier<Records> {
         stages: state.stages,
         bossRush: state.bossRush,
         bossDrill: state.bossDrill,
+        sprint: state.sprint,
       ),
     );
     return newBest;
@@ -405,6 +448,7 @@ class RecordsNotifier extends Notifier<Records> {
         stages: state.stages,
         bossRush: BossRushRecord(bestBosses: bosses, bestScore: score),
         bossDrill: state.bossDrill,
+        sprint: state.sprint,
       ),
     );
     return true;
@@ -429,6 +473,24 @@ class RecordsNotifier extends Notifier<Records> {
           ...state.bossDrill,
           boss: BossDrillRecord(bestTime: time, bestScore: score),
         },
+        sprint: state.sprint,
+      ),
+    );
+    return true;
+  }
+
+  /// スプリントの結果を記録する。スコアが上がった (同じなら、クリアしたラウンドが増えた) ら true。
+  bool submitSprint({required int score, required int rounds}) {
+    if (score < 0 || rounds < 0) return false;
+    if (!state.sprint.isBeatenBy(score, rounds)) return false;
+    _save(
+      Records(
+        endless: state.endless,
+        endlessEasy: state.endlessEasy,
+        stages: state.stages,
+        bossRush: state.bossRush,
+        bossDrill: state.bossDrill,
+        sprint: SprintRecord(bestScore: score, bestRounds: rounds),
       ),
     );
     return true;
@@ -462,6 +524,7 @@ class RecordsNotifier extends Notifier<Records> {
         },
         bossRush: state.bossRush,
         bossDrill: state.bossDrill,
+        sprint: state.sprint,
       ),
     );
     return newBest;
