@@ -1,3 +1,4 @@
+import 'amp.dart';
 import 'block_behavior.dart';
 import 'blink.dart';
 import 'core_block.dart';
@@ -31,5 +32,6 @@ BlockRegistry standardBlocks() => BlockRegistry(const [
   ResonanceBlock(),
   BlinkBlock(),
   BlinkBlock(shifted: true),
+  AmpBlock(),
   CoreBlock(),
 ]);

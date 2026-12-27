@@ -9,6 +9,7 @@ extension _ItemSystem on World {
   void _clearItems() {
     items = [];
     effects = ItemEffects();
+    ampTime = 0; // 増幅もラウンドをまたがない
   }
 
   /// ブロック [bl] が壊れた (または崩落で落ちた)。条件を満たせば、[x], [y] にアイテムを出す。
@@ -59,6 +60,7 @@ extension _ItemSystem on World {
     if (e.guard > 0) e.guard -= dt;
     if (e.cool > 0) e.cool -= dt;
     if (e.blastLock > 0) e.blastLock -= dt;
+    if (ampTime > 0) ampTime = math.max(0.0, ampTime - dt);
   }
 
   /// アイテムの落下と、パドルとの接触。

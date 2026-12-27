@@ -117,6 +117,7 @@ class _DexScreenState extends ConsumerState<DexScreen> {
   'B' => (l.dexNameExplosive, l.dexDescExplosive),
   'Q' => (l.dexNameResonance, l.dexDescResonance),
   'L' => (l.dexNameBlink, l.dexDescBlink),
+  'A' => (l.dexNameAmp, l.dexDescAmp),
   '#' => (l.dexNameWall, l.dexDescWall),
   _ => ('', ''),
 };

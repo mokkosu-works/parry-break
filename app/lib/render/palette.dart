@@ -44,6 +44,7 @@ abstract final class Palette {
     'X': Dot.steel,
     'Q': Dot.teal,
     'L': Dot.aqua,
+    'A': Dot.gold,
     'l': Dot.aqua,
     '#': Dot.edge,
     'C': Dot.mustard,
@@ -90,6 +91,9 @@ abstract final class Dot {
 
   /// 明滅ブロックの明るい水色。
   static const aqua = Color(0xFF5CE8FF);
+
+  /// 増幅ブロックと、増幅中の表示の金色。
+  static const gold = Color(0xFFFFD23C);
   static const violet = Color(0xFF9A45FF);
   static const steel = Color(0xFFA6A2BC);
   static const orange = Color(0xFFFF7A0F);

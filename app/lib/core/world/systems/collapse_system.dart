@@ -76,7 +76,8 @@ extension _CollapseSystem on World {
           b,
           0.06 + d / 1100,
           origin.x,
-          b.behavior.basePoints(b, this),
+          b.behavior.basePoints(b, this) * ampMul,
+          amped: amped,
         ),
       );
     }
@@ -140,7 +141,15 @@ extension _CollapseSystem on World {
       final v = f.points * mult;
       score += v;
       addCombo(2);
-      emit(Popup(cx, cy, '+${formatScore(v)}', PopupKind.score, amount: v));
+      emit(
+        Popup(
+          cx,
+          cy,
+          '+${formatScore(v)}',
+          f.amped ? PopupKind.ampScore : PopupKind.score,
+          amount: v,
+        ),
+      );
       cascade.notes++;
       b.behavior.onFell(this, b, cx, cy);
       _maybeDropItem(b, cx, cy);

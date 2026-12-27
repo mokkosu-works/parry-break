@@ -244,11 +244,20 @@ class PendingBlast {
 
 /// 崩落してひびが入り、落下を待っているブロック。
 class PendingFall {
-  PendingFall(this.block, this.delay, this.originX, this.points);
+  PendingFall(
+    this.block,
+    this.delay,
+    this.originX,
+    this.points, {
+    this.amped = false,
+  });
   final Block block;
   double delay;
   final double originX;
   final int points;
+
+  /// 崩れると決まったとき、増幅が効いていたか (点の表示を金色にする)。
+  final bool amped;
 }
 
 /// 崩落の連続 (0.9 秒途切れるまで) の集計。

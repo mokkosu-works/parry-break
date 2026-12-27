@@ -782,6 +782,12 @@ abstract class AppLocalizations {
   /// **'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる'**
   String get introResonance;
 
+  /// No description provided for @introAmp.
+  ///
+  /// In ja, this message translates to:
+  /// **'撃ち返しで壊すと 4 秒間 × 2'**
+  String get introAmp;
+
   /// No description provided for @introBlink.
   ///
   /// In ja, this message translates to:
@@ -1531,6 +1537,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'2 秒ごとに消える。消えている間は素通り。撃ち返した弾なら壊せる'**
   String get dexDescBlink;
+
+  /// No description provided for @dexNameAmp.
+  ///
+  /// In ja, this message translates to:
+  /// **'増幅ブロック'**
+  String get dexNameAmp;
+
+  /// No description provided for @dexDescAmp.
+  ///
+  /// In ja, this message translates to:
+  /// **'撃ち返した弾で壊すと、4 秒間、ブロックの基本点が 2 倍になる'**
+  String get dexDescAmp;
 
   /// No description provided for @dexNameWall.
   ///

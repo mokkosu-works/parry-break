@@ -49,6 +49,7 @@ class BlockPainterRegistry {
   static final Map<String, BlockPainterFn> _defaults = {
     'X': _mirror,
     'Q': _resonance,
+    'A': _amp,
     'L': _blink,
     'l': _blink,
     '#': _wall,
@@ -77,6 +78,9 @@ final _spiral = [
   DotSprite(['#..', '.#.', '..#']),
 ];
 final _magnet = DotSprite(['#.#', '#.#', '###']);
+
+/// 増幅ブロックの上向きの矢印 (▲)。
+final _ampArrow = DotSprite(['..#..', '.###.', '#####']);
 final _crack = DotSprite(['#...', '.#.#', '..#.']);
 final _diamond = DotSprite(['.#.', '###', '.#.']);
 final _crackL = DotSprite(['#.', '.#', '#.']);
@@ -179,6 +183,13 @@ void _resonance(BlockPaintContext ctx, Block b, Rect r) {
     _dotRing(c, hx, hy, big, Dot.white);
   }
   c.restore();
+}
+
+/// 増幅ブロック: 金色の四角に、上向きの矢印 (▲) の濃い印。
+void _amp(BlockPaintContext ctx, Block b, Rect r) {
+  final c = ctx.canvas, col = ctx.colorOf(b), i = _inner(r);
+  bevelRect(c, i, b.flash > 0 ? Dot.white : col);
+  _ampArrow.drawCentered(c, r.center.dx, r.center.dy, Dot.dark(col));
 }
 
 /// 明滅ブロック: 実体ありは明るい水色のはっきりした枠。実体なしは半透明の点線の枠だけ。

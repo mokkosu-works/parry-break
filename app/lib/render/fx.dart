@@ -264,6 +264,7 @@ class FxState {
           PopupKind.graze => (Dot.peach, 16.0),
           PopupKind.noDamage => (Dot.dim, 16.0),
           PopupKind.coreDamage => (Dot.mustard, 24.0),
+          PopupKind.ampScore => (Dot.gold, amount >= 2000 ? 24.0 : 16.0),
         };
         popup(x, y, text, color, size);
       case ParrySucceeded(
@@ -335,13 +336,18 @@ class FxState {
         :final cy,
         :final cause,
         :final points,
+        :final amped,
       ):
         final returned = cause == DestroyCause.bullet;
         popup(
           cx,
           cy,
           '+${formatScore(points)}',
-          returned ? Dot.mustard : Dot.white,
+          amped
+              ? Dot.gold
+              : returned
+              ? Dot.mustard
+              : Dot.white,
           points >= 2000 ? 24 : 16,
         );
         burst(

@@ -435,6 +435,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT';
 
   @override
+  String get introAmp => 'Break it with a returned shot: x2 for 4 s';
+
+  @override
   String get introBlink =>
       'Blink Block: passes through while faded. Parried shots still break it';
 
@@ -881,6 +884,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dexDescBlink =>
       'Fades every 2 seconds. Passes through while faded. Returned shots still break it.';
+
+  @override
+  String get dexNameAmp => 'Amp Block';
+
+  @override
+  String get dexDescAmp =>
+      'Break it with a returned shot to double the base points of every block for 4 seconds.';
 
   @override
   String get dexNameWall => 'WALL';
