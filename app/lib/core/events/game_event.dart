@@ -28,6 +28,9 @@ enum PopupKind {
   graze,
   noDamage,
   coreDamage,
+
+  /// 増幅中に得た基本点の表示 (金色)。
+  ampScore,
 }
 
 // ---- ラウンド ----------------------------------------------------------
@@ -198,11 +201,26 @@ final class BlockDeflected extends GameEvent {
 }
 
 final class BlockDestroyed extends GameEvent {
-  const BlockDestroyed(this.block, this.cx, this.cy, this.cause, this.points);
+  const BlockDestroyed(
+    this.block,
+    this.cx,
+    this.cy,
+    this.cause,
+    this.points, {
+    this.amped = false,
+  });
   final Block block;
   final double cx, cy;
   final DestroyCause cause;
   final int points;
+
+  /// 増幅が効いている間に壊したか (基本点が 2 倍になっている)。
+  final bool amped;
+}
+
+/// 増幅が始まった (効いている間に撃ち返しで壊して、残りが戻ったときも)。
+final class AmpStarted extends GameEvent {
+  const AmpStarted();
 }
 
 final class KeystoneBroken extends GameEvent {

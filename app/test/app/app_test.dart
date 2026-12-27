@@ -1976,12 +1976,12 @@ void main() {
       expect(find.byType(DexScreen), findsOneWidget);
     }
 
-    testWidgets('保存データが空なら、16 枠すべてが ??? で、件数は 0/16', (tester) async {
+    testWidgets('保存データが空なら、17 枠すべてが ??? で、件数は 0/17', (tester) async {
       await openDex(tester);
-      expect(find.text('???'), findsNWidgets(16));
+      expect(find.text('???'), findsNWidgets(17));
       expect(
         tester.widget<Text>(find.byKey(const Key('dex-count'))).data,
-        'FOUND 0/16 ・ BROKEN 0/16',
+        'FOUND 0/17 ・ BROKEN 0/17',
       );
       expect(find.text('NORMAL'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -1998,14 +1998,14 @@ void main() {
       });
       expect(find.text('NORMAL'), findsOneWidget);
       expect(find.text('TURRET'), findsOneWidget);
-      expect(find.text('???'), findsNWidgets(14));
+      expect(find.text('???'), findsNWidgets(15));
       expect(find.byKey(const Key('dex-defeated-N')), findsOneWidget);
       expect(find.byKey(const Key('dex-defeated-T')), findsNothing);
       expect(find.byKey(const Key('dex-new-N')), findsOneWidget);
       expect(find.byKey(const Key('dex-new-T')), findsNothing);
       expect(
         tester.widget<Text>(find.byKey(const Key('dex-count'))).data,
-        'FOUND 2/16 ・ BROKEN 1/16',
+        'FOUND 2/17 ・ BROKEN 1/17',
       );
       // 戻ってもう一度開くと NEW は消えている
       await tester.tap(
@@ -2026,7 +2026,7 @@ void main() {
       });
       final t = tester.widget<Text>(find.byKey(const Key('dex-count')));
       expect(t.style!.color, Palette.main);
-      expect(t.data, 'FOUND 16/16 ・ BROKEN 0/16');
+      expect(t.data, 'FOUND 17/17 ・ BROKEN 0/17');
     });
   });
 

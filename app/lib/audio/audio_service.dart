@@ -303,6 +303,8 @@ class SoLoudAudio implements AudioService {
         play('clink', gap: 0.04);
       case StageCompleted():
         cutMusic();
+      case AmpStarted():
+        play('item'); // 既存の音の流用
       case ItemSpawned():
         play('itemDrop', gap: 0.05);
       case ItemTaken(:final parried):

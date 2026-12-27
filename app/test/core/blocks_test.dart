@@ -53,6 +53,7 @@ double degFromDown(Ball b) => (math.atan2(b.vx, b.vy) / deg).abs();
 void main() {
   resonanceTests();
   blinkTests();
+  ampTests();
   group('反射ブロック', () {
     (double, double) reflect() {
       final w = ready(['......R......N']);
@@ -749,6 +750,164 @@ void blinkTests() {
 
     test('全消しに数える (残っているとクリアにならない)', () {
       final w = ready(['......l......N']);
+      w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
+      final events = run(w, World.dt);
+      expect(events.whereType<RoundCleared>(), isEmpty);
+    });
+  });
+}
+
+// Issue #324: 増幅ブロック (撃ち返した弾で壊すと 4.0 秒間、ブロックの基本点が × 2)
+void ampTests() {
+  /// [b] の真下から、撃ち返した弾 (味方の弾) を真上へ撃つ。
+  void returnShot(World w, Block b) {
+    w.fireBullet(
+      b.x + w.form.ox + b.w / 2,
+      b.y + w.form.oy + b.h + 40,
+      -math.pi / 2,
+      600,
+    );
+    w.bullets.last.hostile = false;
+  }
+
+  /// [b] を [cause] で壊し、そのときの得点を返す。
+  int breakWith(World w, Block b, DestroyCause cause) {
+    final m = w.mult;
+    final s0 = w.score;
+    w.destroyBlock(b, cause);
+    expect(w.score - s0, greaterThan(0));
+    return (w.score - s0) ~/ m;
+  }
+
+  group('増幅ブロック', () {
+    test('ボールで壊しても 100 点のままで、増幅は始まらない', () {
+      final w = ready(['......A......N']);
+      final a = cell(w, 0, 6);
+      aimUp(w, w.ball, a);
+      final s0 = w.score, m = w.mult;
+      untilHit(w, a);
+      expect(a.removed, isTrue);
+      expect(w.score - s0, 100 * m);
+      expect(w.amped, isFalse);
+      expect(w.ampTime, 0);
+    });
+
+    test('SHOT の弾・爆風で壊しても増幅は始まらない', () {
+      final w = ready(['......A.....AN']);
+      final a = cell(w, 0, 6), b = cell(w, 0, 12);
+      expect(a.behavior.onShot(w, a), isTrue);
+      expect(a.removed, isTrue);
+      w.destroyBlock(b, DestroyCause.blast);
+      expect(w.amped, isFalse);
+    });
+
+    test('撃ち返した弾で壊すと 200 点で、そのあと 4.0 秒の増幅が始まる', () {
+      final w = ready(['......A......N']);
+      final a = cell(w, 0, 6);
+      final m = w.mult, s0 = w.score;
+      returnShot(w, a);
+      final events = run(w, 0.1);
+      expect(a.removed, isTrue);
+      final e = events.whereType<BlockDestroyed>().single;
+      expect(e.cause, DestroyCause.bullet);
+      expect(e.amped, isFalse, reason: '壊した点は増幅が始まる前の倍率');
+      expect(w.score - s0, 200 * m);
+      expect(w.amped, isTrue);
+      expect(w.ampMul, 2);
+      expect(w.ampTime, inInclusiveRange(3.8, World.ampDuration));
+      expect(events.whereType<AmpStarted>(), hasLength(1));
+    });
+
+    test('増幅中は基本点が 2 倍で、4.0 秒たつと元に戻る', () {
+      final w = ready(['......A.....NNN']);
+      returnShot(w, cell(w, 0, 6));
+      run(w, 0.1);
+      expect(breakWith(w, cell(w, 0, 12), DestroyCause.ball), 200);
+      run(w, 3.8);
+      expect(w.amped, isTrue);
+      run(w, 0.3);
+      expect(w.amped, isFalse);
+      expect(w.ampMul, 1);
+      expect(breakWith(w, cell(w, 0, 13), DestroyCause.ball), 100);
+    });
+
+    test('増幅中にもう一度撃ち返しで壊すと、× 2 のまま残りが 4.0 秒に戻る', () {
+      final w = ready(['......A.....AN']);
+      returnShot(w, cell(w, 0, 6));
+      run(w, 2.0);
+      expect(w.ampTime, lessThan(2.2));
+      final b = cell(w, 0, 12);
+      final m = w.mult, s0 = w.score;
+      returnShot(w, b);
+      run(w, 0.1);
+      expect(b.removed, isTrue);
+      expect(w.score - s0, 100 * 2 * 2 * m, reason: '基本点 × 増幅 × 撃ち返し');
+      expect(w.ampTime, inInclusiveRange(3.8, World.ampDuration));
+      expect(w.ampMul, 2, reason: '重ならない');
+    });
+
+    test('ラウンドの終わりで消える', () {
+      final w = ready(['......A.....NN']);
+      returnShot(w, cell(w, 0, 6));
+      run(w, 0.1);
+      expect(w.amped, isTrue);
+      w.destroyBlock(cell(w, 0, 12), DestroyCause.ball);
+      w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
+      final events = run(w, World.dt * 2);
+      expect(events.whereType<RoundCleared>(), isNotEmpty);
+      expect(w.amped, isFalse);
+    });
+
+    test('ボールが落ちてゲームオーバーになると消える', () {
+      final w = ready(['......A......N']);
+      returnShot(w, cell(w, 0, 6));
+      run(w, 0.1);
+      expect(w.amped, isTrue);
+      w.ball
+        ..attached = false
+        ..x = Field.width / 2
+        ..y = Field.height + 100
+        ..vx = 0
+        ..vy = 100;
+      run(w, 0.3);
+      expect(w.phase, WorldPhase.over);
+      expect(w.amped, isFalse);
+    });
+
+    test('崩落で落ちたブロックの基本点も 2 倍になる', () {
+      final w = ready(['KNN..A.......N']);
+      final k = cell(w, 0, 0);
+      returnShot(w, cell(w, 0, 5));
+      run(w, 0.1);
+      expect(w.amped, isTrue);
+      w.destroyBlock(k, DestroyCause.ball);
+      final events = run(w, 1.0);
+      final falls = events.whereType<Popup>().where(
+        (p) => p.kind == PopupKind.ampScore,
+      );
+      expect(falls, hasLength(2));
+    });
+
+    test('時間はステップで進み、同じ入力なら同じ結果になる', () {
+      List<num> trace() {
+        final w = ready(['......A.....NNN']);
+        returnShot(w, cell(w, 0, 6));
+        final out = <num>[];
+        for (var k = 0; k < 300; k++) {
+          w.step(World.dt);
+          out
+            ..add(w.ampTime)
+            ..add(w.score);
+          if (k == 60) w.destroyBlock(cell(w, 0, 12), DestroyCause.ball);
+        }
+        return out;
+      }
+
+      expect(trace(), trace());
+    });
+
+    test('全消しに数える (残っているとクリアにならない)', () {
+      final w = ready(['......A......N']);
       w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
       final events = run(w, World.dt);
       expect(events.whereType<RoundCleared>(), isEmpty);

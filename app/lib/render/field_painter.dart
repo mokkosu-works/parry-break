@@ -34,6 +34,7 @@ String? introText(
   'intro.mirror' => l10n.introMirror,
   'intro.resonance' => l10n.introResonance,
   'intro.blink' => l10n.introBlink,
+  'intro.amp' => l10n.introAmp,
   'intro.wall' => l10n.introWall,
   'intro.spread' => l10n.introSpread,
   'intro.gatling' => l10n.introGatling,
@@ -888,6 +889,22 @@ class FieldPainter extends CustomPainter {
 
   // ---- HUD・表示 ------------------------------------------------------------
 
+  /// 増幅中の表示: SCORE の右に「AMP ×2」と、残り時間の細い帯 (金色)。
+  /// 残り 1 秒を切ったら点滅する (控えめのときは色だけ変える)。
+  void _ampHud() {
+    const x = 280.0, bw = 96.0;
+    final w = world;
+    final ending = w.ampTime < 1;
+    final col = ending && !fx.reduceEffects && !_blink(6) ? Dot.dim : Dot.gold;
+    _txt('AMP ×${World.ampFactor}', x, 36, 16, col, align: TextAlignH.left);
+    final k = (w.ampTime / World.ampDuration).clamp(0.0, 1.0);
+    _c.drawRect(Rect.fromLTWH(x, 48, bw, _d), pixelPaint(Dot.dither));
+    _c.drawRect(
+      Rect.fromLTWH(x, 48, (bw * k / _d).ceil() * _d, _d),
+      pixelPaint(col),
+    );
+  }
+
   void _hud() {
     final w = world;
     _txt('SCORE', 20, _labelY, _label, Dot.dim, align: TextAlignH.left);
@@ -899,6 +916,7 @@ class FieldPainter extends CustomPainter {
       Dot.white,
       align: TextAlignH.left,
     );
+    if (w.amped && w.phase == WorldPhase.playing) _ampHud();
     final boss = w.boss;
     final practice = w.practice;
     // ステージモードはラウンドではなくステージを出す。連戦の面は、ラベルにステージ・値に いま/全体

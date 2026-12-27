@@ -11,7 +11,8 @@ extension _BlockSystem on World {
       structDirty = true;
       lastBreak = c;
     }
-    var pts = bl.behavior.basePoints(bl, this);
+    final amp = ampMul;
+    var pts = bl.behavior.basePoints(bl, this) * amp;
     if (cause == DestroyCause.bullet) {
       pts *= 2; // 撃ち返し弾で壊すと 2 倍
       stats.returnKills++;
@@ -28,7 +29,7 @@ extension _BlockSystem on World {
     if (cause == DestroyCause.ball || cause == DestroyCause.pierce) {
       ball.flight++;
     }
-    emit(BlockDestroyed(bl, c.x, c.y, cause, v));
+    emit(BlockDestroyed(bl, c.x, c.y, cause, v, amped: amp > 1));
     bl.behavior.onDestroyed(this, bl, c.x, c.y);
     if (cause != DestroyCause.blast) _revenge(c.x, c.y);
     _maybeDropItem(bl, c.x, c.y);

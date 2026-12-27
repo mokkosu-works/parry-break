@@ -141,6 +141,27 @@ class World {
   /// このラウンドに出たアイテムの数と、前のアイテム (なければラウンドの開始) から壊したブロックの数。
   int itemsSpawned = 0, breaksSinceItem = 0;
 
+  /// 増幅 (増幅ブロックを撃ち返しで壊すと始まる) の残り時間 (秒)。0 なら効いていない。
+  /// ラウンドの終わり・ゲームオーバーで消え、ラウンドをまたがない。
+  double ampTime = 0;
+
+  /// 増幅が続く時間 (秒) と、基本点にかかる倍率。
+  static const ampDuration = 4.0;
+  static const ampFactor = 2;
+
+  /// 増幅が効いているか。
+  bool get amped => ampTime > 0;
+
+  /// いまのブロックの基本点にかかる増幅の倍率 (効いていなければ 1)。
+  int get ampMul => amped ? ampFactor : 1;
+
+  /// 増幅を始める。すでに効いていれば、倍率はそのまま残りを [ampDuration] 秒に戻す。
+  void startAmp() {
+    if (phase != WorldPhase.playing) return;
+    ampTime = ampDuration;
+    emit(const AmpStarted());
+  }
+
   double countdown = 0, roundTime = 0;
   bool launched = false;
   double lastBlockHit = -9;

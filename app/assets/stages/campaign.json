@@ -2152,6 +2152,74 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ch09",
+   "title": { "ja": "第9章 増幅", "en": "CHAPTER 9  AMP" },
+   "stages": [
+    {
+     "id": "9-1",
+     "title": { "ja": "増幅の入口", "en": "AMP GATE" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "......A.......",
+        "NNNNN....NNNNN",
+        "NNNNNN..NNNNNN"
+       ],
+       "difficulty": 66,
+       "intro": "intro.amp"
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 2 },
+      { "type": "time", "value": 70 }
+     ]
+    },
+    {
+     "id": "9-2",
+     "title": { "ja": "撃ち返しの先", "en": "RETURN SHOT" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NN..........NN",
+        "NNN........NNN",
+        "NNNN...A..NNNN"
+       ],
+       "difficulty": 68
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 3 },
+      { "type": "noHit" }
+     ]
+    },
+    {
+     "id": "9-3",
+     "title": { "ja": "倍の崩落", "en": "DOUBLE FALL" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "......A.......",
+        "NNNNN....NNNNN",
+        "NNNNN....NNNNN",
+        "KNNNN....NNNNK"
+       ],
+       "difficulty": 70
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 3 },
+      { "type": "time", "value": 85 }
+     ]
+    }
+   ]
   }
  ]
 }
