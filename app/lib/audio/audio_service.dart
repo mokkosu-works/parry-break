@@ -54,6 +54,18 @@ double blastPlaySpeed(int step) => math.pow(2, step * 1.5 / 12).toDouble();
 /// 高い段ほど少し小さくして、連鎖が長くても耳に刺さらないようにする。
 double blastVolume(int step) => 1 - 0.04 * step;
 
+/// パリィの連続成功で成功音の音程が上がる段の数 (0〜[parryPitchSteps])。9 回目以降は頭打ち。
+const parryPitchSteps = 8;
+
+/// 連続成功数 [streak] (1 回目が 1) のパリィ音の段。1 回目は 0 段 (元の音)、9 回目以降は 8 段。
+int parryPitchStep(int streak) => (streak - 1).clamp(0, parryPitchSteps);
+
+/// 段ごとに 1 半音ずつ上げたときの再生速度。
+double parryPlaySpeed(int step) => math.pow(2, step / 12).toDouble();
+
+/// 高い段ほど少し小さくして、連続が長くても耳に刺さらないようにする。
+double parryVolume(int step) => 1 - 0.03 * step;
+
 /// 音を出さない実装 (Web のプレビューやテスト)。
 class SilentAudio implements AudioService {
   @override
@@ -229,12 +241,17 @@ class SoLoudAudio implements AudioService {
         play('clink', gap: 0.04);
       case BlockDestroyed():
         if (_throttle('brk', 0.022)) play('brk${_rnd.nextInt(3)}');
-      case ParrySucceeded(:final grade):
-        play(switch (grade) {
-          ParryGrade.just => 'just',
-          ParryGrade.perfect => 'perfect',
-          ParryGrade.good => 'good',
-        });
+      case ParrySucceeded(:final grade, :final streak):
+        final step = parryPitchStep(streak);
+        play(
+          switch (grade) {
+            ParryGrade.just => 'just',
+            ParryGrade.perfect => 'perfect',
+            ParryGrade.good => 'good',
+          },
+          speed: parryPlaySpeed(step),
+          volume: parryVolume(step),
+        );
       case ParryMissed():
         play('miss');
       case BulletFired():
