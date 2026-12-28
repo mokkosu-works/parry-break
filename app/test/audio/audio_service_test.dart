@@ -269,4 +269,55 @@ void main() {
       expect(be2.live('breaker').single.speed, 1);
     });
   });
+
+  group('パリィの音階', () {
+    test('連続成功数 0〜20 で段は 0〜8 に収まり、9 回目以降は同じ', () {
+      final steps = [for (var i = 0; i <= 20; i++) parryPitchStep(i)];
+      expect(steps.first, 0);
+      expect(steps.every((s) => s >= 0 && s <= 8), isTrue);
+      expect(steps.sublist(0, 10), [0, 0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(steps.sublist(9).toSet(), {8});
+      expect(parryPlaySpeed(0), 1);
+      expect(parryPlaySpeed(9 - 1), parryPlaySpeed(parryPitchStep(20)));
+      expect(parryPlaySpeed(2), greaterThan(parryPlaySpeed(1)));
+      expect(parryVolume(8), lessThan(parryVolume(0)));
+    });
+
+    ParrySucceeded parry(int streak, [ParryGrade g = ParryGrade.perfect]) =>
+        ParrySucceeded(
+          grade: g,
+          target: ParryTarget.ball,
+          x: 0,
+          y: 0,
+          paddleX: 0,
+          streak: streak,
+        );
+
+    test('3 回続けると 3 回目のほうが速く、連続が戻ると元の音に戻る', () async {
+      final be2 = _FakeBackend();
+      final a = SoLoudAudio(
+        backend: be2,
+        bank: () async => {
+          'just': Uint8List(0),
+          'perfect': Uint8List(0),
+          'good': Uint8List(0),
+        },
+      );
+      await a.init();
+      a
+        ..handle(parry(1))
+        ..handle(parry(2))
+        ..handle(parry(3))
+        ..handle(parry(1)) // 被弾で連続が戻ったあと
+        ..handle(parry(2, ParryGrade.just))
+        ..handle(parry(30, ParryGrade.good));
+      final p = be2.live('perfect').map((v) => v.speed).toList();
+      expect(p[0], 1);
+      expect(p[2], greaterThan(p[0]));
+      expect(p[2], parryPlaySpeed(2));
+      expect(p[3], 1);
+      expect(be2.live('just').single.speed, parryPlaySpeed(1));
+      expect(be2.live('good').single.speed, parryPlaySpeed(8));
+    });
+  });
 }

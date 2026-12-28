@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpChainBody.
   ///
   /// In ja, this message translates to:
-  /// **'白いブロック(要石)は、つながったブロックの塊を支えている。壊すと、支えを失った塊がまとめて崩れ落ちる\nオレンジのしま模様のブロック(爆薬)は、壊すと周りを吹き飛ばす。近くの爆薬にも次々に燃え移る'**
+  /// **'白いブロック(要石)は、つながったブロックの塊を支えている。壊すと、支えを失った塊がまとめて崩れ落ちる\nオレンジのしま模様のブロック(爆薬)は、壊すと周りを吹き飛ばす。近くの爆薬にも次々に燃え移る\nパリィが続くと、パリィの音が 1 段ずつ高くなる'**
   String get helpChainBody;
 
   /// No description provided for @helpComboTitle.
