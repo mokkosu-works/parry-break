@@ -27,11 +27,11 @@ void main() {
     }
   });
 
-  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-3', () {
+  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-6', () {
     expect(campaign.chapters, hasLength(9));
     expect(
       [for (final s in campaign.chapters[8].stages) s.id],
-      ['9-1', '9-2', '9-3'],
+      ['9-1', '9-2', '9-3', '9-4', '9-5', '9-6'],
     );
     expect(
       [for (final s in campaign.chapters[7].stages) s.id],
@@ -86,6 +86,36 @@ void main() {
       (campaign.stage('7-6')!.stars[1] as StatStar).kind,
       StatKind.chainBlast,
     );
+  });
+
+  test('第 9 章 9-4〜9-6 は増幅ブロックを含み、星の種類と難易度の並びが決まっている (#329)', () {
+    var prev = campaign.stage('9-3')!.rounds.single.difficulty;
+    for (final (id, letters, kind) in [
+      ('9-4', 'ABN', StatKind.chainBlast),
+      ('9-5', 'AQN', StatKind.returnKills),
+      ('9-6', 'AKN', StatKind.returnKills),
+    ]) {
+      final s = campaign.stage(id)!;
+      final w = s.rounds.single;
+      final rows = (w.content as LayoutContent).rows;
+      for (final r in rows) {
+        expect(r.length, 14, reason: id);
+      }
+      final used = rows
+          .join()
+          .replaceAll('.', '')
+          .replaceAll('T', '')
+          .split('')
+          .toSet();
+      expect(used, letters.split('').toSet(), reason: id);
+      expect(w.difficulty, greaterThan(prev), reason: id);
+      prev = w.difficulty;
+      expect(s.stars[0], isA<ClearStar>(), reason: id);
+      expect((s.stars[1] as StatStar).kind, kind, reason: id);
+    }
+    expect(campaign.stage('9-5')!.stars[2], isA<NoHitStar>());
+    expect(campaign.stage('9-4')!.stars[2], isA<TimeStar>());
+    expect(campaign.stage('9-6')!.stars[2], isA<TimeStar>());
   });
 
   test('ステージ名が章名と同じ文字列にならない (ステージ選択で見分けられるように)', () {

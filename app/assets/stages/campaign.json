@@ -2218,6 +2218,68 @@
       { "type": "returnKills", "value": 3 },
       { "type": "time", "value": 85 }
      ]
+    },
+    {
+     "id": "9-4",
+     "title": { "ja": "増幅の連鎖", "en": "AMP CHAIN" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "......A.......",
+        "NNNBN....NBNNN",
+        "NNNBN....NBNNN",
+        "NNNNN....NNNNN"
+       ],
+       "difficulty": 72
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "chainBlast", "value": 2 },
+      { "type": "time", "value": 80 }
+     ]
+    },
+    {
+     "id": "9-5",
+     "title": { "ja": "共鳴の倍", "en": "DOUBLE ECHO" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NN....A.....NN",
+        "QQQ........QQQ",
+        "NNQQ......QQNN"
+       ],
+       "difficulty": 74
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 5 },
+      { "type": "noHit" }
+     ]
+    },
+    {
+     "id": "9-6",
+     "title": { "ja": "倍の大崩落", "en": "GRAND FALL" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "......A.......",
+        "NNNNN....NNNNN",
+        "NNKKN....NKKNN",
+        "KKKKN....NKKKK"
+       ],
+       "difficulty": 76
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 4 },
+      { "type": "time", "value": 90 }
+     ]
     }
    ]
   }
