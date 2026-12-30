@@ -591,6 +591,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sprintBest => 'BEST';
 
   @override
+  String get mirrorDesc => '配置が左右反転したエンドレス';
+
+  @override
   String dailyKept(int n) {
     return '今日の記録は更新ならず・$n日連続プレイ中';
   }

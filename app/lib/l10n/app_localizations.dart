@@ -1094,6 +1094,12 @@ abstract class AppLocalizations {
   /// **'BEST'**
   String get sprintBest;
 
+  /// No description provided for @mirrorDesc.
+  ///
+  /// In ja, this message translates to:
+  /// **'配置が左右反転したエンドレス'**
+  String get mirrorDesc;
+
   /// No description provided for @dailyKept.
   ///
   /// In ja, this message translates to:

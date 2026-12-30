@@ -41,6 +41,7 @@ import '../ui/pixel_icons.dart';
 /// [daily] ならデイリーチャレンジ (NORMAL 固定。その日の最高得点を記録にし、ランキングには毎回送る)。
 /// [bossDrill] (10 / 20 / 30) ならボス稽古 (そのボスだけと戦う。ボスラッシュと同じ扱い)。
 /// [sprint] ならスプリント (90 秒の制限時間。NORMAL 固定。ボスラッシュと同じく端末の中の記録だけに残す)。
+/// [mirror] ならミラー (エンドレスを左右反転して遊ぶ。NORMAL 固定。スプリントと同じく端末の中の記録だけに残す)。
 /// [bossRush] ならボスラッシュ (NORMAL 固定。端末の中の記録だけに残し、ランキング・実績・履歴・広告の回数には数えない)。
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({
@@ -52,12 +53,13 @@ class GameScreen extends ConsumerStatefulWidget {
     this.bossRush = false,
     this.bossDrill,
     this.sprint = false,
+    this.mirror = false,
   });
   final StageDef? stage;
 
   /// ステージモードとエンドレスの難易度 (エンドレスで HARD は NORMAL として扱う)。DAILY・練習場は常に NORMAL。
   final Difficulty difficulty;
-  final bool practice, daily, bossRush, sprint;
+  final bool practice, daily, bossRush, sprint, mirror;
   final int? bossDrill;
 
   /// このプレイで実際に使う難易度。ステージはそのまま、エンドレスは NORMAL / EASY、DAILY・練習場は NORMAL。
@@ -68,10 +70,11 @@ class GameScreen extends ConsumerStatefulWidget {
     bool bossRush = false,
     bool bossDrill = false,
     bool sprint = false,
+    bool mirror = false,
     Difficulty difficulty = Difficulty.normal,
   }) {
     if (stage != null) return difficulty;
-    if (practice || daily || bossRush || bossDrill || sprint) {
+    if (practice || daily || bossRush || bossDrill || sprint || mirror) {
       return Difficulty.normal;
     }
     return difficulty == Difficulty.easy ? Difficulty.easy : Difficulty.normal;
@@ -85,6 +88,7 @@ class GameScreen extends ConsumerStatefulWidget {
     bossRush: bossRush,
     bossDrill: bossDrill != null,
     sprint: sprint,
+    mirror: mirror,
     difficulty: difficulty,
   );
 
@@ -150,6 +154,12 @@ class _GameScreenState extends ConsumerState<GameScreen>
     _ => null,
   };
 
+  /// ミラーのとき、そのモード。
+  MirrorMode? get _mirror => switch (_ctl.mode) {
+    final MirrorMode m => m,
+    _ => null,
+  };
+
   int _bossesDefeated(BossRushMode m, World w) =>
       m.defeated(w.round.number, cleared: w.phase == WorldPhase.completed);
 
@@ -168,6 +178,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
         ? DailyMode(content.endless, daily)
         : widget.sprint && stage == null
         ? SprintMode(content.endless)
+        : widget.mirror && stage == null
+        ? MirrorMode(content.endless)
         : widget.bossDrill != null && stage == null
         ? BossDrillMode(content.endless, widget.bossDrill!)
         : widget.bossRush && stage == null
@@ -192,6 +204,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
             daily == null &&
             !widget.bossRush &&
             !widget.sprint &&
+            !widget.mirror &&
             widget.bossDrill == null,
         onUnlock: _unlock,
       ),
@@ -275,6 +288,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
               _daily != null ||
               widget.bossRush ||
               widget.sprint ||
+              widget.mirror ||
               widget.bossDrill != null) &&
           w.phase == WorldPhase.completed;
       final stars = stage?.evaluate(
@@ -287,6 +301,13 @@ class _GameScreenState extends ConsumerState<GameScreen>
       // スプリントも端末の中の記録だけ。ランキング・実績・履歴・広告の回数・XP・お題には数えない
       final rounds = sprint.clearedAt(w.round.number);
       final newBest = records.submitSprint(score: w.score, rounds: rounds);
+      _outcome = _Outcome(newBest: newBest);
+      return;
+    }
+    if (_mirror case final mirror? when stage == null) {
+      // ミラーも端末の中の記録だけ。ランキング・実績・履歴・広告の回数・XP・お題には数えない
+      final rounds = mirror.clearedAt(w.round.number);
+      final newBest = records.submitMirror(score: w.score, rounds: rounds);
       _outcome = _Outcome(newBest: newBest);
       return;
     }
@@ -551,6 +572,7 @@ class _GameScreenState extends ConsumerState<GameScreen>
     if (!ref.read(debugModeProvider) &&
         !widget.bossRush &&
         !widget.sprint &&
+        !widget.mirror &&
         widget.bossDrill == null) {
       _ctl.audio.setPaused(true);
       try {
@@ -873,6 +895,8 @@ class _GameScreenState extends ConsumerState<GameScreen>
             ? records.bossRush.bestScore
             : _sprint != null
             ? records.sprint.bestScore
+            : _mirror != null
+            ? records.mirror.bestScore
             : _bossDrill != null
             ? records.drillOf(_bossDrill!.boss).bestScore
             : stage == null
@@ -896,9 +920,16 @@ class _GameScreenState extends ConsumerState<GameScreen>
         sprint: _sprint == null
             ? null
             : SprintResult(rounds: _sprint!.clearedAt(w.round.number)),
+        mirror: _mirror == null
+            ? null
+            : MirrorResult(rounds: _mirror!.clearedAt(w.round.number)),
         cleared: cleared,
         achieved: o?.stars,
-        rank: _bossRush != null || _bossDrill != null || _sprint != null
+        rank:
+            _bossRush != null ||
+                _bossDrill != null ||
+                _sprint != null ||
+                _mirror != null
             ? null
             : stage == null
             ? RankTable.standard.endless(score: w.score, round: w.round.number)

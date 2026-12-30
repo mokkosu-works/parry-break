@@ -621,6 +621,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sprintBest => 'BEST';
 
   @override
+  String get mirrorDesc => 'Endless, flipped left to right';
+
+  @override
   String dailyKept(int n) {
     return 'Today\'s record stands · $n-day streak';
   }

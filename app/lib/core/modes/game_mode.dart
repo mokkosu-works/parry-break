@@ -207,6 +207,31 @@ class SprintMode extends GameMode {
       roundAt(clearedAt(current.number) + 2);
 }
 
+/// ミラー (MIRROR): エンドレスのラウンドを R1 から順に、配置を左右反転して遊ぶ。
+/// ボスのラウンドは飛ばして、次のラウンドに進む。難易度は NORMAL 固定。ミスしたら終わり (エンドレスと同じ)。
+///
+/// [roundAt] の番号は、何ラウンド目か (1 始まり)。返すラウンドの `number` は、エンドレスのラウンド番号。
+class MirrorMode extends GameMode {
+  const MirrorMode(this.content);
+  final EndlessContent content;
+
+  /// [index] ラウンド目 (1 始まり) のエンドレスのラウンド番号 (ボスの番号を飛ばす)。
+  int numberOf(int index) => index + (index - 1) ~/ (content.bossEvery - 1);
+
+  /// エンドレスのラウンド番号 [number] まで進んだときの、クリアしたラウンドの数。
+  int clearedAt(int number) => number - 1 - (number - 1) ~/ content.bossEvery;
+
+  @override
+  String get recordKey => 'mirror';
+
+  @override
+  RoundSpec roundAt(int number) => content.round(numberOf(number)).flipped();
+
+  @override
+  RoundSpec roundAfter(RoundSpec current) =>
+      roundAt(clearedAt(current.number) + 2);
+}
+
 /// スプリントの残り時間 [seconds] を `1:30` の形にする (秒は切り上げ)。
 String sprintTimeText(double seconds) {
   final s = math.max(0, seconds.ceil());

@@ -426,6 +426,7 @@
   "sprintTimeUp": "タイムアップ",
   "sprintRounds": "ROUNDS",
   "sprintBest": "BEST",
+  "mirrorDesc": "配置が左右反転したエンドレス",
   "dailyKept": "今日の記録は更新ならず・{n}日連続プレイ中",
   "@dailyFirst": {
     "placeholders": {
