@@ -43,7 +43,8 @@ class ReflectorBlock extends ToughBlock {
   @override
   void afterBounce(World w, Block b, Ball ball, double nx, double ny) {
     if (ball.phantom) return;
-    final sg = w.rng.next() < 0.5 ? -1 : 1;
+    // 乱数は同じだけ引き、反転したラウンドでは曲がる向きだけ逆にする
+    final sg = (w.rng.next() < 0.5 ? -1 : 1) * (w.round.mirrored ? -1 : 1);
     final a = sg * (25 + w.rng.next() * 20) * deg;
     final c = math.cos(a), s = math.sin(a);
     var vx = ball.vx * c - ball.vy * s, vy = ball.vx * s + ball.vy * c;

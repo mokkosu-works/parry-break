@@ -36,6 +36,7 @@ class ResultData {
     this.bossRush,
     this.bossDrill,
     this.sprint,
+    this.mirror,
     this.gain,
     this.quest,
   });
@@ -68,6 +69,9 @@ class ResultData {
   /// スプリントなら、クリアしたラウンドの数 (ランクは出さない)。[bestScore] は記録の最高スコア。
   final SprintResult? sprint;
 
+  /// ミラーなら、クリアしたラウンドの数 (ランクは出さない)。[bestScore] は記録の最高スコア。
+  final MirrorResult? mirror;
+
   /// 今回入った XP とレベルの変化 (デバッグモードのプレイでは null で、何も出さない)。
   final LevelGain? gain;
 
@@ -89,6 +93,14 @@ class BossRushResult {
 /// 結果画面に出す、スプリントの成績。
 class SprintResult {
   const SprintResult({required this.rounds});
+
+  /// クリアしたラウンドの数。
+  final int rounds;
+}
+
+/// 結果画面に出す、ミラーの成績。
+class MirrorResult {
+  const MirrorResult({required this.rounds});
 
   /// クリアしたラウンドの数。
   final int rounds;
@@ -445,6 +457,7 @@ class _ResultOverlayState extends State<ResultOverlay>
           d.bossRush == null &&
           d.bossDrill == null &&
           d.sprint == null &&
+          d.mirror == null &&
           d.difficulty != Difficulty.normal)
         PixelTag(d.difficulty.label, color: difficultyColor(d.difficulty)),
       if (d.daily != null) const PixelTag('DAILY', color: Palette.accent),
@@ -452,6 +465,7 @@ class _ResultOverlayState extends State<ResultOverlay>
       if (d.bossDrill case final drill?)
         PixelTag(bossDrillName(drill.boss), color: Palette.accent),
       if (d.sprint != null) const PixelTag('SPRINT', color: Palette.accent),
+      if (d.mirror != null) const PixelTag('MIRROR', color: Palette.accent),
       if (!win && d.sprint == null) PixelTag(cause, color: Palette.sub),
     ];
     if (compact) {
@@ -550,7 +564,8 @@ class _ResultOverlayState extends State<ResultOverlay>
         d.over == null ||
         d.bossRush != null ||
         d.bossDrill != null ||
-        d.sprint != null) {
+        d.sprint != null ||
+        d.mirror != null) {
       return null;
     }
     final g = runGap(
@@ -1225,10 +1240,18 @@ class _ResultOverlayState extends State<ResultOverlay>
   /// エンドレスの成績 (計器風のタイルが順に出る)。
   Widget _stats(ResultData d, {bool compact = false}) {
     final s = d.stats;
-    final rush = d.bossRush, drill = d.bossDrill, sprint = d.sprint;
+    final rush = d.bossRush,
+        drill = d.bossDrill,
+        sprint = d.sprint,
+        mirror = d.mirror;
     final l = AppLocalizations.of(context);
     final items = <(String, String, bool)>[
-      if (sprint != null) ...[
+      if (mirror != null) ...[
+        (l.sprintRounds, '${mirror.rounds}', d.newBest),
+        ('MAX CHAIN', '${d.maxChain}', false),
+        ('JUST', '${s.just}', false),
+        (l.sprintBest, formatScore(d.bestScore), d.newBest),
+      ] else if (sprint != null) ...[
         (l.sprintRounds, '${sprint.rounds}', d.newBest),
         ('MAX CHAIN', '${d.maxChain}', false),
         ('JUST', '${s.just}', false),

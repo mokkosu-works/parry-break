@@ -952,6 +952,10 @@ class FieldPainter extends CustomPainter {
       Dot.white,
     );
     final clear = w.round.clear;
+    // ミラー: 反転していることがわかるよう、上部に小さく出す
+    if (w.round.mirrored) {
+      _txt('MIRROR', 20, 70, 14, Dot.gold, align: TextAlignH.left);
+    }
     if (w.sprint != null) {
       // スプリント: 残り時間を大きく (残り 10 秒からは赤)
       final left = w.sprintTime.ceil();
@@ -1149,6 +1153,7 @@ class FieldPainter extends CustomPainter {
           StageMode(:final stage) when stage.rounds.length > 1 =>
             'STAGE ${stage.id}  ${_roundNo(b.value)}',
           StageMode(:final stage) => 'STAGE ${stage.id}',
+          MirrorMode() => 'MIRROR ROUND ${_roundNo(b.value)}',
           _ => 'ROUND ${_roundNo(b.value)}',
         },
         _introText(b.introKey) ?? _goalText(),

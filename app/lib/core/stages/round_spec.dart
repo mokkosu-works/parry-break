@@ -18,6 +18,11 @@ final class LayoutContent extends RoundContent {
     final ch = rows[r][c];
     return legend[ch] ?? ch;
   }
+
+  /// 左右を反転した配置 (各行を逆順にする)。2 回反転すると元に戻る。
+  LayoutContent flipped() => LayoutContent([
+    for (final r in rows) r.split('').reversed.join(),
+  ], legend: legend);
 }
 
 final class BossContent extends RoundContent {
@@ -69,6 +74,7 @@ class RoundSpec {
     this.tuning = const {},
     this.items = false,
     this.itemIntro = false,
+    this.mirrored = false,
   });
 
   /// 画面に出すラウンド番号。乱数のシードにも使う。
@@ -102,6 +108,29 @@ class RoundSpec {
   /// 開始の帯に、アイテムの説明を 1 行足すか (アイテムが初めて出るラウンド)。
   final bool itemIntro;
 
+  /// 左右反転したラウンドか (MIRROR)。配置は [flipped] で反転済みで、反射ブロックの曲がる向きもこれで反転する。
+  final bool mirrored;
+
+  /// 配置・反射ブロックの向きを左右反転したラウンド。ほかの中身 (番号・難易度・乱数の種など) は同じ。
+  /// ボスのラウンドは配置がないので、そのまま返す。2 回反転すると元と同じになる。
+  RoundSpec flipped() => switch (content) {
+    final LayoutContent c => RoundSpec(
+      number: number,
+      difficulty: difficulty,
+      content: c.flipped(),
+      loop: loop,
+      loopMul: loopMul,
+      clear: clear,
+      introKey: introKey,
+      ending: ending,
+      tuning: tuning,
+      items: items,
+      itemIntro: itemIntro,
+      mirrored: !mirrored,
+    ),
+    BossContent() => this,
+  };
+
   /// 反射ブロック・砲台の初期タイマーに使う固定シード (ブラウザ版と同じ式)。
   int get seed => number * 131 + 7;
 
@@ -127,6 +156,7 @@ class RoundSpec {
     tuning: tuning,
     items: items ?? this.items,
     itemIntro: (items ?? this.items) && itemIntro,
+    mirrored: mirrored,
   );
 
   BossDef? get boss => switch (content) {

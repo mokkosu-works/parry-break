@@ -220,6 +220,7 @@
   "sprintTimeUp": "TIME UP",
   "sprintRounds": "ROUNDS",
   "sprintBest": "BEST",
+  "mirrorDesc": "Endless, flipped left to right",
   "dailyKept": "Today's record stands · {n}-day streak",
   "resultLevelSemantics": "Gained {xp} XP, level {level}",
   "titleLevelSemantics": "Player level {level}",

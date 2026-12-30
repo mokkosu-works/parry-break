@@ -29,7 +29,10 @@ extension _RoundSystem on World {
     switch (spec.content) {
       case LayoutContent c:
         for (var r = 0; r < c.rows.length; r++) {
-          for (var col = 0; col < Field.cols; col++) {
+          // 反転したラウンドは、元のラウンドと同じ順 (元の左から) に作る。砲台の最初の発射までの時間など、
+          // ブロックの並び順で引く乱数が、元のブロックと同じ組み合わせになる (位置だけが鏡像になる)
+          for (var i = 0; i < Field.cols; i++) {
+            final col = spec.mirrored ? Field.cols - 1 - i : i;
             if (c.rows[r][col] == '.') continue;
             addBlock(
               c.blockIdAt(r, col),
