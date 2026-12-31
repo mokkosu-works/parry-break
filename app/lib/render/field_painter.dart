@@ -199,6 +199,7 @@ class FieldPainter extends CustomPainter {
     }
     if (w.phase == WorldPhase.playing && w.ballInPlay) _ball(w.ball);
     _paddle();
+    _missMark();
     _lasers();
     _rings();
     _particles();
@@ -789,6 +790,38 @@ class FieldPainter extends CustomPainter {
   }
 
   // ---- エフェクト ---------------------------------------------------------
+
+  /// ボールを落としたとき、落ちた位置の床の印と、パドルの端までの線と距離 (GAP n)。
+  /// 「演出を控えめにする」のときは、動かさずはじめから止めて出す。
+  void _missMark() {
+    final m = fx.miss;
+    if (m == null || attract) return;
+    final calm = fx.reduceEffects;
+    // 出はじめの短い間だけ点滅する (控えめでは点滅しない)
+    if (!calm && m.t < 0.5 && (m.t * 16).floor().isEven) return;
+    const col = Dot.bulletRed;
+    final d = _d;
+    final floorY = _h - 12.0;
+    final gap = m.gap;
+    if (gap != null) {
+      final y = Field.paddleY + Field.paddleH / 2;
+      final x0 = math.min(m.x, m.edgeX), x1 = math.max(m.x, m.edgeX);
+      _c.drawRect(Rect.fromLTRB(x0, y - d / 2, x1, y + d / 2), pixelPaint(col));
+      final cx = (x0 + x1) / 2;
+      _txt('GAP $gap', cx.clamp(48.0, _w - 48), y - 28, 16, Dot.light(col));
+    }
+    // ▼ 形の印: 縦の棒 + 段々に細くなる三角
+    final p = pixelPaint(col);
+    final x = (m.x / d).round() * d;
+    _c.drawRect(Rect.fromLTWH(x - d, floorY - d * 8, d * 2, d * 4), p);
+    for (var i = 0; i < 4; i++) {
+      final half = (4 - i) * d;
+      _c.drawRect(
+        Rect.fromLTWH(x - half, floorY - d * 4 + i * d, half * 2, d),
+        p,
+      );
+    }
+  }
 
   void _rings() {
     for (final r in fx.rings) {
