@@ -64,6 +64,23 @@ String timingLabel(double offset) {
   return '${offset < 0 ? 'EARLY' : 'LATE'} ${ms}ms';
 }
 
+/// ボールを落としたときの、パドルの近いほうの端から落ちた位置までの距離 (盤面の座標、整数)。
+/// パドルの真下に落ちた (端の内側) ときは null。描画だけに使い、判定には影響しない。
+int? missGap(double ballX, double paddleX, double paddleW) {
+  final left = paddleX - paddleW / 2, right = paddleX + paddleW / 2;
+  if (ballX < left) return (left - ballX).round();
+  if (ballX > right) return (ballX - right).round();
+  return null;
+}
+
+/// ボールを落としたゲームオーバーの目印 (床の印と、パドルの端までの線)。
+class FxMiss {
+  FxMiss(this.x, this.edgeX, this.gap);
+  final double x, edgeX;
+  final int? gap;
+  double t = 0;
+}
+
 class FxBanner {
   FxBanner(this.kind, this.value, this.introKey);
   final BannerKind kind;
@@ -150,6 +167,9 @@ class FxState {
   final debris = <FxDebris>[];
   FxJudge? judge;
   FxBanner? banner;
+
+  /// ボールを落としたゲームオーバーの目印。RETRY・TITLE で [reset] されるまで残る。
+  FxMiss? miss;
   double shake = 0, flash = 0;
   Color flashColor = Dot.white;
 
@@ -469,8 +489,15 @@ class FxState {
         _flash(0.3, Dot.orange);
       case LaserFired():
         _shake(6);
-      case GameOver():
+      case GameOver(:final reason):
         final b = world.ball;
+        if (reason == 'BALL LOST') {
+          final pw = world.paddleWidth, px = world.paddle.x;
+          final x = b.x.clamp(0.0, Field.width);
+          final gap = missGap(x, px, pw);
+          final edge = gap == null ? x : (x < px ? px - pw / 2 : px + pw / 2);
+          miss = FxMiss(x, edge, gap);
+        }
         burst(b.x, math.min(b.y, Field.height - 10), 40, Dot.white, 400);
         _shake(20);
         _flash(0.4, Dot.bulletRed);
@@ -534,6 +561,7 @@ class FxState {
     if (b != null && (b.t += dt) > b.life) banner = null;
     shake = math.max(0, shake - 60 * dt);
     flash = math.max(0, flash - dt);
+    miss?.t += dt;
     _updateTrails();
   }
 
@@ -571,6 +599,7 @@ class FxState {
     trails.clear();
     judge = null;
     banner = null;
+    miss = null;
     shake = flash = 0;
     dispScore = 0;
   }
