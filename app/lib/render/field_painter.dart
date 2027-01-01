@@ -35,6 +35,7 @@ String? introText(
   'intro.resonance' => l10n.introResonance,
   'intro.blink' => l10n.introBlink,
   'intro.amp' => l10n.introAmp,
+  'intro.fuse' => l10n.introFuse,
   'intro.wall' => l10n.introWall,
   'intro.spread' => l10n.introSpread,
   'intro.gatling' => l10n.introGatling,

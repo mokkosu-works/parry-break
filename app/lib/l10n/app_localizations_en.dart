@@ -435,6 +435,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT';
 
   @override
+  String get introFuse =>
+      'Fuse blocks pass fire to neighbouring fuse blocks when destroyed.';
+
+  @override
   String get introAmp => 'Break it with a returned shot: x2 for 4 s';
 
   @override
@@ -891,6 +895,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dexDescAmp =>
       'Break it with a returned shot to double the base points of every block for 4 seconds.';
+
+  @override
+  String get dexNameFuse => 'Fuse Block';
+
+  @override
+  String get dexDescFuse =>
+      'When destroyed, fire runs to the fuse blocks next to it, and they break one after another.';
 
   @override
   String get dexNameWall => 'WALL';

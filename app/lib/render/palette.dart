@@ -45,6 +45,7 @@ abstract final class Palette {
     'Q': Dot.teal,
     'L': Dot.aqua,
     'A': Dot.gold,
+    'D': Dot.orange,
     'l': Dot.aqua,
     '#': Dot.edge,
     'C': Dot.mustard,

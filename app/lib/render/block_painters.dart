@@ -50,6 +50,7 @@ class BlockPainterRegistry {
     'X': _mirror,
     'Q': _resonance,
     'A': _amp,
+    'D': _fuse,
     'L': _blink,
     'l': _blink,
     '#': _wall,
@@ -190,6 +191,29 @@ void _amp(BlockPaintContext ctx, Block b, Rect r) {
   final c = ctx.canvas, col = ctx.colorOf(b), i = _inner(r);
   bevelRect(c, i, b.flash > 0 ? Dot.white : col);
   _ampArrow.drawCentered(c, r.center.dx, r.center.dy, Dot.dark(col));
+}
+
+/// 導火線ブロックの火花の印 (✶)。
+final _fuseSpark = DotSprite(['#.#.#', '.###.', '#.#.#']);
+
+/// 導火線ブロック: 橙色の四角に、火花のドットの印。火がついている間は赤く点滅する
+/// (控えめ設定では点滅せず、赤のままにする)。
+void _fuse(BlockPaintContext ctx, Block b, Rect r) {
+  final c = ctx.canvas, col = ctx.colorOf(b), i = _inner(r);
+  final lit = b.fuseT > 0;
+  final on = ctx.calm || (ctx.time * 16).floor().isEven;
+  final body = b.flash > 0
+      ? Dot.white
+      : lit
+      ? (on ? Dot.bulletRed : Dot.dark(Dot.bulletRed))
+      : col;
+  bevelRect(c, i, body);
+  _fuseSpark.drawCentered(
+    c,
+    r.center.dx,
+    r.center.dy,
+    lit ? Dot.white : Dot.dark(col),
+  );
 }
 
 /// 明滅ブロック: 実体ありは明るい水色のはっきりした枠。実体なしは半透明の点線の枠だけ。

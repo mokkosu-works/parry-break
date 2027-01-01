@@ -413,6 +413,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introResonance => 'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる';
 
   @override
+  String get introFuse => '導火線ブロックは、壊すと隣の導火線ブロックへ火が走る';
+
+  @override
   String get introAmp => '撃ち返しで壊すと 4 秒間 × 2';
 
   @override
@@ -857,6 +860,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dexDescAmp => '撃ち返した弾で壊すと、4 秒間、ブロックの基本点が 2 倍になる';
+
+  @override
+  String get dexNameFuse => '導火線ブロック';
+
+  @override
+  String get dexDescFuse => '壊すと、隣の導火線ブロックへ火が走り、つながった順に壊れていく';
 
   @override
   String get dexNameWall => '破壊不可';

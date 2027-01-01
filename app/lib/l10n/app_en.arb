@@ -161,6 +161,7 @@
   "introSplitter": "NEW: SPLITTER — SCATTERS SMALL BLOCKS",
   "introMirror": "NEW: MIRROR — REFLECTS RETURNED BULLETS. ONLY PIERCE BREAKS IT",
   "introResonance": "NEW: RESONANCE BLOCK — BALLS BOUNCE OFF. ONLY RETURNED SHOTS BREAK IT",
+  "introFuse": "Fuse blocks pass fire to neighbouring fuse blocks when destroyed.",
   "introAmp": "Break it with a returned shot: x2 for 4 s",
   "introBlink": "Blink Block: passes through while faded. Parried shots still break it",
   "introWall": "NEW: WALL — UNBREAKABLE, NOT NEEDED TO CLEAR. FEVER TIME BREAKS IT",
@@ -440,6 +441,8 @@
   "dexDescBlink": "Fades every 2 seconds. Passes through while faded. Returned shots still break it.",
   "dexNameAmp": "Amp Block",
   "dexDescAmp": "Break it with a returned shot to double the base points of every block for 4 seconds.",
+  "dexNameFuse": "Fuse Block",
+  "dexDescFuse": "When destroyed, fire runs to the fuse blocks next to it, and they break one after another.",
   "dexNameWall": "WALL",
   "dexDescWall": "Unbreakable. Only FEVER TIME breaks it"
 }

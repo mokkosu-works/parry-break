@@ -31,8 +31,46 @@ extension _BlockSystem on World {
     }
     emit(BlockDestroyed(bl, c.x, c.y, cause, v, amped: amp > 1));
     bl.behavior.onDestroyed(this, bl, c.x, c.y);
-    if (cause != DestroyCause.blast) _revenge(c.x, c.y);
+    if (cause != DestroyCause.blast && cause != DestroyCause.fuse) {
+      _revenge(c.x, c.y);
+    }
     _maybeDropItem(bl, c.x, c.y);
+  }
+
+  /// [b] の上下左右に隣り合う、火がついていない導火線ブロックに火をつける。
+  void _igniteFuse(Block b) {
+    for (final o in blocks) {
+      if (o.removed || o.fuseT > 0 || o.behavior is! FuseBlock) continue;
+      if (!_adjacent(b, o)) continue;
+      o.fuseT = FuseBlock.delay;
+    }
+  }
+
+  /// 火がついた導火線ブロックを進め、時間が来たものを順に壊す。壊れた順に連鎖 (CHAIN BLAST) の数に加える。
+  void _updateFuses(double dt) {
+    final lit = [
+      for (final b in blocks)
+        if (b.fuseT > 0) b,
+    ];
+    for (final b in lit) {
+      if (b.removed) continue;
+      b.fuseT -= dt;
+      if (b.fuseT > 1e-9) continue;
+      b.fuseT = 0;
+      _destroyBlock(b, DestroyCause.fuse);
+      final bc = blastChain;
+      bc.n++;
+      bc.t = 0.7;
+      if (bc.n >= 3) {
+        emit(
+          Callout(
+            CalloutChannel.chainBlast,
+            'CHAIN BLAST ×${bc.n}',
+            hold: true,
+          ),
+        );
+      }
+    }
   }
 
   /// 撃ち返し弾 (打ち返し): HARD では、壊されたブロックが一定の確率でパドルへ 3 方向弾を撃ってくる。
