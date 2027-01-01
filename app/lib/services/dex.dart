@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'settings.dart';
 
-/// ブロック図鑑に並べる種類の ID (表示順)。通常・砲台系・反射・磁力・分裂・鏡面・要石・爆薬・共鳴・明滅・増幅・破壊不可。
+/// ブロック図鑑に並べる種類の ID (表示順)。通常・砲台系・反射・磁力・分裂・鏡面・要石・爆薬・共鳴・明滅・増幅・導火線・破壊不可。
 /// 分裂の子 (`s`)・位相をずらした明滅 (`l`)・ボスのコア (`C`) は載せない。
 const dexBlockIds = [
   'N',
@@ -23,6 +23,7 @@ const dexBlockIds = [
   'Q',
   'L',
   'A',
+  'D',
   '#',
 ];
 

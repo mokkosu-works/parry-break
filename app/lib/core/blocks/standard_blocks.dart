@@ -3,6 +3,7 @@ import 'block_behavior.dart';
 import 'blink.dart';
 import 'core_block.dart';
 import 'explosive.dart';
+import 'fuse.dart';
 import 'keystone.dart';
 import 'mirror.dart';
 import 'normal.dart';
@@ -33,5 +34,6 @@ BlockRegistry standardBlocks() => BlockRegistry(const [
   BlinkBlock(),
   BlinkBlock(shifted: true),
   AmpBlock(),
+  FuseBlock(),
   CoreBlock(),
 ]);

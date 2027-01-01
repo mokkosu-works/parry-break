@@ -27,8 +27,20 @@ void main() {
     }
   });
 
-  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-6', () {
-    expect(campaign.chapters, hasLength(9));
+  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-6、第 10 章は 10-1〜10-3', () {
+    expect(campaign.chapters, hasLength(10));
+    expect(
+      [for (final s in campaign.chapters[9].stages) s.id],
+      ['10-1', '10-2', '10-3'],
+    );
+    // 導火線ブロック (D) が配置に使われている
+    for (final s in campaign.chapters[9].stages) {
+      final rows = [
+        for (final r in s.rounds)
+          if (r.content is LayoutContent) ...(r.content as LayoutContent).rows,
+      ];
+      expect(rows.any((r) => r.contains('D')), isTrue, reason: s.id);
+    }
     expect(
       [for (final s in campaign.chapters[8].stages) s.id],
       ['9-1', '9-2', '9-3', '9-4', '9-5', '9-6'],
@@ -214,9 +226,9 @@ void main() {
           .toList();
       final first = stages.first;
       final prevMax = prev.map(level).reduce(math.max);
-      if (ch.id == 'ch07') {
-        // 第 7 章 (共鳴) は 7-1〜7-6 だけの作りかけ。新しいブロックを覚える面なので、
-        // 第 6 章の最大より少し下 (10 以内) から始めてよい
+      if (ch.id == 'ch07' || ch.id == 'ch10') {
+        // 第 7 章 (共鳴)・第 10 章 (導火) は作りかけ。新しいブロックを覚える面なので、
+        // 前の章の最大より少し下 (10 以内) から始めてよい
         expect(level(first), greaterThanOrEqualTo(prevMax - 10));
         continue;
       }

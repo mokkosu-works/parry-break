@@ -159,6 +159,7 @@ extension _RoundSystem on World {
     }
     _updateLasers(dt);
     _updateBlasts(dt);
+    _updateFuses(dt);
     // 支えを失った塊を崩落させる
     if (structDirty) {
       structDirty = false;

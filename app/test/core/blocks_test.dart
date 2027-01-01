@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parry_break/core/blocks/blink.dart';
+import 'package:parry_break/core/blocks/fuse.dart';
 import 'package:parry_break/core/core.dart';
 
 import 'helpers.dart';
@@ -54,6 +55,7 @@ void main() {
   resonanceTests();
   blinkTests();
   ampTests();
+  fuseTests();
   group('反射ブロック', () {
     (double, double) reflect() {
       final w = ready(['......R......N']);
@@ -753,6 +755,118 @@ void blinkTests() {
       w.destroyBlock(cell(w, 0, 13), DestroyCause.ball);
       final events = run(w, World.dt);
       expect(events.whereType<RoundCleared>(), isEmpty);
+    });
+  });
+}
+
+// Issue #335: 導火線ブロック (壊れると隣の導火線ブロックへ 0.2 秒ずつ遅れて火が移る)
+void fuseTests() {
+  group('導火線ブロック', () {
+    test('壊すと隣の導火線ブロックだけが 0.2 秒ずつ遅れて壊れ、通常ブロックには移らない', () {
+      final w = ready(['......T......N', '..DDDD.......N']);
+      final ds = [for (var c = 2; c <= 5; c++) cell(w, 1, c)];
+      final n = cell(w, 0, 13);
+      w.destroyBlock(ds[0], DestroyCause.ball);
+      expect(ds[1].fuseT, FuseBlock.delay);
+      expect(ds[2].fuseT, 0);
+      run(w, 0.15);
+      expect(ds[1].removed, isFalse);
+      run(w, 0.1); // 0.25 秒後
+      expect(ds[1].removed, isTrue);
+      expect(ds[2].removed, isFalse);
+      run(w, 0.2);
+      expect(ds[2].removed, isTrue);
+      expect(ds[3].removed, isFalse);
+      run(w, 0.25);
+      expect(ds.every((b) => b.removed), isTrue);
+      expect(n.removed, isFalse);
+      expect(n.fuseT, 0);
+    });
+
+    test('通常ブロックをはさむと火が止まる。斜めには移らない', () {
+      final w = ready(['......T......N', '..DDNDD.......', '......D.......']);
+      final d0 = cell(w, 1, 2), d1 = cell(w, 1, 3);
+      final far = cell(w, 1, 5), far2 = cell(w, 1, 6), below = cell(w, 2, 6);
+      w.destroyBlock(d0, DestroyCause.ball);
+      run(w, 1.0);
+      expect(d1.removed, isTrue);
+      expect(cell(w, 1, 4).removed, isFalse);
+      expect(far.removed, isFalse);
+      expect(far2.removed, isFalse);
+      // 端の 1 つを壊せば、つながった 3 つが順に壊れる
+      w.destroyBlock(far, DestroyCause.shot);
+      run(w, 1.0);
+      expect(far2.removed, isTrue);
+      expect(below.removed, isTrue);
+    });
+
+    test('爆風・SHOT・撃ち返しなど、どの手段で壊しても火が移る', () {
+      for (final cause in [
+        DestroyCause.blast,
+        DestroyCause.shot,
+        DestroyCause.bullet,
+        DestroyCause.pierce,
+      ]) {
+        final w = ready(['......T......N', '..DD..........']);
+        w.destroyBlock(cell(w, 1, 2), cause);
+        run(w, 0.5);
+        expect(w.blocks.where((b) => b.type == 'D'), isEmpty, reason: '$cause');
+      }
+    });
+
+    test('火で壊した点は基本点 100 × 倍率で、壊れた順に CHAIN BLAST の数に入る', () {
+      final w = ready(['......T......N', '..DDDD........']);
+      final first = cell(w, 1, 2);
+      w.destroyBlock(first, DestroyCause.ball);
+      final s0 = w.score;
+      final m = w.mult;
+      final ev = run(w, 1.5);
+      final fused = ev.whereType<BlockDestroyed>().where(
+        (e) => e.cause == DestroyCause.fuse,
+      );
+      expect(fused, hasLength(3));
+      expect(fused.every((e) => e.points == 100 * m), isTrue);
+      expect(w.score - s0, greaterThanOrEqualTo(300 * m));
+      expect(w.stats.bestBlast, 3);
+    });
+
+    test('同じ入力なら同じ結果になる', () {
+      List<Object> play() {
+        final w = ready(['......T......N', '..DDDDDD......', '....DD........']);
+        w.destroyBlock(cell(w, 1, 4), DestroyCause.ball);
+        final log = <Object>[];
+        for (var i = 0; i < 90; i++) {
+          w.step(World.dt);
+          for (final e in w.drainEvents()) {
+            if (e is BlockDestroyed) log.add('$i:${e.cx}:${e.cy}:${e.points}');
+          }
+        }
+        return log..add(w.score);
+      }
+
+      final a = play(), b = play();
+      expect(a, b);
+      expect(a.length, greaterThan(5));
+    });
+
+    test('ボールが当たって壊すと、隣の導火線ブロックに火がつく', () {
+      final w = ready(['......T......N', '..DDDD........']);
+      final d = cell(w, 1, 2);
+      aimUp(w, w.ball, d);
+      untilHit(w, d);
+      expect(d.removed, isTrue);
+      expect(cell(w, 1, 3).fuseT, greaterThan(0));
+    });
+
+    test('火で壊れて支えを失った塊は崩落する', () {
+      final w = ready(['......T.......', 'KDDNNNNN......', '..............']);
+      final d = cell(w, 1, 1);
+      final mass = [for (var c = 3; c <= 7; c++) cell(w, 1, c)];
+      expect(mass.every((b) => b.supported), isTrue);
+      w.destroyBlock(d, DestroyCause.ball);
+      final ev = run(w, 1.5);
+      expect(ev.whereType<CollapseStarted>(), isNotEmpty);
+      expect(mass.every((b) => b.removed), isTrue);
     });
   });
 }

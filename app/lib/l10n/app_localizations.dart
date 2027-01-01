@@ -782,6 +782,12 @@ abstract class AppLocalizations {
   /// **'NEW: 共鳴ブロック — ボールは効かない。撃ち返した弾で壊れる'**
   String get introResonance;
 
+  /// No description provided for @introFuse.
+  ///
+  /// In ja, this message translates to:
+  /// **'導火線ブロックは、壊すと隣の導火線ブロックへ火が走る'**
+  String get introFuse;
+
   /// No description provided for @introAmp.
   ///
   /// In ja, this message translates to:
@@ -1549,6 +1555,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'撃ち返した弾で壊すと、4 秒間、ブロックの基本点が 2 倍になる'**
   String get dexDescAmp;
+
+  /// No description provided for @dexNameFuse.
+  ///
+  /// In ja, this message translates to:
+  /// **'導火線ブロック'**
+  String get dexNameFuse;
+
+  /// No description provided for @dexDescFuse.
+  ///
+  /// In ja, this message translates to:
+  /// **'壊すと、隣の導火線ブロックへ火が走り、つながった順に壊れていく'**
+  String get dexDescFuse;
 
   /// No description provided for @dexNameWall.
   ///

@@ -2282,6 +2282,72 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ch10",
+   "title": { "ja": "第10章 導火", "en": "CHAPTER 10  FUSE" },
+   "stages": [
+    {
+     "id": "10-1",
+     "title": { "ja": "最初の火種", "en": "First Spark" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "..DDDDDDDD...."
+       ],
+       "difficulty": 68,
+       "intro": "intro.fuse"
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "just", "value": 2 },
+      { "type": "time", "value": 45 }
+     ]
+    },
+    {
+     "id": "10-2",
+     "title": { "ja": "導火の曲がり角", "en": "Fuse Bend" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "DD.......DDNDD",
+        ".DD...........",
+        "..DD..........",
+        "NNNNN.....NNNN"
+       ],
+       "difficulty": 70
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 2 },
+      { "type": "noHit" }
+     ]
+    },
+    {
+     "id": "10-3",
+     "title": { "ja": "火柱と崩落", "en": "Pillar of Fire" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "KDDDDDDNNNNNNN",
+        ".......NNNNNNN",
+        ".......NNNNNNN"
+       ],
+       "difficulty": 72
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "collapse", "value": 8 },
+      { "type": "time", "value": 70 }
+     ]
+    }
+   ]
   }
  ]
 }

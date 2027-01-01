@@ -13,7 +13,7 @@ enum ParryGrade { just, perfect, good }
 enum ParryTarget { ball, bullet }
 
 /// [shot] は SHOT (アイテム) の弾。
-enum DestroyCause { ball, pierce, phantom, blast, bullet, shot }
+enum DestroyCause { ball, pierce, phantom, blast, bullet, shot, fuse }
 
 enum BannerKind { round, boss, feverTime, bossPhase, timeOver }
 

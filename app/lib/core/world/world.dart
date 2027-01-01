@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../blocks/block_behavior.dart';
+import '../blocks/fuse.dart';
 import '../blocks/standard_blocks.dart';
 import '../config/difficulty.dart';
 import '../config/field.dart';
@@ -432,6 +433,9 @@ class World {
   }
 
   void destroyBlock(Block b, DestroyCause cause) => _destroyBlock(b, cause);
+
+  /// 壊れた (崩落で落ちた) 導火線ブロック [b] から、隣の導火線ブロックへ火を移す。
+  void igniteFuse(Block b) => _igniteFuse(b);
 
   void damageCore(Block core, int n) => _damageCore(core, n);
 
