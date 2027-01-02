@@ -1043,7 +1043,7 @@
         "..NNNNNNNNNN..",
         "NNNNNNNNNNNNNN",
         "NN..NNNNNN..NN",
-        "NN..........NN"
+        "NB..........BN"
        ],
        "difficulty": 34,
        "intro": "intro.ring"
@@ -2185,7 +2185,7 @@
       {
        "rows": [
         "......T.......",
-        "NN..........NN",
+        "NB..........BN",
         "NNN........NNN",
         "NNNN...A..NNNN"
        ],
@@ -2345,6 +2345,64 @@
       { "type": "clear" },
       { "type": "collapse", "value": 8 },
       { "type": "time", "value": 70 }
+     ]
+    },
+    {
+     "id": "10-4",
+     "title": { "ja": "二つの火種", "en": "Twin Sparks" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "DDDDNDDD..DDDD",
+        "NNN..NN...NNN."
+       ],
+       "difficulty": 73
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "returnKills", "value": 2 },
+      { "type": "time", "value": 60 }
+     ]
+    },
+    {
+     "id": "10-5",
+     "title": { "ja": "火と爆風", "en": "Fire and Blast" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "NBDDDDDDDDDDBN",
+        "NB..........BN"
+       ],
+       "difficulty": 75
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "chainBlast", "value": 4 },
+      { "type": "time", "value": 70 }
+     ]
+    },
+    {
+     "id": "10-6",
+     "title": { "ja": "導火の大崩落", "en": "Fuse Collapse" },
+     "rounds": [
+      {
+       "rows": [
+        "......T.......",
+        "KDDDDNNNNDDDDK",
+        "....NNNNNN....",
+        "....NNNNNN...."
+       ],
+       "difficulty": 77
+      }
+     ],
+     "stars": [
+      { "type": "clear" },
+      { "type": "collapse", "value": 8 },
+      { "type": "noHit" }
      ]
     }
    ]

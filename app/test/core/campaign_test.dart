@@ -16,6 +16,26 @@ void main() {
     endlessContent,
   );
 
+  test('10-4〜10-6: 星が 3 つ・ラウンドが 1 つで、配置が盤面に収まり、導火線 (D) を使う (#337)', () {
+    for (final id in ['10-4', '10-5', '10-6']) {
+      final s = campaign.stage(id)!;
+      expect(s.stars, hasLength(3), reason: id);
+      expect(s.rounds, hasLength(1), reason: id);
+      final rows = (s.rounds.single.content as LayoutContent).rows;
+      expect(rows.every((r) => r.length == Field.cols), isTrue, reason: id);
+      expect(rows.any((r) => r.contains('D')), isTrue, reason: id);
+      expect(s.title.of('ja'), isNotEmpty);
+      expect(s.title.of('en'), isNotEmpty);
+      final w = World(mode: StageMode(s))..start();
+      expect(w.blocks.every((b) => b.hp > 0), isTrue, reason: id);
+    }
+    // 10-5 は導火線の列の端に爆薬がある
+    final rows =
+        (campaign.stage('10-5')!.rounds.single.content as LayoutContent).rows;
+    expect(rows[1], contains('BD'));
+    expect(rows[1], contains('DB'));
+  });
+
   test('すべてのステージを読み込め、ID が重複しない', () {
     final ids = campaign.stages.map((s) => s.id).toList();
     expect(ids.toSet().length, ids.length);
@@ -27,11 +47,11 @@ void main() {
     }
   });
 
-  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-6、第 10 章は 10-1〜10-3', () {
+  test('第 1〜6 章は 10 ステージで、最後はボス 1〜6 を順に使う。第 7 章は 7-1〜7-6、第 8 章は 8-1〜8-3、第 9 章は 9-1〜9-6、第 10 章は 10-1〜10-6', () {
     expect(campaign.chapters, hasLength(10));
     expect(
       [for (final s in campaign.chapters[9].stages) s.id],
-      ['10-1', '10-2', '10-3'],
+      ['10-1', '10-2', '10-3', '10-4', '10-5', '10-6'],
     );
     // 導火線ブロック (D) が配置に使われている
     for (final s in campaign.chapters[9].stages) {
